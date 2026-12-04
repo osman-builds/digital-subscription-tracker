@@ -673,7 +673,7 @@
     // ── PWA Service Worker, Install Prompt & Offline Indicator ──────────
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', function () {
-            navigator.serviceWorker.register('/sw.js').catch(function () {});
+            navigator.serviceWorker.register('/pwa-sw', { scope: '/' }).catch(function () {});
         });
     }
 

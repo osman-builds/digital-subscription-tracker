@@ -16,13 +16,21 @@ use App\Support\CurrencyResolver;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-// ── Public: PWA manifest (explicit MIME type for mobile browsers) & offline page ──
+// ── Public: Stateless PWA manifest & non-cached Service Worker ────────────
 Route::get('/manifest.webmanifest', function () {
     return response()->file(resource_path('pwa/manifest.json'), [
         'Content-Type' => 'application/manifest+json; charset=utf-8',
-        'Cache-Control' => 'public, max-age=3600',
+        'Cache-Control' => 'no-cache, must-revalidate',
     ]);
-})->name('pwa.manifest');
+})->withoutMiddleware('web')->name('pwa.manifest');
+
+Route::get('/pwa-sw', function () {
+    return response()->file(resource_path('pwa/sw.js'), [
+        'Content-Type' => 'application/javascript; charset=utf-8',
+        'Cache-Control' => 'no-cache, no-store, must-revalidate',
+        'Service-Worker-Allowed' => '/',
+    ]);
+})->withoutMiddleware('web')->name('pwa.sw');
 
 Route::view('/offline', 'offline')->name('pwa.offline');
 

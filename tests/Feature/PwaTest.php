@@ -27,14 +27,14 @@ class PwaTest extends TestCase
     {
         $this->get(route('splash'))
             ->assertOk()
-            ->assertSee('<link rel="manifest" href="/manifest.webmanifest?v=3">', false)
+            ->assertSee('<link rel="manifest" href="/manifest.webmanifest?v=4">', false)
             ->assertSee('<link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png?v=2">', false)
-            ->assertSee("navigator.serviceWorker.register('/sw.js')", false);
+            ->assertSee("navigator.serviceWorker.register('/pwa-sw', { scope: '/' })", false);
     }
 
     public function test_pwa_manifest_icons_and_privacy_safe_service_worker_exist(): void
     {
-        $swPath = public_path('sw.js');
+        $swPath = resource_path('pwa/sw.js');
 
         $this->assertFileExists(resource_path('pwa/manifest.json'));
         $this->assertFileExists($swPath);
@@ -49,6 +49,20 @@ class PwaTest extends TestCase
             'application/manifest+json',
             (string) $manifestResponse->headers->get('Content-Type')
         );
+        $this->assertEmpty($manifestResponse->headers->getCookies());
+
+        $swResponse = $this->get(route('pwa.sw'));
+        $swResponse->assertOk();
+        $this->assertStringContainsString(
+            'application/javascript',
+            (string) $swResponse->headers->get('Content-Type')
+        );
+        $this->assertStringContainsString(
+            'no-cache',
+            (string) $swResponse->headers->get('Cache-Control')
+        );
+        $this->assertSame('/', $swResponse->headers->get('Service-Worker-Allowed'));
+        $this->assertEmpty($swResponse->headers->getCookies());
 
         $manifest = json_decode((string) file_get_contents(resource_path('pwa/manifest.json')), true);
         $this->assertIsArray($manifest);
@@ -56,6 +70,9 @@ class PwaTest extends TestCase
         $this->assertSame('standalone', $manifest['display'] ?? null);
         $this->assertSame('/?source=pwa', $manifest['start_url'] ?? null);
         $this->assertNotEmpty($manifest['icons'] ?? []);
+        foreach ($manifest['icons'] as $icon) {
+            $this->assertSame('image/png', $icon['type'] ?? null);
+        }
         $this->assertNotEmpty($manifest['shortcuts'] ?? []);
 
         $sw = (string) file_get_contents($swPath);

@@ -1,13 +1,12 @@
 /* SubShield Privacy-First PWA Service Worker
- * Never caches authenticated HTML, API payloads, or CSRF-protected forms.
+ * Never caches authenticated HTML, API payloads, manifest, or CSRF-protected forms.
  * Precaches only public shell icons + /offline fallback page.
  */
-const CACHE_NAME = 'subshield-shell-v3';
+const CACHE_NAME = 'subshield-shell-v4';
 const OFFLINE_URL = '/offline';
 const STATIC_ASSETS = [
   OFFLINE_URL,
   '/favicon.svg?v=2',
-  '/manifest.webmanifest?v=3',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
 ];
@@ -45,8 +44,14 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Never cache API endpoints or export downloads
-  if (url.pathname.startsWith('/api/') || url.pathname.includes('/export')) {
+  // Never cache API endpoints, exports, manifest, or service worker updates
+  if (
+    url.pathname.startsWith('/api/')
+    || url.pathname.includes('/export')
+    || url.pathname === '/manifest.webmanifest'
+    || url.pathname === '/pwa-sw'
+    || url.pathname === '/sw.js'
+  ) {
     return;
   }
 

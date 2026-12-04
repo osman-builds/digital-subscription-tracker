@@ -205,13 +205,18 @@ test.describe('SubShield Browser E2E Flows', () => {
     test('mobile PWA shell renders bottom tab bar, native cards, zero horizontal overflow, and valid PWA assets at 390x844', async ({ request }) => {
       const pageErrors = trackPageErrors(page);
 
-      // 1. Verify PWA manifest, service worker, icons, and offline page return 200 OK
+      // 1. Verify PWA manifest, non-cached service worker, icons, and offline page return 200 OK
       const manifestRes = await request.get('/manifest.webmanifest');
       expect(manifestRes.status()).toBe(200);
+      expect(manifestRes.headers()['content-type']).toContain('application/manifest+json');
       const manifestJson = await manifestRes.json();
       expect(manifestJson.display).toBe('standalone');
+      expect(manifestJson.start_url).toBe('/?source=pwa');
 
-      expect((await request.get('/sw.js')).status()).toBe(200);
+      const swRes = await request.get('/pwa-sw');
+      expect(swRes.status()).toBe(200);
+      expect(swRes.headers()['content-type']).toContain('application/javascript');
+      expect(swRes.headers()['cache-control']).toContain('no-cache');
       expect((await request.get('/offline')).status()).toBe(200);
       expect((await request.get('/icons/icon-192.png')).status()).toBe(200);
 
