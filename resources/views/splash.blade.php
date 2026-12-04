@@ -10,6 +10,13 @@
     <link rel="preconnect" href="https://t2.gstatic.com" crossorigin>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" integrity="sha384-tViUnnbYAV00FLIhhi3v/dWt3Jxw4gZQcNoSCxCIFNJVCx7/D55/wXsrNIRANwdD" crossorigin="anonymous">
+    <script nonce="{{ Vite::cspNonce() }}">
+        (function () {
+            if (localStorage.getItem('subshield_a11y_hc') === '1') {
+                document.documentElement.classList.add('ss-high-contrast');
+            }
+        })();
+    </script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
         @keyframes ssMarquee {
@@ -27,63 +34,76 @@
         }
     </style>
 </head>
-<body x-data="splashShell" class="bg-[#0b0f19] text-slate-100 antialiased selection:bg-indigo-500/30 selection:text-white">
+<body x-data="splashShell" class="bg-[#0b0f19] text-slate-100 antialiased selection:bg-indigo-500/40 selection:text-white">
+
+{{-- Keyboard Accessibility Skip Link --}}
+<a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-xl focus:bg-amber-300 focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-slate-950 focus:shadow-lg">
+    Skip to main content
+</a>
 
 {{-- ── Sticky Glass Navbar ────────────────────────────────────────────── --}}
-<header class="fixed inset-x-0 top-0 z-40 border-b border-white/10 bg-[#0b0f19]/90 backdrop-blur-xl">
+<header class="fixed inset-x-0 top-0 z-40 border-b border-slate-700/70 bg-[#0b0f19]/95 backdrop-blur-xl">
     <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
-        <a href="{{ route('splash') }}" class="flex items-center gap-2.5 text-lg font-bold tracking-tight text-white">
+        <a href="{{ route('splash') }}" class="flex items-center gap-2.5 text-lg font-bold tracking-tight text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 rounded-lg">
             <img src="/favicon.svg?v=2" width="32" height="32" alt="SubShield">
             <span>SubShield</span>
         </a>
 
-        <nav class="hidden items-center gap-7 text-sm font-medium text-slate-300 lg:flex" aria-label="Primary navigation">
-            <a href="#features" class="transition hover:text-white">Features</a>
-            <a href="#intelligence" class="transition hover:text-white">AI Intelligence</a>
-            <a href="#how-it-works" class="transition hover:text-white">Fast Onboarding</a>
-            <a href="{{ route('demo.show') }}" class="transition hover:text-white">Try Demo</a>
+        <nav class="hidden items-center gap-7 text-sm font-semibold text-slate-200 lg:flex" aria-label="Primary navigation">
+            <a href="#features" class="rounded-lg px-1.5 py-1 transition hover:text-white focus-visible:outline-2 focus-visible:outline-amber-300">Features</a>
+            <a href="#intelligence" class="rounded-lg px-1.5 py-1 transition hover:text-white focus-visible:outline-2 focus-visible:outline-amber-300">AI Intelligence</a>
+            <a href="#how-it-works" class="rounded-lg px-1.5 py-1 transition hover:text-white focus-visible:outline-2 focus-visible:outline-amber-300">Fast Onboarding</a>
+            <a href="{{ route('demo.show') }}" class="rounded-lg px-1.5 py-1 transition hover:text-white focus-visible:outline-2 focus-visible:outline-amber-300">Try Demo</a>
         </nav>
 
         <div class="hidden items-center gap-2.5 lg:flex">
-            <a href="{{ route('demo.show') }}" class="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-white/10">
-                <i class="bi bi-play-circle text-indigo-400"></i><span>Demo Sandbox</span>
+            <button id="a11yContrastToggle" type="button" aria-pressed="false" title="Toggle High-Contrast & Larger Text"
+                    class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-600/80 bg-slate-800/80 px-3 py-2 text-xs font-semibold text-slate-100 transition hover:border-amber-300/70 hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-amber-300">
+                <i class="bi bi-eye text-amber-300"></i><span>High Contrast</span>
+            </button>
+            <a href="{{ route('demo.show') }}" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-600/80 bg-white/8 px-3.5 py-2 text-xs font-semibold text-white transition hover:border-indigo-400/70 hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-amber-300">
+                <i class="bi bi-play-circle text-indigo-300"></i><span>Demo Sandbox</span>
             </a>
-            <a href="{{ route('login') }}" class="inline-flex items-center rounded-xl px-3.5 py-2 text-xs font-semibold text-slate-200 transition hover:text-white">
+            <a href="{{ route('login') }}" class="inline-flex items-center rounded-xl px-3.5 py-2 text-xs font-semibold text-slate-100 transition hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-amber-300">
                 Sign In
             </a>
-            <a href="{{ route('register') }}" class="inline-flex items-center rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-sm shadow-indigo-500/30 transition hover:bg-indigo-500">
+            <a href="{{ route('register') }}" class="inline-flex items-center rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-sm shadow-indigo-500/40 transition hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-amber-300">
                 Get Started Free
             </a>
         </div>
 
         <div class="flex items-center gap-2 lg:hidden">
+            <button id="a11yContrastToggleMobile" type="button" aria-pressed="false" aria-label="Toggle High-Contrast and Larger Text" title="High Contrast / Large Text"
+                    class="flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border border-slate-600/80 bg-slate-800/80 text-amber-300">
+                <i class="bi bi-eye text-sm"></i>
+            </button>
             <button id="splashInstallBtn" type="button"
-                    class="hidden items-center gap-1.5 rounded-xl border border-indigo-400/40 bg-indigo-500/20 px-3 py-1.5 text-xs font-semibold text-indigo-100 transition hover:bg-indigo-500/30 cursor-pointer">
+                    class="hidden cursor-pointer items-center gap-1.5 rounded-xl border border-indigo-400/50 bg-indigo-500/25 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-indigo-500/35">
                 <i class="bi bi-download"></i><span>Install App</span>
             </button>
             <button type="button" @click="toggleNav" aria-label="Toggle navigation"
-                    class="flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 bg-white/5 text-white cursor-pointer">
+                    class="flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border border-slate-600/80 bg-white/8 text-white">
                 <i class="bi bi-list text-lg"></i>
             </button>
         </div>
     </div>
 
     {{-- Mobile Dropdown Nav --}}
-    <div x-show="navOpen" x-cloak class="border-t border-white/10 bg-[#0d1322] px-4 py-4 lg:hidden">
-        <div class="flex flex-col gap-3 text-sm font-medium text-slate-200">
-            <a href="#features" @click="closeNav" class="rounded-lg px-2 py-1.5 hover:bg-white/5">Features</a>
-            <a href="#intelligence" @click="closeNav" class="rounded-lg px-2 py-1.5 hover:bg-white/5">AI Intelligence</a>
-            <a href="#how-it-works" @click="closeNav" class="rounded-lg px-2 py-1.5 hover:bg-white/5">Fast Onboarding</a>
-            <a href="{{ route('demo.show') }}" class="rounded-lg px-2 py-1.5 hover:bg-white/5">Try Demo</a>
-            <div class="mt-2 grid grid-cols-2 gap-2 border-t border-white/10 pt-3">
-                <a href="{{ route('login') }}" class="rounded-xl border border-white/15 py-2.5 text-center text-xs font-semibold text-white">Sign In</a>
+    <div x-show="navOpen" x-cloak class="border-t border-slate-700/80 bg-[#0d1322] px-4 py-4 lg:hidden">
+        <div class="flex flex-col gap-2 text-sm font-semibold text-slate-100">
+            <a href="#features" @click="closeNav" class="rounded-lg px-3 py-2 hover:bg-white/10">Features</a>
+            <a href="#intelligence" @click="closeNav" class="rounded-lg px-3 py-2 hover:bg-white/10">AI Intelligence</a>
+            <a href="#how-it-works" @click="closeNav" class="rounded-lg px-3 py-2 hover:bg-white/10">Fast Onboarding</a>
+            <a href="{{ route('demo.show') }}" class="rounded-lg px-3 py-2 hover:bg-white/10">Try Demo</a>
+            <div class="mt-2 grid grid-cols-2 gap-2 border-t border-slate-700/80 pt-3">
+                <a href="{{ route('login') }}" class="rounded-xl border border-slate-600 py-2.5 text-center text-xs font-semibold text-white">Sign In</a>
                 <a href="{{ route('register') }}" class="rounded-xl bg-indigo-600 py-2.5 text-center text-xs font-semibold text-white">Get Started Free</a>
             </div>
         </div>
     </div>
 </header>
 
-<main>
+<main id="main-content">
     <x-landing.hero :initial-currency="$initialCurrency ?? 'USD'" />
     <x-landing.intelligence-showcase />
     <x-landing.features />
@@ -93,17 +113,17 @@
 
 {{-- ── Mobile PWA Install Guide Modal (CSP-Safe Alpine) ─────────────── --}}
 <div id="pwaInstallGuideModal" x-show="installGuideOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="pwaInstallGuideLabel">
-    <div @click="closeInstallGuide" class="fixed inset-0 bg-slate-950/75 backdrop-blur-xs"></div>
-    <div class="relative z-10 w-full max-w-sm rounded-2xl border border-white/15 bg-[#111827] p-5 text-white shadow-2xl">
+    <div @click="closeInstallGuide" class="fixed inset-0 bg-slate-950/80 backdrop-blur-xs"></div>
+    <div class="relative z-10 w-full max-w-sm rounded-2xl border border-slate-600 bg-[#111827] p-5 text-white shadow-2xl">
         <div class="mb-3 flex items-center justify-between">
             <h6 id="pwaInstallGuideLabel" class="flex items-center gap-2 text-sm font-bold">
-                <i class="bi bi-phone text-indigo-400"></i><span>Install SubShield App</span>
+                <i class="bi bi-phone text-indigo-300"></i><span>Install SubShield App</span>
             </h6>
-            <button type="button" @click="closeInstallGuide" aria-label="Close" class="rounded-lg p-1 text-slate-400 hover:bg-white/10 cursor-pointer">
+            <button type="button" @click="closeInstallGuide" aria-label="Close" class="cursor-pointer rounded-lg p-1 text-slate-300 hover:bg-white/10">
                 <i class="bi bi-x-lg text-xs"></i>
             </button>
         </div>
-        <div id="pwaInstallGuideBody" class="mb-4 text-sm text-slate-300">
+        <div id="pwaInstallGuideBody" class="mb-4 text-sm text-slate-200">
             <div x-show="isIosGuide">
                 <p class="mb-2">To install SubShield on your iPhone/iPad:</p>
                 <ol class="list-decimal space-y-1.5 pl-5">
@@ -124,76 +144,177 @@
 </div>
 
 <script nonce="{{ Vite::cspNonce() }}">
-    function applyPreviewCurrency(curr, instant) {
-        document.querySelectorAll('.currency-pill-btn').forEach(function (b) {
-            var isActive = b.getAttribute('data-curr') === curr;
-            b.classList.toggle('active', isActive);
-            b.classList.toggle('bg-indigo-600', isActive);
-            b.classList.toggle('text-white', isActive);
-            b.classList.toggle('border-indigo-400', isActive);
-            b.classList.toggle('bg-white/5', !isActive);
-            b.classList.toggle('text-slate-300', !isActive);
-            b.classList.toggle('border-white/10', !isActive);
-        });
+    (function () {
+        var currencies = ['USD', 'EUR', 'GBP', 'AUD'];
+        var currentCurr = @json($initialCurrency ?? 'USD');
+        if (currencies.indexOf(currentCurr) === -1) currentCurr = 'USD';
 
-        var monthly = document.getElementById('stat-monthly');
-        var budget = document.getElementById('stat-budget');
-        var creep = document.getElementById('stat-creep-impact');
-        if (!monthly) return;
+        var autoCycleEnabled = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        var hoverPaused = false;
+        var cycleTimer = null;
 
-        var update = function () {
-            if (curr === 'EUR') {
-                monthly.textContent = '€ 95.94';
-                if (budget) budget.textContent = '€ 108.33';
-                if (creep) creep.textContent = '+€ 27.80/yr';
-            } else if (curr === 'GBP') {
-                monthly.textContent = '£ 82.23';
-                if (budget) budget.textContent = '£ 92.85';
-                if (creep) creep.textContent = '+£ 23.85/yr';
-            } else if (curr === 'AUD') {
-                monthly.textContent = 'A$ 158.34';
-                if (budget) budget.textContent = 'A$ 178.80';
-                if (creep) creep.textContent = '+A$ 45.90/yr';
-            } else {
-                monthly.textContent = '$ 103.49';
-                if (budget) budget.textContent = '$ 116.85';
-                if (creep) creep.textContent = '+$ 30.00/yr';
-            }
+        var autoToggleBtn = document.getElementById('currencyAutoToggle');
+        var previewCard = document.getElementById('heroPreviewWindow');
 
-            document.querySelectorAll('.sub-amount').forEach(function (row) {
-                var sym = curr === 'EUR' ? '€' : (curr === 'GBP' ? '£' : (curr === 'AUD' ? 'A$' : '$'));
-                var val = row.getAttribute('data-' + curr.toLowerCase()) || row.getAttribute('data-usd');
-                row.textContent = sym + ' ' + val;
-            });
-            monthly.style.opacity = '1';
-        };
-
-        if (instant) {
-            update();
-        } else {
-            monthly.style.opacity = '0.4';
-            setTimeout(update, 100);
+        function syncAutoToggleUi() {
+            if (!autoToggleBtn) return;
+            autoToggleBtn.setAttribute('aria-pressed', autoCycleEnabled ? 'true' : 'false');
+            autoToggleBtn.innerHTML = autoCycleEnabled
+                ? '<i class="bi bi-pause-fill"></i><span>Auto FX</span>'
+                : '<i class="bi bi-play-fill"></i><span>Auto FX</span>';
+            autoToggleBtn.classList.toggle('border-emerald-400/50', autoCycleEnabled);
+            autoToggleBtn.classList.toggle('bg-emerald-500/15', autoCycleEnabled);
+            autoToggleBtn.classList.toggle('text-emerald-200', autoCycleEnabled);
+            autoToggleBtn.classList.toggle('border-slate-600', !autoCycleEnabled);
+            autoToggleBtn.classList.toggle('bg-slate-800/80', !autoCycleEnabled);
+            autoToggleBtn.classList.toggle('text-slate-300', !autoCycleEnabled);
         }
-    }
 
-    document.querySelectorAll('.currency-pill-btn').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-            applyPreviewCurrency(this.getAttribute('data-curr'), false);
-        });
-    });
+        function applyPreviewCurrency(curr, instant) {
+            currentCurr = curr;
+            document.querySelectorAll('.currency-pill-btn').forEach(function (b) {
+                var isActive = b.getAttribute('data-curr') === curr;
+                b.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+                b.classList.toggle('active', isActive);
+                b.classList.toggle('bg-indigo-600', isActive);
+                b.classList.toggle('text-white', isActive);
+                b.classList.toggle('border-indigo-300', isActive);
+                b.classList.toggle('bg-slate-800/80', !isActive);
+                b.classList.toggle('text-slate-200', !isActive);
+                b.classList.toggle('border-slate-600/80', !isActive);
+            });
 
-    if (!@json($hasServerCountry ?? false)) {
-        try {
-            var tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
-            if (tz === 'Europe/London') {
-                applyPreviewCurrency('GBP', true);
-            } else if (tz.indexOf('Europe/') === 0) {
-                applyPreviewCurrency('EUR', true);
-            } else if (tz.indexOf('Australia/') === 0) {
-                applyPreviewCurrency('AUD', true);
+            var monthly = document.getElementById('stat-monthly');
+            var budget = document.getElementById('stat-budget');
+            var creep = document.getElementById('stat-creep-impact');
+            if (!monthly) return;
+
+            var update = function () {
+                if (curr === 'EUR') {
+                    monthly.textContent = '€ 95.94';
+                    if (budget) budget.textContent = '€ 108.33';
+                    if (creep) creep.textContent = '+€ 27.80/yr';
+                } else if (curr === 'GBP') {
+                    monthly.textContent = '£ 82.23';
+                    if (budget) budget.textContent = '£ 92.85';
+                    if (creep) creep.textContent = '+£ 23.85/yr';
+                } else if (curr === 'AUD') {
+                    monthly.textContent = 'A$ 158.34';
+                    if (budget) budget.textContent = 'A$ 178.80';
+                    if (creep) creep.textContent = '+A$ 45.90/yr';
+                } else {
+                    monthly.textContent = '$ 103.49';
+                    if (budget) budget.textContent = '$ 116.85';
+                    if (creep) creep.textContent = '+$ 30.00/yr';
+                }
+
+                document.querySelectorAll('.sub-amount').forEach(function (row) {
+                    var sym = curr === 'EUR' ? '€' : (curr === 'GBP' ? '£' : (curr === 'AUD' ? 'A$' : '$'));
+                    var val = row.getAttribute('data-' + curr.toLowerCase()) || row.getAttribute('data-usd');
+                    row.textContent = sym + ' ' + val;
+                });
+                monthly.style.opacity = '1';
+            };
+
+            if (instant) {
+                update();
+            } else {
+                monthly.style.opacity = '0.35';
+                setTimeout(update, 110);
             }
-        } catch (e) {}
-    }
+        }
+
+        function startAutoCycle() {
+            stopAutoCycle();
+            if (!autoCycleEnabled) return;
+            cycleTimer = setInterval(function () {
+                if (hoverPaused || document.hidden) return;
+                var idx = currencies.indexOf(currentCurr);
+                var next = currencies[(idx + 1) % currencies.length];
+                applyPreviewCurrency(next, false);
+            }, 3200);
+        }
+
+        function stopAutoCycle() {
+            if (cycleTimer) {
+                clearInterval(cycleTimer);
+                cycleTimer = null;
+            }
+        }
+
+        // Manual click selects that currency and pauses auto-cycling so user stays in control
+        document.querySelectorAll('.currency-pill-btn').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                autoCycleEnabled = false;
+                stopAutoCycle();
+                syncAutoToggleUi();
+                applyPreviewCurrency(this.getAttribute('data-curr'), false);
+            });
+        });
+
+        if (autoToggleBtn) {
+            autoToggleBtn.addEventListener('click', function () {
+                autoCycleEnabled = !autoCycleEnabled;
+                syncAutoToggleUi();
+                if (autoCycleEnabled) {
+                    var idx = currencies.indexOf(currentCurr);
+                    applyPreviewCurrency(currencies[(idx + 1) % currencies.length], false);
+                    startAutoCycle();
+                } else {
+                    stopAutoCycle();
+                }
+            });
+        }
+
+        if (previewCard) {
+            previewCard.addEventListener('mouseenter', function () { hoverPaused = true; });
+            previewCard.addEventListener('mouseleave', function () { hoverPaused = false; });
+            previewCard.addEventListener('focusin', function () { hoverPaused = true; });
+            previewCard.addEventListener('focusout', function () { hoverPaused = false; });
+        }
+
+        if (!@json($hasServerCountry ?? false)) {
+            try {
+                var tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+                if (tz === 'Europe/London') applyPreviewCurrency('GBP', true);
+                else if (tz.indexOf('Europe/') === 0) applyPreviewCurrency('EUR', true);
+                else if (tz.indexOf('Australia/') === 0) applyPreviewCurrency('AUD', true);
+            } catch (e) {}
+        }
+
+        syncAutoToggleUi();
+        startAutoCycle();
+
+        // ── High-Contrast / Low-Vision Accessibility Toggle ────────────────
+        var hcButtons = [
+            document.getElementById('a11yContrastToggle'),
+            document.getElementById('a11yContrastToggleMobile')
+        ].filter(Boolean);
+
+        function syncHcButtons() {
+            var active = document.documentElement.classList.contains('ss-high-contrast');
+            hcButtons.forEach(function (btn) {
+                btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+                btn.classList.toggle('border-amber-300', active);
+                btn.classList.toggle('bg-amber-400/20', active);
+            });
+        }
+
+        hcButtons.forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var next = !document.documentElement.classList.contains('ss-high-contrast');
+                document.documentElement.classList.toggle('ss-high-contrast', next);
+                localStorage.setItem('subshield_a11y_hc', next ? '1' : '0');
+                if (next) {
+                    autoCycleEnabled = false;
+                    stopAutoCycle();
+                    syncAutoToggleUi();
+                }
+                syncHcButtons();
+            });
+        });
+        syncHcButtons();
+    })();
 
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', function () {
