@@ -219,9 +219,13 @@
     }
 }
 
-/* ── Accessibility: High-Contrast / Low-Vision Mode & Reduced Motion ─────── */
-html.ss-high-contrast {
+/* ── Accessibility Suite (Low-Vision, Dyslexia, Colorblind, Motion) ──────── */
+html.ss-font-lg {
     font-size: 112.5%;
+}
+
+html.ss-font-xl {
+    font-size: 125%;
 }
 
 html.ss-high-contrast.dark body,
@@ -235,7 +239,7 @@ html.ss-high-contrast[data-bs-theme="dark"] .ss-card,
 html.ss-high-contrast.dark .mobile-sub-card,
 html.ss-high-contrast[data-bs-theme="dark"] .mobile-sub-card {
     background-color: #0c1220 !important;
-    border-color: rgba(226, 232, 240, 0.55) !important;
+    border-color: rgba(226, 232, 240, 0.6) !important;
 }
 
 html.ss-high-contrast:not(.dark) .ss-card,
@@ -246,7 +250,7 @@ html.ss-high-contrast:not(.dark) .mobile-sub-card {
 html.ss-high-contrast.dark [class*="text-slate-300"],
 html.ss-high-contrast.dark [class*="text-slate-400"],
 html.ss-high-contrast.dark [class*="text-slate-500"] {
-    color: #f1f5f9 !important;
+    color: #f8fafc !important;
 }
 
 html.ss-high-contrast:not(.dark) [class*="text-slate-400"],
@@ -258,8 +262,31 @@ html.ss-high-contrast a:focus-visible,
 html.ss-high-contrast button:focus-visible,
 html.ss-high-contrast input:focus-visible,
 html.ss-high-contrast select:focus-visible {
-    outline: 3px solid #f59e0b !important;
+    outline: 3px solid #fde047 !important;
     outline-offset: 2px !important;
+}
+
+html.ss-dyslexia body {
+    letter-spacing: 0.04em;
+    word-spacing: 0.12em;
+    line-height: 1.75;
+}
+
+html.ss-highlight-links a,
+html.ss-highlight-links button {
+    text-decoration: underline !important;
+    text-decoration-thickness: 2px !important;
+    text-underline-offset: 3px !important;
+}
+
+html.ss-highlight-links a:hover,
+html.ss-highlight-links button:hover {
+    outline: 2px solid #fde047 !important;
+    outline-offset: 2px !important;
+}
+
+html.ss-grayscale body {
+    filter: grayscale(100%);
 }
 
 html.ss-reduce-motion *,

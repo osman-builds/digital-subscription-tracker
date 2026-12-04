@@ -12,12 +12,17 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" integrity="sha384-tViUnnbYAV00FLIhhi3v/dWt3Jxw4gZQcNoSCxCIFNJVCx7/D55/wXsrNIRANwdD" crossorigin="anonymous">
     <script nonce="{{ Vite::cspNonce() }}">
         (function () {
-            if (localStorage.getItem('subshield_a11y_hc') === '1') {
-                document.documentElement.classList.add('ss-high-contrast');
-            }
-            if (localStorage.getItem('subshield_a11y_rm') === '1') {
-                document.documentElement.classList.add('ss-reduce-motion');
-            }
+            try {
+                var p = JSON.parse(localStorage.getItem('subshield_a11y_prefs') || '{}');
+                var r = document.documentElement.classList;
+                if (p.fontScale === 1) r.add('ss-font-lg');
+                if (p.fontScale === 2) r.add('ss-font-xl');
+                if (p.highContrast) r.add('ss-high-contrast');
+                if (p.dyslexia) r.add('ss-dyslexia');
+                if (p.highlightLinks) r.add('ss-highlight-links');
+                if (p.grayscale) r.add('ss-grayscale');
+                if (p.reduceMotion) r.add('ss-reduce-motion');
+            } catch (e) {}
         })();
     </script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -146,8 +151,10 @@
         var currentCurr = @json($initialCurrency ?? 'USD');
         if (currencies.indexOf(currentCurr) === -1) currentCurr = 'USD';
 
+        var storedA11y = {};
+        try { storedA11y = JSON.parse(localStorage.getItem('subshield_a11y_prefs') || '{}'); } catch (e) {}
         var autoCycleEnabled = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
-            && localStorage.getItem('subshield_a11y_rm') !== '1';
+            && !storedA11y.reduceMotion;
         var hoverPaused = false;
         var cycleTimer = null;
 

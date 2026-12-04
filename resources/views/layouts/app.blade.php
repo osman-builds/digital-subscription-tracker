@@ -21,12 +21,17 @@
                 document.documentElement.setAttribute('data-bs-theme', 'dark');
                 document.documentElement.classList.add('dark');
             }
-            if (localStorage.getItem('subshield_a11y_hc') === '1') {
-                document.documentElement.classList.add('ss-high-contrast');
-            }
-            if (localStorage.getItem('subshield_a11y_rm') === '1') {
-                document.documentElement.classList.add('ss-reduce-motion');
-            }
+            try {
+                var p = JSON.parse(localStorage.getItem('subshield_a11y_prefs') || '{}');
+                var r = document.documentElement.classList;
+                if (p.fontScale === 1) r.add('ss-font-lg');
+                if (p.fontScale === 2) r.add('ss-font-xl');
+                if (p.highContrast) r.add('ss-high-contrast');
+                if (p.dyslexia) r.add('ss-dyslexia');
+                if (p.highlightLinks) r.add('ss-highlight-links');
+                if (p.grayscale) r.add('ss-grayscale');
+                if (p.reduceMotion) r.add('ss-reduce-motion');
+            } catch (e) {}
         })();
     </script>
 
