@@ -480,6 +480,9 @@
                 <li class="nav-item"><a class="nav-link" href="{{ route('demo.show') }}">Try Demo</a></li>
             </ul>
             <div class="d-flex align-items-center flex-wrap gap-2 mt-2 mt-lg-0">
+                <button type="button" id="splashInstallBtn" class="btn btn-outline-info btn-sm px-3 py-2 d-none align-items-center gap-1">
+                    <i class="bi bi-phone"></i>Install App
+                </button>
                 <a href="{{ route('demo.show') }}" class="btn btn-outline-light btn-sm px-3 py-2 d-none d-sm-inline-flex align-items-center gap-1">
                     <i class="bi bi-play-circle text-primary"></i>Demo Sandbox
                 </a>
@@ -498,6 +501,24 @@
 
 <x-landing.footer />
 
+{{-- PWA Install Instructions Modal (for iOS Safari & browsers without beforeinstallprompt) --}}
+<div class="modal fade" id="pwaInstallGuideModal" tabindex="-1" aria-labelledby="pwaInstallGuideLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content bg-dark text-white border border-secondary border-opacity-50 rounded-4">
+            <div class="modal-header border-secondary border-opacity-25">
+                <h6 class="modal-title fw-bold" id="pwaInstallGuideLabel">
+                    <i class="bi bi-phone text-primary me-2"></i>Install SubShield App
+                </h6>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body small" id="pwaInstallGuideBody"></div>
+            <div class="modal-footer border-secondary border-opacity-25 py-2">
+                <button type="button" class="btn btn-primary btn-sm w-100" data-bs-dismiss="modal">Got it</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <script nonce="{{ Vite::cspNonce() }}" src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
 <script nonce="{{ Vite::cspNonce() }}">
     // Interactive Currency Toggle for Product Preview Window
@@ -512,11 +533,7 @@
         if (!monthly) return;
 
         var update = function() {
-            if (curr === 'USD') {
-                monthly.textContent = '$ 103.49';
-                if (budget) budget.textContent = '$ 116.85';
-                if (creep) creep.textContent = '+$ 30.00/yr';
-            } else if (curr === 'EUR') {
+            if (curr === 'EUR') {
                 monthly.textContent = '€ 95.94';
                 if (budget) budget.textContent = '€ 108.33';
                 if (creep) creep.textContent = '+€ 27.80/yr';
@@ -524,15 +541,19 @@
                 monthly.textContent = '£ 82.23';
                 if (budget) budget.textContent = '£ 92.85';
                 if (creep) creep.textContent = '+£ 23.85/yr';
+            } else if (curr === 'AUD') {
+                monthly.textContent = 'A$ 158.34';
+                if (budget) budget.textContent = 'A$ 178.80';
+                if (creep) creep.textContent = '+A$ 45.90/yr';
             } else {
-                monthly.textContent = 'RM 460.54';
-                if (budget) budget.textContent = 'RM 520.00';
-                if (creep) creep.textContent = '+RM 80.10/yr';
+                monthly.textContent = '$ 103.49';
+                if (budget) budget.textContent = '$ 116.85';
+                if (creep) creep.textContent = '+$ 30.00/yr';
             }
 
             document.querySelectorAll('.sub-amount').forEach(function(row) {
-                var sym = curr === 'USD' ? '$' : (curr === 'EUR' ? '€' : (curr === 'GBP' ? '£' : 'RM'));
-                var val = row.getAttribute('data-' + curr.toLowerCase());
+                var sym = curr === 'EUR' ? '€' : (curr === 'GBP' ? '£' : (curr === 'AUD' ? 'A$' : '$'));
+                var val = row.getAttribute('data-' + curr.toLowerCase()) || row.getAttribute('data-usd');
                 row.textContent = sym + ' ' + val;
             });
             monthly.style.opacity = '1';
@@ -556,12 +577,12 @@
     if (!@json($hasServerCountry ?? false)) {
         try {
             var tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
-            if (tz === 'Asia/Kuala_Lumpur' || tz === 'Asia/Kuching') {
-                applyPreviewCurrency('MYR', true);
-            } else if (tz === 'Europe/London') {
+            if (tz === 'Europe/London') {
                 applyPreviewCurrency('GBP', true);
             } else if (tz.indexOf('Europe/') === 0) {
                 applyPreviewCurrency('EUR', true);
+            } else if (tz.indexOf('Australia/') === 0) {
+                applyPreviewCurrency('AUD', true);
             }
         } catch (e) {}
     }
@@ -571,6 +592,56 @@
             navigator.serviceWorker.register('/sw.js').catch(function () {});
         });
     }
+
+    // ── Mobile & Desktop PWA Install Handler (Android Chrome + iOS Safari) ──
+    (function () {
+        var installBtn = document.getElementById('splashInstallBtn');
+        var guideModalEl = document.getElementById('pwaInstallGuideModal');
+        var guideBody = document.getElementById('pwaInstallGuideBody');
+        var deferredPrompt = null;
+        var isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+        var isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+        var isMobile = /android|iphone|ipad|ipod/i.test(navigator.userAgent);
+
+        if (installBtn && !isStandalone && (isIos || isMobile)) {
+            installBtn.classList.remove('d-none');
+            installBtn.classList.add('d-inline-flex');
+        }
+
+        window.addEventListener('beforeinstallprompt', function (event) {
+            event.preventDefault();
+            deferredPrompt = event;
+            if (installBtn && !isStandalone) {
+                installBtn.classList.remove('d-none');
+                installBtn.classList.add('d-inline-flex');
+            }
+        });
+
+        if (installBtn) {
+            installBtn.addEventListener('click', function () {
+                if (deferredPrompt) {
+                    deferredPrompt.prompt();
+                    deferredPrompt.userChoice.finally(function () {
+                        deferredPrompt = null;
+                    });
+                    return;
+                }
+                if (guideBody && guideModalEl && window.bootstrap) {
+                    guideBody.innerHTML = isIos
+                        ? '<p class="mb-2">To install SubShield on your iPhone/iPad:</p><ol class="ps-3 mb-0"><li>Tap the <strong>Share</strong> button <i class="bi bi-box-arrow-up"></i> in Safari\'s toolbar.</li><li class="mt-1">Scroll down and tap <strong>Add to Home Screen</strong>.</li></ol>'
+                        : '<p class="mb-2">To install SubShield as an app:</p><ol class="ps-3 mb-0"><li>Open your browser menu (<strong>⋮</strong>).</li><li class="mt-1">Tap <strong>Install app</strong> or <strong>Add to Home screen</strong>.</li></ol>';
+                    new bootstrap.Modal(guideModalEl).show();
+                }
+            });
+        }
+
+        window.addEventListener('appinstalled', function () {
+            if (installBtn) {
+                installBtn.classList.add('d-none');
+                installBtn.classList.remove('d-inline-flex');
+            }
+        });
+    })();
 </script>
 
 <x-ai-chat-bubble mode="concierge" />

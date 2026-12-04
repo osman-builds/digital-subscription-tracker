@@ -2,12 +2,12 @@
  * Never caches authenticated HTML, API payloads, or CSRF-protected forms.
  * Precaches only public shell icons + /offline fallback page.
  */
-const CACHE_NAME = 'subshield-shell-v2';
+const CACHE_NAME = 'subshield-shell-v3';
 const OFFLINE_URL = '/offline';
 const STATIC_ASSETS = [
   OFFLINE_URL,
   '/favicon.svg?v=2',
-  '/manifest.webmanifest',
+  '/manifest.webmanifest?v=3',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
 ];

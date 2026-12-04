@@ -3,7 +3,7 @@
   "name": "SubShield — Subscription Intelligence",
   "short_name": "SubShield",
   "description": "Privacy-first digital subscription tracker with AI receipt scanning, multi-currency FX conversion, and renewal intelligence.",
-  "start_url": "/dashboard?source=pwa",
+  "start_url": "/?source=pwa",
   "scope": "/",
   "display": "standalone",
   "display_override": ["window-controls-overlay", "standalone"],

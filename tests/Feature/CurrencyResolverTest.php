@@ -48,10 +48,17 @@ class CurrencyResolverTest extends TestCase
             ->assertOk()
             ->assertSee('£ 82.23', false);
 
+        $this->withHeader(self::COUNTRY_HEADER, 'AU')
+            ->get(route('splash'))
+            ->assertOk()
+            ->assertSee('A$ 158.34', false);
+
+        // MY visitors see clean international USD on the public showcase (no MYR pushed on onboarding)
         $this->withHeader(self::COUNTRY_HEADER, 'MY')
             ->get(route('splash'))
             ->assertOk()
-            ->assertSee('RM 460.54', false);
+            ->assertSee('$ 103.49', false)
+            ->assertDontSee('RM MYR', false);
     }
 
     public function test_demo_sandbox_adopts_visitor_country_currency(): void

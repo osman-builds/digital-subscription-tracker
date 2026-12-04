@@ -1,12 +1,12 @@
 @props(['initialCurrency' => 'USD'])
 
 @php
-    $curr = in_array($initialCurrency, ['USD', 'EUR', 'GBP', 'MYR'], true) ? $initialCurrency : 'USD';
+    $curr = in_array($initialCurrency, ['USD', 'EUR', 'GBP', 'AUD'], true) ? $initialCurrency : 'USD';
     $previewMap = [
         'USD' => ['sym' => '$', 'monthly' => '$ 103.49', 'budget' => '$ 116.85', 'creep' => '+$ 30.00/yr', 'netflix' => '$ 15.49', 'chatgpt' => '$ 20.00', 'icloud' => '$ 10.09', 'spotify' => '$ 11.85'],
         'EUR' => ['sym' => '€', 'monthly' => '€ 95.94', 'budget' => '€ 108.33', 'creep' => '+€ 27.80/yr', 'netflix' => '€ 14.36', 'chatgpt' => '€ 18.54', 'icloud' => '€ 9.35', 'spotify' => '€ 10.99'],
         'GBP' => ['sym' => '£', 'monthly' => '£ 82.23', 'budget' => '£ 92.85', 'creep' => '+£ 23.85/yr', 'netflix' => '£ 12.31', 'chatgpt' => '£ 15.89', 'icloud' => '£ 8.02', 'spotify' => '£ 9.42'],
-        'MYR' => ['sym' => 'RM', 'monthly' => 'RM 460.54', 'budget' => 'RM 520.00', 'creep' => '+RM 80.10/yr', 'netflix' => 'RM 68.93', 'chatgpt' => 'RM 89.00', 'icloud' => 'RM 44.90', 'spotify' => 'RM 51.65'],
+        'AUD' => ['sym' => 'A$', 'monthly' => 'A$ 158.34', 'budget' => 'A$ 178.80', 'creep' => '+A$ 45.90/yr', 'netflix' => 'A$ 23.70', 'chatgpt' => 'A$ 30.60', 'icloud' => 'A$ 15.44', 'spotify' => 'A$ 18.13'],
     ];
     $p = $previewMap[$curr];
 @endphp
@@ -75,7 +75,7 @@
                             <button type="button" class="currency-pill-btn {{ $curr === 'USD' ? 'active' : '' }}" data-curr="USD">$ USD</button>
                             <button type="button" class="currency-pill-btn {{ $curr === 'EUR' ? 'active' : '' }}" data-curr="EUR">€ EUR</button>
                             <button type="button" class="currency-pill-btn {{ $curr === 'GBP' ? 'active' : '' }}" data-curr="GBP">£ GBP</button>
-                            <button type="button" class="currency-pill-btn {{ $curr === 'MYR' ? 'active' : '' }}" data-curr="MYR">RM MYR</button>
+                            <button type="button" class="currency-pill-btn {{ $curr === 'AUD' ? 'active' : '' }}" data-curr="AUD">A$ AUD</button>
                         </div>
                     </div>
 
@@ -130,7 +130,7 @@
                                     <small class="text-white-50" style="font-size:0.75rem;">USD 15.49 · Entertainment</small>
                                 </div>
                                 <div class="text-end">
-                                    <div class="fw-bold text-success sub-amount" data-usd="15.49" data-myr="68.93" data-eur="14.36" data-gbp="12.31">{{ $p['netflix'] }}</div>
+                                    <div class="fw-bold text-success sub-amount" data-usd="15.49" data-aud="23.70" data-eur="14.36" data-gbp="12.31">{{ $p['netflix'] }}</div>
                                     <span class="badge bg-danger bg-opacity-25 text-danger border border-danger border-opacity-25" style="font-size:0.68rem;">+10.7% Creep</span>
                                 </div>
                             </div>
@@ -145,7 +145,7 @@
                                     <small class="text-white-50" style="font-size:0.75rem;">USD 20.00 · Free Trial Ending</small>
                                 </div>
                                 <div class="text-end">
-                                    <div class="fw-bold text-warning sub-amount" data-usd="20.00" data-myr="89.00" data-eur="18.54" data-gbp="15.89">{{ $p['chatgpt'] }}</div>
+                                    <div class="fw-bold text-warning sub-amount" data-usd="20.00" data-aud="30.60" data-eur="18.54" data-gbp="15.89">{{ $p['chatgpt'] }}</div>
                                     <span class="badge bg-warning text-dark" style="font-size:0.68rem;">Trial: 3d Left</span>
                                 </div>
                             </div>
@@ -160,7 +160,7 @@
                                     <small class="text-white-50" style="font-size:0.75rem;">USD 9.99 · Cloud Storage</small>
                                 </div>
                                 <div class="text-end">
-                                    <div class="fw-bold text-success sub-amount" data-usd="10.09" data-myr="44.90" data-eur="9.35" data-gbp="8.02">{{ $p['icloud'] }}</div>
+                                    <div class="fw-bold text-success sub-amount" data-usd="10.09" data-aud="15.44" data-eur="9.35" data-gbp="8.02">{{ $p['icloud'] }}</div>
                                     <span class="badge bg-info bg-opacity-25 text-info border border-info border-opacity-25" style="font-size:0.68rem;">Overlap with Google One</span>
                                 </div>
                             </div>
@@ -175,7 +175,7 @@
                                     <small class="text-white-50" style="font-size:0.75rem;">EUR 10.99 · Music</small>
                                 </div>
                                 <div class="text-end">
-                                    <div class="fw-bold text-success sub-amount" data-usd="11.85" data-myr="51.65" data-eur="10.99" data-gbp="9.42">{{ $p['spotify'] }}</div>
+                                    <div class="fw-bold text-success sub-amount" data-usd="11.85" data-aud="18.13" data-eur="10.99" data-gbp="9.42">{{ $p['spotify'] }}</div>
                                     <span class="text-white-50 small" style="font-size:0.72rem;">in 5 days</span>
                                 </div>
                             </div>

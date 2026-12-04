@@ -530,6 +530,24 @@
     </main>
 </div>
 
+{{-- ── PWA Install Guide Modal (iOS Safari / Manual Fallback) ─────── --}}
+<div class="modal fade" id="appInstallGuideModal" tabindex="-1" aria-labelledby="appInstallGuideLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content rounded-4">
+            <div class="modal-header">
+                <h6 class="modal-title fw-bold" id="appInstallGuideLabel">
+                    <i class="bi bi-phone text-primary me-2"></i>Install SubShield App
+                </h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body small" id="appInstallGuideBody"></div>
+            <div class="modal-footer py-2">
+                <button type="button" class="btn btn-primary btn-sm w-100" data-bs-dismiss="modal">Got it</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 {{-- ── Native Mobile Bottom Tab Bar (Thumb-Zone PWA Navigation) ────── --}}
 <nav class="mobile-bottom-nav d-md-none" aria-label="Bottom app navigation">
     <a href="{{ route('dashboard') }}" class="mobile-tab-item {{ request()->routeIs('dashboard') ? 'active' : '' }}">
@@ -660,25 +678,43 @@
     }
 
     var deferredInstallPrompt = null;
-    var installButtons = [
-        document.getElementById('mobileInstallBtn'),
-        document.getElementById('desktopInstallBtn')
-    ].filter(Boolean);
+    var mobileInstallBtn = document.getElementById('mobileInstallBtn');
+    var desktopInstallBtn = document.getElementById('desktopInstallBtn');
+    var installButtons = [mobileInstallBtn, desktopInstallBtn].filter(Boolean);
+    var isStandaloneApp = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    var isIosDevice = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    var isMobileDevice = /android|iphone|ipad|ipod/i.test(navigator.userAgent);
+
+    if (mobileInstallBtn && !isStandaloneApp && (isIosDevice || isMobileDevice)) {
+        mobileInstallBtn.classList.remove('d-none');
+    }
 
     window.addEventListener('beforeinstallprompt', function (event) {
         event.preventDefault();
         deferredInstallPrompt = event;
-        installButtons.forEach(function (btn) { btn.classList.remove('d-none'); });
+        if (!isStandaloneApp) {
+            installButtons.forEach(function (btn) { btn.classList.remove('d-none'); });
+        }
     });
 
     installButtons.forEach(function (btn) {
         btn.addEventListener('click', function () {
-            if (!deferredInstallPrompt) return;
-            deferredInstallPrompt.prompt();
-            deferredInstallPrompt.userChoice.finally(function () {
-                deferredInstallPrompt = null;
-                installButtons.forEach(function (b) { b.classList.add('d-none'); });
-            });
+            if (deferredInstallPrompt) {
+                deferredInstallPrompt.prompt();
+                deferredInstallPrompt.userChoice.finally(function () {
+                    deferredInstallPrompt = null;
+                    installButtons.forEach(function (b) { b.classList.add('d-none'); });
+                });
+                return;
+            }
+            var modalEl = document.getElementById('appInstallGuideModal');
+            var bodyEl = document.getElementById('appInstallGuideBody');
+            if (modalEl && bodyEl && window.bootstrap) {
+                bodyEl.innerHTML = isIosDevice
+                    ? '<p class="mb-2">To install SubShield on your iPhone/iPad:</p><ol class="ps-3 mb-0"><li>Tap the <strong>Share</strong> button <i class="bi bi-box-arrow-up"></i> in Safari\'s toolbar.</li><li class="mt-1">Scroll down and tap <strong>Add to Home Screen</strong>.</li></ol>'
+                    : '<p class="mb-2">To install SubShield as a standalone app:</p><ol class="ps-3 mb-0"><li>Tap your browser menu (<strong>⋮</strong>).</li><li class="mt-1">Tap <strong>Install app</strong> or <strong>Add to Home screen</strong>.</li></ol>';
+                new bootstrap.Modal(modalEl).show();
+            }
         });
     });
 

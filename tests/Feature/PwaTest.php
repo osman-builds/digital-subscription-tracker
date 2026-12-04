@@ -27,27 +27,34 @@ class PwaTest extends TestCase
     {
         $this->get(route('splash'))
             ->assertOk()
-            ->assertSee('<link rel="manifest" href="/manifest.webmanifest">', false)
-            ->assertSee('<link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png">', false)
+            ->assertSee('<link rel="manifest" href="/manifest.webmanifest?v=3">', false)
+            ->assertSee('<link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png?v=2">', false)
             ->assertSee("navigator.serviceWorker.register('/sw.js')", false);
     }
 
     public function test_pwa_manifest_icons_and_privacy_safe_service_worker_exist(): void
     {
-        $manifestPath = public_path('manifest.webmanifest');
         $swPath = public_path('sw.js');
 
-        $this->assertFileExists($manifestPath);
+        $this->assertFileExists(resource_path('pwa/manifest.json'));
         $this->assertFileExists($swPath);
         $this->assertFileExists(public_path('icons/icon-192.png'));
         $this->assertFileExists(public_path('icons/icon-512.png'));
         $this->assertFileExists(public_path('icons/icon-512-maskable.png'));
         $this->assertFileExists(public_path('icons/apple-touch-icon.png'));
 
-        $manifest = json_decode((string) file_get_contents($manifestPath), true);
+        $manifestResponse = $this->get(route('pwa.manifest'));
+        $manifestResponse->assertOk();
+        $this->assertStringContainsString(
+            'application/manifest+json',
+            (string) $manifestResponse->headers->get('Content-Type')
+        );
+
+        $manifest = json_decode((string) file_get_contents(resource_path('pwa/manifest.json')), true);
         $this->assertIsArray($manifest);
         $this->assertSame('SubShield', $manifest['short_name'] ?? null);
         $this->assertSame('standalone', $manifest['display'] ?? null);
+        $this->assertSame('/?source=pwa', $manifest['start_url'] ?? null);
         $this->assertNotEmpty($manifest['icons'] ?? []);
         $this->assertNotEmpty($manifest['shortcuts'] ?? []);
 

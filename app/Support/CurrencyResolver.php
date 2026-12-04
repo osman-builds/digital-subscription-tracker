@@ -16,7 +16,7 @@ final class CurrencyResolver
     public const GLOBAL_DEFAULT = 'USD';
 
     /** @var array<int, string> */
-    private const SPLASH_CURRENCIES = ['USD', 'EUR', 'GBP', 'MYR'];
+    private const SPLASH_CURRENCIES = ['USD', 'EUR', 'GBP', 'AUD'];
 
     /**
      * ISO-3166-1 alpha-2 country code to ISO-4217 currency code mapping.

@@ -45,8 +45,8 @@ test.describe('SubShield Browser E2E Flows', () => {
     await page.locator('.currency-pill-btn[data-curr="GBP"]').click();
     await expect(page.locator('#stat-monthly')).toContainText('£ 82.23');
 
-    await page.locator('.currency-pill-btn[data-curr="MYR"]').click();
-    await expect(page.locator('#stat-monthly')).toContainText('RM 460.54');
+    await page.locator('.currency-pill-btn[data-curr="AUD"]').click();
+    await expect(page.locator('#stat-monthly')).toContainText('A$ 158.34');
 
     // 4. Open AI Concierge bubble and test Layer 1 prompt-injection block in real DOM
     await page.locator('#ssAiToggleBtn').click();

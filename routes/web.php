@@ -16,7 +16,14 @@ use App\Support\CurrencyResolver;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-// ── Public: PWA offline fallback page ─────────────────────────────────────
+// ── Public: PWA manifest (explicit MIME type for mobile browsers) & offline page ──
+Route::get('/manifest.webmanifest', function () {
+    return response()->file(resource_path('pwa/manifest.json'), [
+        'Content-Type' => 'application/manifest+json; charset=utf-8',
+        'Cache-Control' => 'public, max-age=3600',
+    ]);
+})->name('pwa.manifest');
+
 Route::view('/offline', 'offline')->name('pwa.offline');
 
 // ── Public: splash landing page ───────────────────────────────────────────
