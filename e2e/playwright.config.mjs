@@ -4,7 +4,7 @@ const baseURL = process.env.E2E_BASE_URL || 'http://127.0.0.1:8011';
 
 export default defineConfig({
   testDir: '.',
-  testMatch: /.*\.spec\.mjs/,
+  testMatch: '*.spec.mjs',
   fullyParallel: false,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,

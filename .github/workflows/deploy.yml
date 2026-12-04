@@ -95,8 +95,8 @@ jobs:
 
       - name: Install Playwright Chromium
         run: |
-          npm --prefix e2e ci
-          npx --prefix e2e playwright install --with-deps chromium
+          npm --prefix e2e ci --ignore-scripts
+          ./e2e/node_modules/.bin/playwright install --with-deps chromium
 
       - name: Run Playwright Browser E2E Tests
         run: |

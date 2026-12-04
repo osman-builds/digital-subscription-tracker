@@ -95,21 +95,14 @@ final class CurrencyResolver
 
     public static function fromCountryCode(?string $countryCode): ?string
     {
-        if ($countryCode === null) {
-            return null;
-        }
+        $code = strtoupper(trim((string) $countryCode));
+        $currency = ($code !== '' && $code !== 'XX' && $code !== 'T1')
+            ? (self::COUNTRY_TO_CURRENCY[$code] ?? null)
+            : null;
 
-        $code = strtoupper(trim($countryCode));
-        if ($code === '' || $code === 'XX' || $code === 'T1') {
-            return null;
-        }
-
-        $currency = self::COUNTRY_TO_CURRENCY[$code] ?? null;
-        if ($currency === null) {
-            return null;
-        }
-
-        return array_key_exists($currency, CurrencyCatalog::all()) ? $currency : null;
+        return ($currency !== null && array_key_exists($currency, CurrencyCatalog::all()))
+            ? $currency
+            : null;
     }
 
     private static function fromCountryHeader(Request $request): ?string

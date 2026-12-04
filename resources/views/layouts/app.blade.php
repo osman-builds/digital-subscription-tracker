@@ -508,10 +508,10 @@
     <main class="main-content flex-grow-1">
         <div class="d-md-none mobile-topbar-spacer"></div>
 
-        <div id="pwaOfflineBanner" class="pwa-offline-banner d-none" role="status" aria-live="polite">
+        <output id="pwaOfflineBanner" class="pwa-offline-banner d-none" aria-live="polite">
             <i class="bi bi-wifi-off"></i>
             <span>You're offline — changes require an internet connection.</span>
-        </div>
+        </output>
 
         @if(session('success'))
             <div class="alert alert-success alert-dismissible fade show" role="alert">
