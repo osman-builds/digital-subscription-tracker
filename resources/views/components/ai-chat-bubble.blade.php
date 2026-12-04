@@ -39,7 +39,7 @@
         <div class="ss-ai-header">
             <div class="d-flex align-items-center gap-2">
                 <div class="ss-ai-avatar">
-                    <img src="/favicon.svg" width="22" height="22" alt="SubShield AI">
+                    <img src="/favicon.svg?v=2" width="22" height="22" alt="SubShield AI">
                     <span class="ss-ai-status-dot"></span>
                 </div>
                 <div>
@@ -81,7 +81,7 @@
         {{-- Typing Indicator --}}
         <div class="ss-ai-typing" id="ssAiTyping" style="display: none;">
             <div class="ss-ai-typing-avatar">
-                <img src="/favicon.svg" width="16" height="16" alt="AI">
+                <img src="/favicon.svg?v=2" width="16" height="16" alt="AI">
             </div>
             <div class="ss-ai-typing-dots">
                 <span></span><span></span><span></span>

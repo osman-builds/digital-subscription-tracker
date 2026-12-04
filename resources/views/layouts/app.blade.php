@@ -8,7 +8,7 @@
     <title>@yield('title', 'SubShield')</title>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="preconnect" href="https://t2.gstatic.com" crossorigin>
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" integrity="sha384-tViUnnbYAV00FLIhhi3v/dWt3Jxw4gZQcNoSCxCIFNJVCx7/D55/wXsrNIRANwdD" crossorigin="anonymous">
 
@@ -388,7 +388,7 @@
     {{-- ── Desktop Sidebar (always dark-themed) ─────────────────────── --}}
     <nav class="sidebar d-none d-md-flex flex-column" aria-label="Sidebar navigation">
         <div class="brand d-flex align-items-center gap-2">
-            <img src="/favicon.svg" width="26" height="26" alt="SubShield">
+            <img src="/favicon.svg?v=2" width="26" height="26" alt="SubShield">
             <span>SubShield</span>
         </div>
         <ul class="nav flex-column mt-3 flex-grow-1">
@@ -454,7 +454,7 @@
     <nav class="navbar navbar-dark mobile-topbar d-md-none w-100 position-fixed top-0" aria-label="Mobile navigation">
         <div class="container-fluid px-3">
             <a href="{{ route('dashboard') }}" class="navbar-brand fw-bold d-flex align-items-center gap-2 py-1 me-auto">
-                <img src="/favicon.svg" width="24" height="24" alt="SubShield">
+                <img src="/favicon.svg?v=2" width="24" height="24" alt="SubShield">
                 <span>SubShield</span>
             </a>
             <div class="d-flex gap-2 align-items-center">
@@ -474,7 +474,7 @@
     <div class="offcanvas offcanvas-start bg-dark text-white" id="mobileNav" style="max-width: 82vw;">
         <div class="offcanvas-header border-bottom border-secondary border-opacity-25">
             <div class="d-flex align-items-center gap-2">
-                <img src="/favicon.svg" width="24" height="24" alt="SubShield">
+                <img src="/favicon.svg?v=2" width="24" height="24" alt="SubShield">
                 <h5 class="offcanvas-title fw-bold mb-0">SubShield</h5>
             </div>
             <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close menu"></button>

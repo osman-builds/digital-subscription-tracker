@@ -4,7 +4,7 @@
         <div class="row align-items-center g-3">
             <div class="col-12 col-md-6">
                 <div class="d-flex align-items-center gap-2 mb-2">
-                    <img src="/favicon.svg" width="24" height="24" alt="SubShield">
+                    <img src="/favicon.svg?v=2" width="24" height="24" alt="SubShield">
                     <span class="text-white fw-bold fs-5">SubShield</span>
                 </div>
                 <p class="text-white-50 small mb-0">

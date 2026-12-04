@@ -2,11 +2,11 @@
  * Never caches authenticated HTML, API payloads, or CSRF-protected forms.
  * Precaches only public shell icons + /offline fallback page.
  */
-const CACHE_NAME = 'subshield-shell-v1';
+const CACHE_NAME = 'subshield-shell-v2';
 const OFFLINE_URL = '/offline';
 const STATIC_ASSETS = [
   OFFLINE_URL,
-  '/favicon.svg',
+  '/favicon.svg?v=2',
   '/manifest.webmanifest',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
@@ -59,7 +59,7 @@ self.addEventListener('fetch', (event) => {
   }
 
   // Cache-first strictly for whitelisted public shell assets
-  if (STATIC_ASSETS.includes(url.pathname)) {
+  if (STATIC_ASSETS.includes(url.pathname) || STATIC_ASSETS.includes(url.pathname + url.search)) {
     event.respondWith(
       caches.match(request).then((cached) => cached || fetch(request))
     );

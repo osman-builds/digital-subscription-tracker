@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://t2.gstatic.com" crossorigin>
     <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
     <link rel="dns-prefetch" href="https://t2.gstatic.com">
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" integrity="sha384-tViUnnbYAV00FLIhhi3v/dWt3Jxw4gZQcNoSCxCIFNJVCx7/D55/wXsrNIRANwdD" crossorigin="anonymous">
     <style>
@@ -466,7 +466,7 @@
 <nav class="navbar navbar-expand-lg saas-nav fixed-top">
     <div class="container">
         <a class="navbar-brand" href="{{ route('splash') }}">
-            <img src="/favicon.svg" width="30" height="30" alt="SubShield">
+            <img src="/favicon.svg?v=2" width="30" height="30" alt="SubShield">
             <span>SubShield</span>
         </a>
         <button class="navbar-toggler border-0 text-white" type="button" data-bs-toggle="collapse" data-bs-target="#splashNav" aria-label="Toggle navigation">

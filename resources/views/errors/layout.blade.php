@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
     <title>@yield('code') — @yield('title') | SubShield</title>
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2">
     <style>
         *, *::before, *::after { box-sizing: border-box; }
         body {
@@ -74,7 +74,7 @@
 </head>
 <body>
     <main class="error-card" role="main">
-        <img src="/favicon.svg" alt="SubShield" class="brand-mark">
+        <img src="/favicon.svg?v=2" alt="SubShield" class="brand-mark">
         <div>
             <span class="status-badge">ERROR @yield('code')</span>
         </div>

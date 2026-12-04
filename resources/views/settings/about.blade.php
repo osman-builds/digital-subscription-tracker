@@ -8,7 +8,7 @@
         <div class="card-body p-0">
             <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 p-4 about-banner">
                 <div class="d-flex align-items-center gap-3">
-                    <img src="/favicon.svg" width="52" height="52" alt="SubShield icon">
+                    <img src="/favicon.svg?v=2" width="52" height="52" alt="SubShield icon">
                     <div>
                         <div class="d-flex align-items-center gap-2">
                             <h4 class="mb-0 fw-bold text-white">SubShield</h4>

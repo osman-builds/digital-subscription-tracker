@@ -59,7 +59,7 @@
 <section class="section-wrap" id="security">
     <div class="container">
         <div class="cta-banner">
-            <img src="/favicon.svg" width="60" height="60" class="mb-3" alt="SubShield">
+            <img src="/favicon.svg?v=2" width="60" height="60" class="mb-3" alt="SubShield">
             <h2 class="fw-bold text-white fs-1 mb-3">
                 Ready to take total control of your recurring spend?
             </h2>

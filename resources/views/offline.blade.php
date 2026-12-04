@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#0f172a">
     <title>Offline — SubShield</title>
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2">
     <style>
         * { box-sizing: border-box; }
         body {
@@ -67,7 +67,7 @@
 </head>
 <body>
     <main class="offline-card">
-        <img src="/favicon.svg" width="60" height="60" alt="SubShield" style="margin-bottom: 0.75rem;">
+        <img src="/favicon.svg?v=2" width="60" height="60" alt="SubShield" style="margin-bottom: 0.75rem;">
         <div><span class="offline-badge">No Internet Connection</span></div>
         <h1>You're currently offline</h1>
         <p>
