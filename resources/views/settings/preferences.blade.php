@@ -157,6 +157,40 @@
         </div>
     </div>
 
+    {{-- 2. Accessibility Settings --}}
+    <div class="ss-card overflow-hidden">
+        <div class="ss-card-header">
+            <div class="flex items-center gap-3">
+                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-500/12 text-amber-600 dark:text-amber-400">
+                    <i class="bi bi-universal-access text-lg"></i>
+                </span>
+                <div>
+                    <h2 class="text-base font-bold text-slate-900 dark:text-white">Accessibility</h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Optional visual and motion comfort settings saved on this device</p>
+                </div>
+            </div>
+        </div>
+        <div class="space-y-3 p-5">
+            <label for="highContrastToggle" class="flex items-start gap-3 rounded-xl border border-slate-200/80 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-900/50 cursor-pointer">
+                <input type="checkbox" role="switch" id="highContrastToggle"
+                       class="mt-0.5 h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+                <span class="text-xs">
+                    <strong class="text-slate-900 dark:text-white">High Contrast &amp; Larger Text</strong>
+                    <span class="mt-0.5 block text-slate-500 dark:text-slate-400">Increases text size (+12.5%), boosts contrast, strengthens card borders, and highlights keyboard focus outlines for users with low vision.</span>
+                </span>
+            </label>
+
+            <label for="reduceMotionToggle" class="flex items-start gap-3 rounded-xl border border-slate-200/80 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-900/50 cursor-pointer">
+                <input type="checkbox" role="switch" id="reduceMotionToggle"
+                       class="mt-0.5 h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+                <span class="text-xs">
+                    <strong class="text-slate-900 dark:text-white">Reduce Motion</strong>
+                    <span class="mt-0.5 block text-slate-500 dark:text-slate-400">Turns off floating animations, marquee motion, and transitions across SubShield.</span>
+                </span>
+            </label>
+        </div>
+    </div>
+
     {{-- FX Note --}}
     <div class="ss-card flex items-start gap-3 bg-slate-50/80 p-5 dark:bg-slate-900/40">
         <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/12 text-emerald-600 dark:text-emerald-400">

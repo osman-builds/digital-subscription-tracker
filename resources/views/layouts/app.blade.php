@@ -21,6 +21,12 @@
                 document.documentElement.setAttribute('data-bs-theme', 'dark');
                 document.documentElement.classList.add('dark');
             }
+            if (localStorage.getItem('subshield_a11y_hc') === '1') {
+                document.documentElement.classList.add('ss-high-contrast');
+            }
+            if (localStorage.getItem('subshield_a11y_rm') === '1') {
+                document.documentElement.classList.add('ss-reduce-motion');
+            }
         })();
     </script>
 
@@ -298,6 +304,27 @@
             var next = this.checked;
             applyTheme(next);
             persistToServer(next);
+        });
+    }
+
+    // ── Accessibility Preferences (managed in Settings → Preferences) ───
+    var hcToggle = document.getElementById('highContrastToggle');
+    if (hcToggle) {
+        hcToggle.checked = localStorage.getItem('subshield_a11y_hc') === '1';
+        hcToggle.addEventListener('change', function () {
+            var next = this.checked;
+            document.documentElement.classList.toggle('ss-high-contrast', next);
+            localStorage.setItem('subshield_a11y_hc', next ? '1' : '0');
+        });
+    }
+
+    var rmToggle = document.getElementById('reduceMotionToggle');
+    if (rmToggle) {
+        rmToggle.checked = localStorage.getItem('subshield_a11y_rm') === '1';
+        rmToggle.addEventListener('change', function () {
+            var next = this.checked;
+            document.documentElement.classList.toggle('ss-reduce-motion', next);
+            localStorage.setItem('subshield_a11y_rm', next ? '1' : '0');
         });
     }
 

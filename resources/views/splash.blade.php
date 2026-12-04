@@ -15,6 +15,9 @@
             if (localStorage.getItem('subshield_a11y_hc') === '1') {
                 document.documentElement.classList.add('ss-high-contrast');
             }
+            if (localStorage.getItem('subshield_a11y_rm') === '1') {
+                document.documentElement.classList.add('ss-reduce-motion');
+            }
         })();
     </script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -57,10 +60,6 @@
         </nav>
 
         <div class="hidden items-center gap-2.5 lg:flex">
-            <button id="a11yContrastToggle" type="button" aria-pressed="false" title="Toggle High-Contrast & Larger Text"
-                    class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-600/80 bg-slate-800/80 px-3 py-2 text-xs font-semibold text-slate-100 transition hover:border-amber-300/70 hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-amber-300">
-                <i class="bi bi-eye text-amber-300"></i><span>High Contrast</span>
-            </button>
             <a href="{{ route('demo.show') }}" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-600/80 bg-white/8 px-3.5 py-2 text-xs font-semibold text-white transition hover:border-indigo-400/70 hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-amber-300">
                 <i class="bi bi-play-circle text-indigo-300"></i><span>Demo Sandbox</span>
             </a>
@@ -73,10 +72,6 @@
         </div>
 
         <div class="flex items-center gap-2 lg:hidden">
-            <button id="a11yContrastToggleMobile" type="button" aria-pressed="false" aria-label="Toggle High-Contrast and Larger Text" title="High Contrast / Large Text"
-                    class="flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border border-slate-600/80 bg-slate-800/80 text-amber-300">
-                <i class="bi bi-eye text-sm"></i>
-            </button>
             <button id="splashInstallBtn" type="button"
                     class="hidden cursor-pointer items-center gap-1.5 rounded-xl border border-indigo-400/50 bg-indigo-500/25 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-indigo-500/35">
                 <i class="bi bi-download"></i><span>Install App</span>
@@ -284,36 +279,6 @@
 
         syncAutoToggleUi();
         startAutoCycle();
-
-        // ── High-Contrast / Low-Vision Accessibility Toggle ────────────────
-        var hcButtons = [
-            document.getElementById('a11yContrastToggle'),
-            document.getElementById('a11yContrastToggleMobile')
-        ].filter(Boolean);
-
-        function syncHcButtons() {
-            var active = document.documentElement.classList.contains('ss-high-contrast');
-            hcButtons.forEach(function (btn) {
-                btn.setAttribute('aria-pressed', active ? 'true' : 'false');
-                btn.classList.toggle('border-amber-300', active);
-                btn.classList.toggle('bg-amber-400/20', active);
-            });
-        }
-
-        hcButtons.forEach(function (btn) {
-            btn.addEventListener('click', function () {
-                var next = !document.documentElement.classList.contains('ss-high-contrast');
-                document.documentElement.classList.toggle('ss-high-contrast', next);
-                localStorage.setItem('subshield_a11y_hc', next ? '1' : '0');
-                if (next) {
-                    autoCycleEnabled = false;
-                    stopAutoCycle();
-                    syncAutoToggleUi();
-                }
-                syncHcButtons();
-            });
-        });
-        syncHcButtons();
     })();
 
     if ('serviceWorker' in navigator) {

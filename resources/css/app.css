@@ -201,32 +201,51 @@ html.ss-high-contrast {
     font-size: 112.5%;
 }
 
-html.ss-high-contrast body {
+html.ss-high-contrast.dark body,
+html.ss-high-contrast[data-bs-theme="dark"] body {
     background-color: #05070e !important;
     color: #ffffff !important;
 }
 
-html.ss-high-contrast .ss-float-card,
-html.ss-high-contrast .ss-ambient-aura,
-html.ss-high-contrast .ss-marquee-track {
-    animation: none !important;
-    transform: none !important;
-}
-
-html.ss-high-contrast [class*="border-white/"],
-html.ss-high-contrast [class*="border-slate-"] {
+html.ss-high-contrast.dark .ss-card,
+html.ss-high-contrast[data-bs-theme="dark"] .ss-card,
+html.ss-high-contrast.dark .mobile-sub-card,
+html.ss-high-contrast[data-bs-theme="dark"] .mobile-sub-card {
+    background-color: #0c1220 !important;
     border-color: rgba(226, 232, 240, 0.55) !important;
 }
 
-html.ss-high-contrast [class*="text-slate-300"],
-html.ss-high-contrast [class*="text-slate-400"] {
-    color: #f8fafc !important;
+html.ss-high-contrast:not(.dark) .ss-card,
+html.ss-high-contrast:not(.dark) .mobile-sub-card {
+    border-color: #0f172a !important;
+}
+
+html.ss-high-contrast.dark [class*="text-slate-300"],
+html.ss-high-contrast.dark [class*="text-slate-400"],
+html.ss-high-contrast.dark [class*="text-slate-500"] {
+    color: #f1f5f9 !important;
+}
+
+html.ss-high-contrast:not(.dark) [class*="text-slate-400"],
+html.ss-high-contrast:not(.dark) [class*="text-slate-500"] {
+    color: #1e293b !important;
 }
 
 html.ss-high-contrast a:focus-visible,
-html.ss-high-contrast button:focus-visible {
-    outline: 3px solid #fde047 !important;
-    outline-offset: 3px !important;
+html.ss-high-contrast button:focus-visible,
+html.ss-high-contrast input:focus-visible,
+html.ss-high-contrast select:focus-visible {
+    outline: 3px solid #f59e0b !important;
+    outline-offset: 2px !important;
+}
+
+html.ss-reduce-motion *,
+html.ss-reduce-motion *::before,
+html.ss-reduce-motion *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
