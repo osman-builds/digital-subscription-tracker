@@ -62,7 +62,8 @@
                             <span class="h-2.5 w-2.5 rounded-full bg-[#27c93f]" aria-hidden="true"></span>
                             <span class="ml-2 text-xs font-bold text-white sm:text-sm">SubShield · Live FX Preview</span>
                         </div>
-                        <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Preview display currency">
+                        <fieldset class="m-0 flex flex-wrap items-center gap-1.5 border-0 p-0">
+                            <legend class="sr-only">Preview display currency</legend>
                             @foreach(['USD' => '$ USD', 'EUR' => '€ EUR', 'GBP' => '£ GBP', 'AUD' => 'A$ AUD'] as $code => $label)
                                 <button type="button"
                                         data-curr="{{ $code }}"
@@ -75,7 +76,7 @@
                                     class="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-emerald-400/50 bg-emerald-500/15 px-2 py-1 text-xs font-semibold text-emerald-200 transition hover:bg-emerald-500/25 focus-visible:outline-2 focus-visible:outline-amber-300">
                                 <i class="bi bi-pause-fill"></i><span>Auto FX</span>
                             </button>
-                        </div>
+                        </fieldset>
                     </div>
 
                     <div class="space-y-3.5 p-4 sm:p-5">

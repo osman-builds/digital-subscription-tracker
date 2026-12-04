@@ -43,7 +43,7 @@
             <span>SubShield</span>
         </div>
 
-        <nav class="flex-1 space-y-1 overflow-y-auto px-3 py-4">
+        <nav class="flex-1 space-y-1 overflow-y-auto px-3 py-4" aria-label="Primary sidebar links">
             <a href="{{ route('dashboard') }}" class="sidebar-nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
                 <i class="bi bi-speedometer2 text-base"></i><span>Dashboard</span>
             </a>
@@ -113,10 +113,12 @@
         </div>
     </header>
 
-    {{-- ── Mobile Slide-Over Drawer (CSP-Safe Alpine) ───────────────── --}}
-    <div x-show="drawerOpen" x-cloak class="fixed inset-0 z-50 md:hidden" role="dialog" aria-modal="true" aria-label="Navigation menu">
-        <div x-show="drawerOpen" @click="closeDrawer" class="fixed inset-0 bg-slate-950/70 backdrop-blur-xs"></div>
-        <div class="relative flex h-full w-72 max-w-[82vw] flex-col border-r border-slate-800 bg-[#0f172a] text-white shadow-2xl">
+    {{-- ── Mobile Slide-Over Drawer (Semantic <dialog> + CSP-Safe Alpine) ── --}}
+    <dialog x-show="drawerOpen" x-cloak open aria-modal="true" aria-label="Navigation menu"
+            class="fixed inset-0 z-50 m-0 flex h-dvh w-screen max-w-none border-0 bg-transparent p-0 md:hidden">
+        <button type="button" @click="closeDrawer" aria-label="Close navigation menu"
+                class="fixed inset-0 h-full w-full cursor-default border-0 bg-slate-950/70 backdrop-blur-xs"></button>
+        <div class="relative z-10 flex h-full w-72 max-w-[82vw] flex-col border-r border-slate-800 bg-[#0f172a] text-white shadow-2xl">
             <div class="flex items-center justify-between border-b border-white/10 px-4 py-4">
                 <div class="flex items-center gap-2 font-bold">
                     <img src="/favicon.svg?v=2" width="24" height="24" alt="SubShield">
@@ -127,7 +129,7 @@
                     <i class="bi bi-x-lg"></i>
                 </button>
             </div>
-            <nav class="flex-1 space-y-1 overflow-y-auto p-3">
+            <nav class="flex-1 space-y-1 overflow-y-auto p-3" aria-label="Mobile drawer links">
                 <a href="{{ route('dashboard') }}" class="sidebar-nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}"><i class="bi bi-speedometer2"></i><span>Dashboard</span></a>
                 <a href="{{ route('subscriptions.index') }}" class="sidebar-nav-link {{ request()->routeIs('subscriptions.*') ? 'active' : '' }}"><i class="bi bi-collection"></i><span>Subscriptions</span></a>
                 <a href="{{ route('expenditure.index') }}" class="sidebar-nav-link {{ request()->routeIs('expenditure.*') ? 'active' : '' }}"><i class="bi bi-bar-chart-line"></i><span>Expenditure</span></a>
@@ -151,7 +153,7 @@
                 </form>
             </div>
         </div>
-    </div>
+    </dialog>
 
     {{-- ── Main Content Workspace ───────────────────────────────────── --}}
     <main class="min-w-0 flex-1 px-3.5 pt-3.5 pb-28 md:ml-60 md:px-7 md:py-7">
@@ -193,9 +195,11 @@
     </main>
 </div>
 
-{{-- ── PWA Install Guide Modal (CSP-Safe Alpine) ────────────────────── --}}
-<div id="appInstallGuideModal" x-show="installGuideOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="appInstallGuideLabel">
-    <div @click="closeInstallGuide" class="fixed inset-0 bg-slate-950/70 backdrop-blur-xs"></div>
+{{-- ── PWA Install Guide Modal (Semantic <dialog> + CSP-Safe Alpine) ── --}}
+<dialog id="appInstallGuideModal" x-show="installGuideOpen" x-cloak open aria-modal="true" aria-labelledby="appInstallGuideLabel"
+        class="fixed inset-0 z-50 m-0 flex h-dvh w-screen max-w-none items-center justify-center border-0 bg-transparent p-4">
+    <button type="button" @click="closeInstallGuide" aria-label="Close install guide"
+            class="fixed inset-0 h-full w-full cursor-default border-0 bg-slate-950/70 backdrop-blur-xs"></button>
     <div class="relative z-10 w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl dark:border-slate-700 dark:bg-[#131a29]">
         <div class="mb-3 flex items-center justify-between">
             <h6 id="appInstallGuideLabel" class="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
@@ -223,7 +227,7 @@
         </div>
         <button type="button" @click="closeInstallGuide" class="ss-btn ss-btn-primary w-full py-2 text-xs">Got it</button>
     </div>
-</div>
+</dialog>
 
 {{-- ── Native Mobile Bottom Tab Bar ─────────────────────────────────── --}}
 <nav class="mobile-bottom-nav fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 items-end border-t border-slate-200/80 bg-white/95 shadow-[0_-6px_24px_rgba(15,23,42,0.08)] md:hidden dark:border-white/10 dark:bg-[#0d1117]/95 dark:shadow-[0_-8px_28px_rgba(0,0,0,0.45)]" aria-label="Bottom app navigation">

@@ -106,9 +106,11 @@
 
 <x-landing.footer />
 
-{{-- ── Mobile PWA Install Guide Modal (CSP-Safe Alpine) ─────────────── --}}
-<div id="pwaInstallGuideModal" x-show="installGuideOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="pwaInstallGuideLabel">
-    <div @click="closeInstallGuide" class="fixed inset-0 bg-slate-950/80 backdrop-blur-xs"></div>
+{{-- ── Mobile PWA Install Guide Modal (Semantic <dialog> + CSP-Safe Alpine) ── --}}
+<dialog id="pwaInstallGuideModal" x-show="installGuideOpen" x-cloak open aria-modal="true" aria-labelledby="pwaInstallGuideLabel"
+        class="fixed inset-0 z-50 m-0 flex h-dvh w-screen max-w-none items-center justify-center border-0 bg-transparent p-4">
+    <button type="button" @click="closeInstallGuide" aria-label="Close install guide"
+            class="fixed inset-0 h-full w-full cursor-default border-0 bg-slate-950/80 backdrop-blur-xs"></button>
     <div class="relative z-10 w-full max-w-sm rounded-2xl border border-slate-600 bg-[#111827] p-5 text-white shadow-2xl">
         <div class="mb-3 flex items-center justify-between">
             <h6 id="pwaInstallGuideLabel" class="flex items-center gap-2 text-sm font-bold">
@@ -136,7 +138,7 @@
         </div>
         <button type="button" @click="closeInstallGuide" class="ss-btn ss-btn-primary w-full py-2 text-xs">Got it</button>
     </div>
-</div>
+</dialog>
 
 <script nonce="{{ Vite::cspNonce() }}">
     (function () {

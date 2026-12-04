@@ -91,3 +91,20 @@ Alpine.data('openDisclosure', () => ({
 
 window.Alpine = Alpine;
 Alpine.start();
+
+// ── Close native <details data-ss-dropdown> menus on outside click or Escape ──
+document.addEventListener('click', (event) => {
+    document.querySelectorAll('details[data-ss-dropdown][open]').forEach((el) => {
+        if (!el.contains(event.target)) {
+            el.removeAttribute('open');
+        }
+    });
+});
+
+document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+        document.querySelectorAll('details[data-ss-dropdown][open]').forEach((el) => {
+            el.removeAttribute('open');
+        });
+    }
+});

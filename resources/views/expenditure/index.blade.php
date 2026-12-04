@@ -10,14 +10,12 @@
     </div>
 
     <div class="flex flex-wrap items-center gap-2">
-        {{-- CSP-Safe Alpine Export Dropdown --}}
-        <div x-data="disclosure" @click.outside="hide" class="relative">
-            <button type="button" @click="toggle" title="Export expenditure data"
-                    class="ss-btn ss-btn-secondary py-2 text-xs">
+        {{-- Native Accessible Export Dropdown --}}
+        <details data-ss-dropdown class="relative">
+            <summary title="Export expenditure data" class="ss-btn ss-btn-secondary list-none py-2 text-xs">
                 <i class="bi bi-download"></i><span>Export</span><i class="bi bi-chevron-down text-[10px]"></i>
-            </button>
-            <div x-show="open" x-cloak
-                 class="absolute right-0 z-30 mt-1.5 w-60 overflow-hidden rounded-xl border border-slate-200 bg-white py-1 shadow-xl dark:border-slate-700 dark:bg-[#131a29]">
+            </summary>
+            <div class="absolute right-0 z-30 mt-1.5 w-60 overflow-hidden rounded-xl border border-slate-200 bg-white py-1 shadow-xl dark:border-slate-700 dark:bg-[#131a29]">
                 <a href="{{ route('expenditure.export_csv', ['year' => $year]) }}"
                    class="flex items-center gap-3 px-3.5 py-2.5 transition hover:bg-slate-50 dark:hover:bg-slate-800/70">
                     <i class="bi bi-filetype-csv text-lg text-emerald-500"></i>
@@ -36,7 +34,7 @@
                     </div>
                 </a>
             </div>
-        </div>
+        </details>
 
         @if($fxUpdatedAt)
             <span class="ss-badge hidden border border-slate-200 bg-white py-1 text-slate-600 sm:inline-flex dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-300">

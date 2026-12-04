@@ -176,6 +176,29 @@
         @apply bg-indigo-500/20 text-white shadow-xs ring-1 ring-indigo-500/35;
     }
 
+    /* ── Native Accessible Progress Bars ──────────────────────────────── */
+    .ss-progress {
+        @apply block w-full appearance-none overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800;
+    }
+
+    .ss-progress::-webkit-progress-bar {
+        background-color: transparent;
+    }
+
+    .ss-progress::-webkit-progress-value {
+        border-radius: 9999px;
+        background-color: currentColor;
+    }
+
+    .ss-progress::-moz-progress-bar {
+        border-radius: 9999px;
+        background-color: currentColor;
+    }
+
+    details > summary::-webkit-details-marker {
+        display: none;
+    }
+
     /* ── Landing Hero Grid & Glow ─────────────────────────────────────── */
     .hero-grid {
         background-image:

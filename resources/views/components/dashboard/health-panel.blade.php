@@ -30,10 +30,7 @@
                     <span class="text-4xl font-extrabold tracking-tight {{ $healthTone['text'] }}">{{ $healthScore }}</span>
                     <span class="text-xs font-medium text-slate-400">/ 100</span>
                 </div>
-                <div class="mb-4 h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
-                    <div class="h-full rounded-full {{ $healthTone['bar'] }}" style="width: {{ $healthScore }}%"
-                         role="progressbar" aria-valuenow="{{ $healthScore }}" aria-valuemin="0" aria-valuemax="100" aria-label="Health Score"></div>
-                </div>
+                <progress class="ss-progress mb-4 h-2 {{ $healthTone['text'] }}" value="{{ $healthScore }}" max="100" aria-label="Health Score"></progress>
                 @if(!empty($intelligence['score_factors']))
                     <ul class="mb-3 space-y-1.5 text-xs">
                         @foreach($intelligence['score_factors'] as $factor)

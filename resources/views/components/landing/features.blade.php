@@ -1,56 +1,53 @@
-<section class="scroll-mt-20 border-y border-slate-700/70 bg-[#090d16] py-20 sm:py-24" id="how-it-works">
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div class="mb-12 text-center">
-            <span class="mb-3 inline-block rounded-full border border-indigo-400/50 bg-indigo-500/25 px-4 py-1 text-xs font-bold text-indigo-100 sm:text-sm">
+<section class="scroll-mt-20 border-y border-slate-700/70 bg-[#090d16] py-16 sm:py-20" id="how-it-works">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div class="mb-10 text-center">
+            <span class="mb-2.5 inline-block rounded-full border border-indigo-400/50 bg-indigo-500/20 px-3.5 py-1 text-xs font-bold text-indigo-100">
                 Fast Onboarding
             </span>
-            <h2 class="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">Up and Running in 60 Seconds</h2>
-            <p class="mx-auto mt-3 max-w-xl text-base leading-relaxed text-slate-200 sm:text-lg">
-                Get started in seconds with zero bank logins, zero card details, and zero setup friction.
-            </p>
+            <h2 class="text-2xl font-extrabold tracking-tight text-white sm:text-4xl">Up and Running in 60 Seconds</h2>
         </div>
 
-        <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             @foreach([
-                ['1', 'Start Instantly', 'Explore the Interactive Demo in one click with sample subscriptions, or create your own free account in seconds.'],
-                ['2', 'Scan or Add', 'Upload a receipt image or PDF invoice for instant auto-fill, or enter your subscriptions in their original currencies.'],
-                ['3', 'Automated Intelligence', 'SubShield instantly normalises exchange rates, detects redundant category overlaps, and generates your 0–100 Health Score.'],
-                ['4', 'Zero-Surprise Defense', 'Receive proactive 7-day and 3-day notifications, impending trial shock warnings, and stealth price inflation alerts before any card is debited.'],
+                ['1', 'Start Free', 'Launch the 1-hour sandbox or create a free account in seconds.'],
+                ['2', 'Scan or Add', 'Drop a receipt image/PDF or add any service in its currency.'],
+                ['3', 'Auto-Audit', 'ECB FX rates, overlap checks, and your 0–100 score update live.'],
+                ['4', 'Stay Ahead', 'Get 7-day, 3-day, trial-end, and price-hike alerts before billing.'],
             ] as [$num, $title, $desc])
-                <div class="rounded-2xl border border-slate-700/80 bg-[#131c2e] p-6 transition-all duration-300 hover:-translate-y-1.5 hover:border-indigo-400/60 hover:shadow-[0_20px_40px_-12px_rgba(99,102,241,0.28)]">
-                    <div class="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 text-base font-extrabold text-white shadow-md shadow-indigo-500/40">
-                        {{ $num }}
+                <div class="rounded-2xl border border-slate-700/80 bg-[#121a2d] p-5 transition-all duration-200 hover:-translate-y-1 hover:border-indigo-400/60">
+                    <div class="mb-3 flex items-center gap-2.5">
+                        <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-600 text-xs font-extrabold text-white">{{ $num }}</span>
+                        <h3 class="text-sm font-bold text-white">{{ $title }}</h3>
                     </div>
-                    <h3 class="mb-2 text-base font-bold text-white">{{ $title }}</h3>
-                    <p class="text-sm leading-relaxed text-slate-200">{{ $desc }}</p>
+                    <p class="text-sm leading-relaxed text-slate-300">{{ $desc }}</p>
                 </div>
             @endforeach
         </div>
     </div>
 </section>
 
-<section class="py-20 sm:py-24" id="security">
-    <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-        <div class="rounded-3xl border border-indigo-400/50 bg-gradient-to-br from-indigo-600/25 via-[#131c2e] to-[#0f172a] p-8 text-center shadow-2xl sm:p-14">
-            <img src="/favicon.svg?v=2" width="58" height="58" class="mx-auto mb-4" alt="SubShield">
-            <h2 class="mb-3 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
-                Ready to take total control of your recurring spend?
+<section class="py-16 sm:py-20" id="security">
+    <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+        <div class="rounded-3xl border border-indigo-400/45 bg-gradient-to-br from-indigo-600/20 via-[#121a2d] to-[#0f172a] p-8 text-center shadow-2xl sm:p-12">
+            <img src="/favicon.svg?v=2" width="52" height="52" class="mx-auto mb-3.5" alt="SubShield">
+            <h2 class="mb-2.5 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+                Ready to stop paying for forgotten renewals?
             </h2>
-            <p class="mx-auto mb-7 max-w-xl text-base leading-relaxed text-slate-200 sm:text-lg">
-                Experience SubShield today. Explore the live sandbox without signing up, or create your private encrypted account in under a minute.
+            <p class="mx-auto mb-6 max-w-lg text-sm text-slate-200 sm:text-base">
+                Test the live 1-hour sandbox right now or create your free private account.
             </p>
-            <div class="mb-6 flex flex-col justify-center gap-3 sm:flex-row">
-                <a href="{{ route('register') }}" class="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-7 py-3.5 text-sm font-bold text-white shadow-[0_0_26px_rgba(99,102,241,0.45)] transition hover:-translate-y-0.5 hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 sm:text-base">
+            <div class="mb-5 flex flex-col justify-center gap-3 sm:flex-row">
+                <a href="{{ route('register') }}" class="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-6 py-3 text-sm font-bold text-white shadow-[0_0_24px_rgba(99,102,241,0.45)] transition hover:-translate-y-0.5 hover:bg-indigo-500">
                     <i class="bi bi-rocket-takeoff"></i><span>Create Free Account</span>
                 </a>
-                <a href="{{ route('demo.show') }}" class="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-500/80 bg-slate-800/80 px-7 py-3.5 text-sm font-bold text-white transition hover:-translate-y-0.5 hover:border-indigo-300 hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 sm:text-base">
+                <a href="{{ route('demo.show') }}" class="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-500/80 bg-slate-800/80 px-6 py-3 text-sm font-bold text-white transition hover:-translate-y-0.5 hover:border-indigo-300 hover:bg-slate-800">
                     <i class="bi bi-play-circle"></i><span>Launch 1-Hour Sandbox</span>
                 </a>
             </div>
-            <div class="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm font-medium text-slate-200">
-                <span><i class="bi bi-check-circle-fill mr-1.5 text-emerald-300"></i>No credit card required</span>
-                <span><i class="bi bi-check-circle-fill mr-1.5 text-emerald-300"></i>Zero bank scraping</span>
-                <span><i class="bi bi-check-circle-fill mr-1.5 text-emerald-300"></i>100% data sovereignty</span>
+            <div class="flex flex-wrap justify-center gap-x-5 gap-y-2 text-xs font-medium text-slate-300">
+                <span><i class="bi bi-check-circle-fill mr-1 text-emerald-300"></i>No card needed</span>
+                <span><i class="bi bi-check-circle-fill mr-1 text-emerald-300"></i>Zero bank logins</span>
+                <span><i class="bi bi-check-circle-fill mr-1 text-emerald-300"></i>100% private</span>
             </div>
         </div>
     </div>

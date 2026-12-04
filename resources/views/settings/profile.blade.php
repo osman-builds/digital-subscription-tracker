@@ -111,8 +111,10 @@
     </div>
 
     {{-- Delete Account Confirmation Modal --}}
-    <div id="deleteAccountModal" x-show="open" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="deleteAccountModalLabel">
-        <div @click="hide" class="fixed inset-0 bg-slate-950/75 backdrop-blur-xs"></div>
+    <dialog id="deleteAccountModal" x-show="open" x-cloak open aria-modal="true" aria-labelledby="deleteAccountModalLabel"
+            class="fixed inset-0 z-50 m-0 flex h-dvh w-screen max-w-none items-center justify-center border-0 bg-transparent p-4">
+        <button type="button" @click="hide" aria-label="Close modal"
+                class="fixed inset-0 h-full w-full cursor-default border-0 bg-slate-950/75 backdrop-blur-xs"></button>
         <div class="relative z-10 w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-700 dark:bg-[#131a29]">
             <div class="mb-4 flex items-center justify-between">
                 <div class="flex items-center gap-2.5">
@@ -150,6 +152,6 @@
                 </div>
             </form>
         </div>
-    </div>
+    </dialog>
 </div>
 @endsection

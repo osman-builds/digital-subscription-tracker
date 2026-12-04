@@ -24,17 +24,14 @@
         @if($budgetInfo && $budgetInfo['monthly_budget'] !== null)
             @php
                 $pct = min(100, (float) $budgetInfo['utilization_percent']);
-                $barClass = $budgetInfo['status'] === 'exceeded' ? 'bg-rose-500' : ($budgetInfo['status'] === 'warning' ? 'bg-amber-500' : 'bg-emerald-500');
+                $barClass = $budgetInfo['status'] === 'exceeded' ? 'text-rose-500' : ($budgetInfo['status'] === 'warning' ? 'text-amber-500' : 'text-emerald-500');
             @endphp
             <div class="mt-2.5">
                 <div class="mb-1 flex items-center justify-between gap-1 text-[11px] text-slate-500 dark:text-slate-400">
                     <span class="truncate">Cap: {{ $currencySymbol }} {{ number_format((float) $budgetInfo['monthly_budget'], 0) }}</span>
                     <span class="shrink-0 font-semibold text-slate-700 dark:text-slate-200">{{ $budgetInfo['utilization_percent'] }}%</span>
                 </div>
-                <div class="h-1.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
-                    <div class="h-full rounded-full {{ $barClass }}" style="width: {{ $pct }}%"
-                         role="progressbar" aria-valuenow="{{ $pct }}" aria-valuemin="0" aria-valuemax="100" aria-label="Budget Utilization"></div>
-                </div>
+                <progress class="ss-progress h-1.5 {{ $barClass }}" value="{{ $pct }}" max="100" aria-label="Budget Utilization"></progress>
             </div>
         @endif
     </div>
