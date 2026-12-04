@@ -144,9 +144,18 @@
         var currentCurr = @json($initialCurrency ?? 'USD');
         if (currencies.indexOf(currentCurr) === -1) currentCurr = 'USD';
 
-        var autoCycleEnabled = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        var autoCycleEnabled = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+            && localStorage.getItem('subshield_a11y_rm') !== '1';
         var hoverPaused = false;
         var cycleTimer = null;
+
+        window.addEventListener('subshield:a11y-changed', function (event) {
+            if (event.detail && event.detail.reduceMotion) {
+                autoCycleEnabled = false;
+                stopAutoCycle();
+                syncAutoToggleUi();
+            }
+        });
 
         var autoToggleBtn = document.getElementById('currencyAutoToggle');
         var previewCard = document.getElementById('heroPreviewWindow');
@@ -332,6 +341,7 @@
     })();
 </script>
 
+<x-accessibility-widget />
 <x-ai-chat-bubble mode="concierge" />
 </body>
 </html>
