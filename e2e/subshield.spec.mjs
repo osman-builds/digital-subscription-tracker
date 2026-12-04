@@ -32,11 +32,12 @@ test.describe('SubShield Browser E2E Flows', () => {
 
     // 2. Public splash loads cleanly
     await page.goto('/');
-    await expect(page.locator('#stat-monthly')).toContainText('RM 460.54');
+    await expect(page.locator('#stat-monthly')).toBeVisible();
 
     // 3. Interactive multi-currency preview toggle updates DOM live
     await page.locator('.currency-pill-btn[data-curr="USD"]').click();
     await expect(page.locator('#stat-monthly')).toContainText('$ 103.49');
+    await expect(page.locator('#stat-creep-impact')).toContainText('+$ 30.00/yr');
 
     await page.locator('.currency-pill-btn[data-curr="EUR"]').click();
     await expect(page.locator('#stat-monthly')).toContainText('€ 95.94');
@@ -198,6 +199,49 @@ test.describe('SubShield Browser E2E Flows', () => {
       await page.locator('#sub_is_trial').check();
       await expect(page.locator('#trialEndDateWrapper')).toBeVisible();
 
+      expect(pageErrors).toEqual([]);
+    });
+
+    test('mobile PWA shell renders bottom tab bar, native cards, zero horizontal overflow, and valid PWA assets at 390x844', async ({ request }) => {
+      const pageErrors = trackPageErrors(page);
+
+      // 1. Verify PWA manifest, service worker, icons, and offline page return 200 OK
+      const manifestRes = await request.get('/manifest.webmanifest');
+      expect(manifestRes.status()).toBe(200);
+      const manifestJson = await manifestRes.json();
+      expect(manifestJson.display).toBe('standalone');
+
+      expect((await request.get('/sw.js')).status()).toBe(200);
+      expect((await request.get('/offline')).status()).toBe(200);
+      expect((await request.get('/icons/icon-192.png')).status()).toBe(200);
+
+      // 2. Switch to iPhone 14 mobile viewport (390x844) and check core routes
+      await page.setViewportSize({ width: 390, height: 844 });
+
+      const routesToCheck = ['/dashboard', '/subscriptions', '/expenditure', '/subscriptions/create'];
+      for (const route of routesToCheck) {
+        await page.goto(route);
+        await expect(page.locator('.mobile-bottom-nav')).toBeVisible();
+
+        const hasHorizontalOverflow = await page.evaluate(() => {
+          return document.documentElement.scrollWidth > window.innerWidth + 1;
+        });
+        expect(hasHorizontalOverflow, `Unexpected horizontal overflow on ${route}`).toBe(false);
+      }
+
+      // 3. Verify mobile Subscriptions view renders native cards instead of desktop table
+      await page.goto('/subscriptions');
+      await expect(page.locator('.mobile-sub-card').first()).toBeVisible();
+
+      // 4. Verify AI Copilot floating button sits cleanly above the bottom tab bar (no overlap)
+      const navBox = await page.locator('.mobile-bottom-nav').boundingBox();
+      const aiBtnBox = await page.locator('#ssAiToggleBtn').boundingBox();
+      expect(navBox).not.toBeNull();
+      expect(aiBtnBox).not.toBeNull();
+      expect(aiBtnBox.y + aiBtnBox.height).toBeLessThanOrEqual(navBox.y);
+
+      // Restore desktop viewport for clean teardown
+      await page.setViewportSize({ width: 1366, height: 900 });
       expect(pageErrors).toEqual([]);
     });
   });

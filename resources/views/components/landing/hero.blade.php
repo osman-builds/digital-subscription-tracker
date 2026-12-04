@@ -1,3 +1,15 @@
+@props(['initialCurrency' => 'USD'])
+
+@php
+    $curr = in_array($initialCurrency, ['USD', 'EUR', 'GBP', 'MYR'], true) ? $initialCurrency : 'USD';
+    $previewMap = [
+        'USD' => ['sym' => '$', 'monthly' => '$ 103.49', 'budget' => '$ 116.85', 'creep' => '+$ 30.00/yr', 'netflix' => '$ 15.49', 'chatgpt' => '$ 20.00', 'icloud' => '$ 10.09', 'spotify' => '$ 11.85'],
+        'EUR' => ['sym' => '€', 'monthly' => '€ 95.94', 'budget' => '€ 108.33', 'creep' => '+€ 27.80/yr', 'netflix' => '€ 14.36', 'chatgpt' => '€ 18.54', 'icloud' => '€ 9.35', 'spotify' => '€ 10.99'],
+        'GBP' => ['sym' => '£', 'monthly' => '£ 82.23', 'budget' => '£ 92.85', 'creep' => '+£ 23.85/yr', 'netflix' => '£ 12.31', 'chatgpt' => '£ 15.89', 'icloud' => '£ 8.02', 'spotify' => '£ 9.42'],
+        'MYR' => ['sym' => 'RM', 'monthly' => 'RM 460.54', 'budget' => 'RM 520.00', 'creep' => '+RM 80.10/yr', 'netflix' => 'RM 68.93', 'chatgpt' => 'RM 89.00', 'icloud' => 'RM 44.90', 'spotify' => 'RM 51.65'],
+    ];
+    $p = $previewMap[$curr];
+@endphp
 {{-- ── Hero Section ────────────────────────────────────────────────────── --}}
 <section class="hero">
     <div class="hero-grid"></div>
@@ -24,10 +36,10 @@
                 </p>
 
                 <div class="d-flex flex-wrap gap-3 mb-4">
-                    <a href="{{ route('register') }}" class="btn btn-primary-saas btn-lg px-4 py-3">
+                    <a href="{{ route('register') }}" class="btn btn-primary-saas btn-lg px-4 py-3 flex-grow-1 flex-sm-grow-0 text-center">
                         <i class="bi bi-shield-check me-2"></i>Start Free — No Card Needed
                     </a>
-                    <a href="{{ route('demo.show') }}" class="btn btn-secondary-saas btn-lg px-4 py-3">
+                    <a href="{{ route('demo.show') }}" class="btn btn-secondary-saas btn-lg px-4 py-3 flex-grow-1 flex-sm-grow-0 text-center">
                         <i class="bi bi-box-arrow-in-right me-2"></i>Launch 1-Hour Sandbox
                     </a>
                 </div>
@@ -60,10 +72,10 @@
                             <span class="ms-2 text-white small fw-bold">SubShield · Intelligence Dashboard</span>
                         </div>
                         <div class="d-flex align-items-center flex-wrap gap-1">
-                            <button type="button" class="currency-pill-btn active" data-curr="MYR">RM MYR</button>
-                            <button type="button" class="currency-pill-btn" data-curr="USD">$ USD</button>
-                            <button type="button" class="currency-pill-btn" data-curr="EUR">€ EUR</button>
-                            <button type="button" class="currency-pill-btn" data-curr="GBP">£ GBP</button>
+                            <button type="button" class="currency-pill-btn {{ $curr === 'USD' ? 'active' : '' }}" data-curr="USD">$ USD</button>
+                            <button type="button" class="currency-pill-btn {{ $curr === 'EUR' ? 'active' : '' }}" data-curr="EUR">€ EUR</button>
+                            <button type="button" class="currency-pill-btn {{ $curr === 'GBP' ? 'active' : '' }}" data-curr="GBP">£ GBP</button>
+                            <button type="button" class="currency-pill-btn {{ $curr === 'MYR' ? 'active' : '' }}" data-curr="MYR">RM MYR</button>
                         </div>
                     </div>
 
@@ -73,8 +85,8 @@
                             <div class="col-12 col-sm-6">
                                 <div class="stat-card-saas">
                                     <div class="stat-label">Monthly Commitment</div>
-                                    <div class="stat-val text-success" id="stat-monthly">RM 460.54</div>
-                                    <small class="text-white-50" style="font-size:0.75rem;">Cap: <span id="stat-budget">RM 520.00</span> (88.6%)</small>
+                                    <div class="stat-val text-success" id="stat-monthly">{{ $p['monthly'] }}</div>
+                                    <small class="text-white-50" style="font-size:0.75rem;">Cap: <span id="stat-budget">{{ $p['budget'] }}</span> (88.6%)</small>
                                 </div>
                             </div>
                             <div class="col-12 col-sm-6">
@@ -94,7 +106,7 @@
                                 <span class="badge bg-danger text-uppercase py-1" style="font-size: 0.65rem;">Price Creep</span>
                                 <span class="text-white" style="font-size: 0.78rem;">Netflix increased +10.7% (+$2.50 USD) detected via AI Scan</span>
                             </div>
-                            <span class="badge bg-dark text-white-50 small border border-secondary flex-shrink-0" style="font-size: 0.65rem;">+RM 80.10/yr</span>
+                            <span id="stat-creep-impact" class="badge bg-dark text-white-50 small border border-secondary flex-shrink-0" style="font-size: 0.65rem;">{{ $p['creep'] }}</span>
                         </div>
 
                         {{-- Subscriptions Rows --}}
@@ -103,7 +115,7 @@
                                 <span class="text-white small fw-bold text-uppercase" style="font-size:0.75rem; letter-spacing:0.05em;">
                                     <i class="bi bi-shield-check text-success me-1"></i>Active Portfolio
                                 </span>
-                                <span class="badge bg-success bg-opacity-20 text-success border border-success border-opacity-35" style="font-size:0.75rem;">
+                                <span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-25" style="font-size:0.75rem;">
                                     <span class="badge-dot me-1" style="display:inline-block;width:6px;height:6px;"></span>Live ECB FX Sync
                                 </span>
                             </div>
@@ -118,8 +130,8 @@
                                     <small class="text-white-50" style="font-size:0.75rem;">USD 15.49 · Entertainment</small>
                                 </div>
                                 <div class="text-end">
-                                    <div class="fw-bold text-success sub-amount" data-usd="15.49" data-myr="68.93" data-eur="14.36" data-gbp="12.31">RM 68.93</div>
-                                    <span class="badge bg-danger bg-opacity-20 text-danger border border-danger border-opacity-25" style="font-size:0.68rem;">+10.7% Creep</span>
+                                    <div class="fw-bold text-success sub-amount" data-usd="15.49" data-myr="68.93" data-eur="14.36" data-gbp="12.31">{{ $p['netflix'] }}</div>
+                                    <span class="badge bg-danger bg-opacity-25 text-danger border border-danger border-opacity-25" style="font-size:0.68rem;">+10.7% Creep</span>
                                 </div>
                             </div>
 
@@ -133,7 +145,7 @@
                                     <small class="text-white-50" style="font-size:0.75rem;">USD 20.00 · Free Trial Ending</small>
                                 </div>
                                 <div class="text-end">
-                                    <div class="fw-bold text-warning sub-amount" data-usd="20.00" data-myr="89.00" data-eur="18.54" data-gbp="15.89">RM 89.00</div>
+                                    <div class="fw-bold text-warning sub-amount" data-usd="20.00" data-myr="89.00" data-eur="18.54" data-gbp="15.89">{{ $p['chatgpt'] }}</div>
                                     <span class="badge bg-warning text-dark" style="font-size:0.68rem;">Trial: 3d Left</span>
                                 </div>
                             </div>
@@ -145,11 +157,11 @@
                                 </div>
                                 <div class="flex-grow-1">
                                     <div class="fw-bold text-white small">iCloud+ 2TB</div>
-                                    <small class="text-white-50" style="font-size:0.75rem;">MYR 44.90 · Cloud Storage</small>
+                                    <small class="text-white-50" style="font-size:0.75rem;">USD 9.99 · Cloud Storage</small>
                                 </div>
                                 <div class="text-end">
-                                    <div class="fw-bold text-success sub-amount" data-usd="10.09" data-myr="44.90" data-eur="9.35" data-gbp="8.02">RM 44.90</div>
-                                    <span class="badge bg-info bg-opacity-20 text-info border border-info border-opacity-25" style="font-size:0.68rem;">Overlap with Google One</span>
+                                    <div class="fw-bold text-success sub-amount" data-usd="10.09" data-myr="44.90" data-eur="9.35" data-gbp="8.02">{{ $p['icloud'] }}</div>
+                                    <span class="badge bg-info bg-opacity-25 text-info border border-info border-opacity-25" style="font-size:0.68rem;">Overlap with Google One</span>
                                 </div>
                             </div>
 
@@ -163,7 +175,7 @@
                                     <small class="text-white-50" style="font-size:0.75rem;">EUR 10.99 · Music</small>
                                 </div>
                                 <div class="text-end">
-                                    <div class="fw-bold text-success sub-amount" data-usd="11.85" data-myr="51.65" data-eur="10.99" data-gbp="9.42">RM 51.65</div>
+                                    <div class="fw-bold text-success sub-amount" data-usd="11.85" data-myr="51.65" data-eur="10.99" data-gbp="9.42">{{ $p['spotify'] }}</div>
                                     <span class="text-white-50 small" style="font-size:0.72rem;">in 5 days</span>
                                 </div>
                             </div>

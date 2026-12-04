@@ -108,7 +108,7 @@
 
     {{-- Currency --}}
     <div class="col-12 col-md-4">
-        <x-currency-select :currencies="$currencies" :selected="$subscription->currency ?? 'USD'" />
+        <x-currency-select :currencies="$currencies" :selected="$subscription->currency ?? (auth()->user()?->getSettings()->base_currency ?? 'USD')" />
     </div>
 
     {{-- Billing Cycle --}}

@@ -23,7 +23,7 @@
     ];
 @endphp
 
-<div id="subshieldAiWidget" class="ss-ai-root" data-endpoint="{{ $endpoint }}" data-mode="{{ $mode }}">
+<div id="subshieldAiWidget" class="ss-ai-root ss-ai-mode-{{ $mode }}" data-endpoint="{{ $endpoint }}" data-mode="{{ $mode }}">
     {{-- Floating Action Bubble --}}
     <button type="button" id="ssAiToggleBtn" class="ss-ai-bubble-btn" aria-label="Open SubShield AI Chat" title="{{ $title }}">
         <div class="ss-ai-bubble-pulse"></div>
@@ -459,19 +459,33 @@
     color: #64748b;
 }
 
-/* Mobile Responsive */
-@media (max-width: 480px) {
+/* Mobile Responsive — clears bottom PWA tab bar in copilot mode and prevents iOS input zoom */
+@media (max-width: 767.98px) {
     .ss-ai-root {
-        bottom: 14px;
+        bottom: calc(16px + env(safe-area-inset-bottom, 0px));
         right: 14px;
+    }
+    .ss-ai-root.ss-ai-mode-copilot {
+        bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+        right: 14px;
+    }
+    .ss-ai-bubble-btn {
+        width: 50px;
+        height: 50px;
+    }
+    .ss-ai-bubble-icon {
+        font-size: 1.35rem;
     }
     .ss-ai-window {
         right: 0;
-        bottom: 66px;
+        bottom: 60px;
         width: calc(100vw - 28px);
         max-width: 380px;
-        height: min(72dvh, 500px);
-        max-height: calc(100dvh - 100px);
+        height: min(68dvh, 480px);
+        max-height: calc(100dvh - 150px - env(safe-area-inset-bottom, 0px));
+    }
+    .ss-ai-input {
+        font-size: 16px;
     }
 }
 </style>

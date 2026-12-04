@@ -2,8 +2,9 @@
 <html lang="en" data-bs-theme="light">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="description" content="SubShield — Privacy-first digital subscription tracker with real-time multi-currency normalisation and proactive renewal alerts.">
+    <x-pwa-head />
     <title>@yield('title', 'SubShield')</title>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="preconnect" href="https://t2.gstatic.com" crossorigin>
@@ -234,8 +235,128 @@
         }
 
         @media (max-width: 767.98px) {
+            body {
+                -webkit-tap-highlight-color: transparent;
+                overscroll-behavior-y: contain;
+            }
             .sidebar { position: relative; width: 100%; min-height: auto; }
-            .main-content { margin-left: 0; padding: 1rem 0.875rem 5.5rem; }
+            .main-content {
+                margin-left: 0;
+                padding: 0.9rem 0.875rem calc(6.25rem + env(safe-area-inset-bottom, 0px));
+            }
+            .form-control,
+            .form-select {
+                font-size: 16px;
+            }
+            .stat-card {
+                border-radius: 14px;
+            }
+        }
+
+        /* ──────────────────────────────────────────────────────────────
+           MOBILE PWA APP SHELL — Glass Top Bar & Native Bottom Tab Bar
+        ────────────────────────────────────────────────────────────── */
+        .mobile-topbar {
+            background: rgba(15, 23, 42, 0.92);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding-top: env(safe-area-inset-top, 0px);
+            z-index: 1030;
+        }
+        .mobile-topbar-spacer {
+            height: calc(56px + env(safe-area-inset-top, 0px));
+        }
+        .mobile-bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 1035;
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-top: 1px solid rgba(15, 23, 42, 0.09);
+            padding: 0.35rem 0.25rem calc(0.4rem + env(safe-area-inset-bottom, 0px));
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            align-items: end;
+            box-shadow: 0 -6px 24px rgba(15, 23, 42, 0.08);
+        }
+        [data-bs-theme="dark"] .mobile-bottom-nav {
+            background: rgba(13, 17, 23, 0.94);
+            border-top-color: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.45);
+        }
+        .mobile-tab-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            padding: 0.3rem 0.2rem;
+            min-height: 46px;
+            color: #64748b;
+            text-decoration: none;
+            font-size: 0.68rem;
+            font-weight: 600;
+            border-radius: 10px;
+            transition: color 0.15s ease, transform 0.15s ease;
+        }
+        [data-bs-theme="dark"] .mobile-tab-item {
+            color: #8b949e;
+        }
+        .mobile-tab-item i {
+            font-size: 1.2rem;
+            line-height: 1.1;
+        }
+        .mobile-tab-item.active {
+            color: #6366f1;
+        }
+        [data-bs-theme="dark"] .mobile-tab-item.active {
+            color: #818cf8;
+        }
+        .mobile-tab-item:active {
+            transform: scale(0.94);
+        }
+        .mobile-tab-fab {
+            width: 46px;
+            height: 46px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+            color: #ffffff !important;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.35rem;
+            box-shadow: 0 6px 18px rgba(99, 102, 241, 0.45);
+            margin-bottom: 2px;
+            transition: transform 0.15s ease;
+        }
+        .mobile-tab-fab:active {
+            transform: scale(0.92);
+        }
+        .mobile-sub-card {
+            border-radius: 14px;
+            border: 1px solid var(--ss-card-border);
+            background-color: var(--ss-card-bg);
+            transition: border-color 0.15s ease, transform 0.15s ease;
+        }
+        .mobile-sub-card:active {
+            transform: scale(0.99);
+        }
+        .pwa-offline-banner {
+            background: linear-gradient(90deg, #b45309 0%, #d97706 100%);
+            color: #ffffff;
+            font-size: 0.8rem;
+            font-weight: 600;
+            padding: 0.45rem 0.9rem;
+            border-radius: 10px;
+            margin-bottom: 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
         }
 
         /* ──────────────────────────────────────────────────────────────
@@ -309,6 +430,10 @@
         </ul>
 
         <div class="sidebar-footer">
+            <button id="desktopInstallBtn" class="dark-toggle-btn w-100 justify-content-center mb-2 d-none" type="button">
+                <i class="bi bi-download"></i>
+                <span>Install App</span>
+            </button>
             <button id="sidebarDarkToggle" class="dark-toggle-btn w-100 justify-content-center mb-2" type="button">
                 <i class="bi bi-moon-stars-fill" id="darkIcon"></i>
                 <span id="darkLabel">Dark mode</span>
@@ -325,50 +450,53 @@
         </div>
     </nav>
 
-    {{-- ── Mobile top bar ────────────────────────────────────────────── --}}
-    <nav class="navbar navbar-dark bg-dark d-md-none w-100 position-fixed top-0" style="z-index:200;" aria-label="Mobile navigation">
-        <div class="container-fluid">
-            <span class="navbar-brand fw-bold d-flex align-items-center gap-2">
-                <img src="/favicon.svg" width="22" height="22" alt="SubShield">
+    {{-- ── Mobile top bar (Frosted Glass PWA Header) ────────────────── --}}
+    <nav class="navbar navbar-dark mobile-topbar d-md-none w-100 position-fixed top-0" aria-label="Mobile navigation">
+        <div class="container-fluid px-3">
+            <a href="{{ route('dashboard') }}" class="navbar-brand fw-bold d-flex align-items-center gap-2 py-1 me-auto">
+                <img src="/favicon.svg" width="24" height="24" alt="SubShield">
                 <span>SubShield</span>
-            </span>
+            </a>
             <div class="d-flex gap-2 align-items-center">
-                <button id="mobileDarkToggle" class="btn btn-sm btn-outline-light" type="button" title="Toggle dark/light mode">
+                <button id="mobileInstallBtn" class="btn btn-sm btn-primary px-2 py-1 d-none" type="button" title="Install SubShield App">
+                    <i class="bi bi-download me-1"></i><span style="font-size: 0.75rem;">Install</span>
+                </button>
+                <button id="mobileDarkToggle" class="btn btn-sm btn-outline-light d-flex align-items-center justify-content-center" style="width: 36px; height: 36px;" type="button" title="Toggle dark/light mode" aria-label="Toggle dark/light mode">
                     <i class="bi bi-moon-stars-fill" id="mobileDarkIcon"></i>
                 </button>
-                <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileNav">
-                    <span class="navbar-toggler-icon"></span>
+                <button class="btn btn-sm btn-outline-light d-flex align-items-center justify-content-center" style="width: 36px; height: 36px;" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileNav" aria-label="Open menu">
+                    <i class="bi bi-list fs-5"></i>
                 </button>
             </div>
         </div>
     </nav>
 
-    <div class="offcanvas offcanvas-start bg-dark text-white" id="mobileNav">
-        <div class="offcanvas-header">
+    <div class="offcanvas offcanvas-start bg-dark text-white" id="mobileNav" style="max-width: 82vw;">
+        <div class="offcanvas-header border-bottom border-secondary border-opacity-25">
             <div class="d-flex align-items-center gap-2">
-                <img src="/favicon.svg" width="22" height="22" alt="SubShield">
+                <img src="/favicon.svg" width="24" height="24" alt="SubShield">
                 <h5 class="offcanvas-title fw-bold mb-0">SubShield</h5>
             </div>
-            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close menu"></button>
         </div>
         <div class="offcanvas-body p-0 d-flex flex-column">
-            <ul class="nav flex-column flex-grow-1">
-                <li class="nav-item"><a href="{{ route('dashboard') }}"          class="nav-link text-white-50 px-4 py-3"><i class="bi bi-speedometer2 me-2"></i>Dashboard</a></li>
-                <li class="nav-item"><a href="{{ route('subscriptions.index') }}" class="nav-link text-white-50 px-4 py-3"><i class="bi bi-list-ul me-2"></i>Subscriptions</a></li>
-                <li class="nav-item"><a href="{{ route('expenditure.index') }}"   class="nav-link text-white-50 px-4 py-3"><i class="bi bi-bar-chart-line me-2"></i>Expenditure</a></li>
-                <li class="nav-item"><a href="{{ route('categories.index') }}"    class="nav-link text-white-50 px-4 py-3"><i class="bi bi-tags me-2"></i>Categories</a></li>
-                <li class="nav-item"><a href="{{ route('settings.index') }}"      class="nav-link text-white-50 px-4 py-3"><i class="bi bi-gear me-2"></i>Settings</a></li>
+            <ul class="nav flex-column flex-grow-1 py-2">
+                <li class="nav-item"><a href="{{ route('dashboard') }}"          class="nav-link {{ request()->routeIs('dashboard') ? 'text-white fw-semibold bg-white bg-opacity-10' : 'text-white-50' }} px-4 py-3"><i class="bi bi-speedometer2 me-2"></i>Dashboard</a></li>
+                <li class="nav-item"><a href="{{ route('subscriptions.index') }}" class="nav-link {{ request()->routeIs('subscriptions.*') ? 'text-white fw-semibold bg-white bg-opacity-10' : 'text-white-50' }} px-4 py-3"><i class="bi bi-collection me-2"></i>Subscriptions</a></li>
+                <li class="nav-item"><a href="{{ route('expenditure.index') }}"   class="nav-link {{ request()->routeIs('expenditure.*') ? 'text-white fw-semibold bg-white bg-opacity-10' : 'text-white-50' }} px-4 py-3"><i class="bi bi-bar-chart-line me-2"></i>Expenditure</a></li>
+                <li class="nav-item"><a href="{{ route('categories.index') }}"    class="nav-link {{ request()->routeIs('categories.*') ? 'text-white fw-semibold bg-white bg-opacity-10' : 'text-white-50' }} px-4 py-3"><i class="bi bi-tags me-2"></i>Categories</a></li>
+                <li class="nav-item"><a href="{{ route('settings.index') }}"      class="nav-link {{ request()->routeIs('settings.*') ? 'text-white fw-semibold bg-white bg-opacity-10' : 'text-white-50' }} px-4 py-3"><i class="bi bi-gear me-2"></i>Settings</a></li>
                 <li class="nav-item p-3">
-                    <a href="{{ route('subscriptions.create') }}" class="btn btn-primary w-100">
+                    <a href="{{ route('subscriptions.create') }}" class="btn btn-primary w-100 py-2 fw-semibold">
                         <i class="bi bi-plus-lg me-1"></i>Add Subscription
                     </a>
                 </li>
             </ul>
-            <div class="p-3 border-top border-secondary">
-                <div class="text-white-50 small mb-2">{{ auth()->user()->name }}</div>
+            <div class="p-3 border-top border-secondary border-opacity-25">
+                <div class="text-white-50 small mb-2"><i class="bi bi-person-circle me-1"></i>{{ auth()->user()->name }}</div>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
-                    <button type="submit" class="btn btn-outline-light btn-sm w-100">
+                    <button type="submit" class="btn btn-outline-light btn-sm w-100 py-2">
                         <i class="bi bi-box-arrow-right me-1"></i>{{ auth()->user()->isSandbox() ? 'Exit Demo' : 'Logout' }}
                     </button>
                 </form>
@@ -378,7 +506,12 @@
 
     {{-- ── Main content ──────────────────────────────────────────────── --}}
     <main class="main-content flex-grow-1">
-        <div class="d-md-none" style="height:56px;"></div>
+        <div class="d-md-none mobile-topbar-spacer"></div>
+
+        <div id="pwaOfflineBanner" class="pwa-offline-banner d-none" role="status" aria-live="polite">
+            <i class="bi bi-wifi-off"></i>
+            <span>You're offline — changes require an internet connection.</span>
+        </div>
 
         @if(session('success'))
             <div class="alert alert-success alert-dismissible fade show" role="alert">
@@ -396,6 +529,29 @@
         @yield('content')
     </main>
 </div>
+
+{{-- ── Native Mobile Bottom Tab Bar (Thumb-Zone PWA Navigation) ────── --}}
+<nav class="mobile-bottom-nav d-md-none" aria-label="Bottom app navigation">
+    <a href="{{ route('dashboard') }}" class="mobile-tab-item {{ request()->routeIs('dashboard') ? 'active' : '' }}">
+        <i class="bi bi-speedometer2"></i>
+        <span>Home</span>
+    </a>
+    <a href="{{ route('subscriptions.index') }}" class="mobile-tab-item {{ request()->routeIs('subscriptions.index', 'subscriptions.show', 'subscriptions.edit') ? 'active' : '' }}">
+        <i class="bi bi-collection"></i>
+        <span>Subs</span>
+    </a>
+    <a href="{{ route('subscriptions.create') }}" class="mobile-tab-item" aria-label="Add Subscription">
+        <span class="mobile-tab-fab"><i class="bi bi-plus-lg"></i></span>
+    </a>
+    <a href="{{ route('expenditure.index') }}" class="mobile-tab-item {{ request()->routeIs('expenditure.*') ? 'active' : '' }}">
+        <i class="bi bi-bar-chart-line"></i>
+        <span>Spend</span>
+    </a>
+    <a href="{{ route('settings.index') }}" class="mobile-tab-item {{ request()->routeIs('settings.*') ? 'active' : '' }}">
+        <i class="bi bi-gear"></i>
+        <span>Settings</span>
+    </a>
+</nav>
 
 <script nonce="{{ Vite::cspNonce() }}" src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
 <script nonce="{{ Vite::cspNonce() }}">
@@ -495,6 +651,49 @@
             el.form.submit();
         }
     });
+
+    // ── PWA Service Worker, Install Prompt & Offline Indicator ──────────
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+            navigator.serviceWorker.register('/sw.js').catch(function () {});
+        });
+    }
+
+    var deferredInstallPrompt = null;
+    var installButtons = [
+        document.getElementById('mobileInstallBtn'),
+        document.getElementById('desktopInstallBtn')
+    ].filter(Boolean);
+
+    window.addEventListener('beforeinstallprompt', function (event) {
+        event.preventDefault();
+        deferredInstallPrompt = event;
+        installButtons.forEach(function (btn) { btn.classList.remove('d-none'); });
+    });
+
+    installButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            if (!deferredInstallPrompt) return;
+            deferredInstallPrompt.prompt();
+            deferredInstallPrompt.userChoice.finally(function () {
+                deferredInstallPrompt = null;
+                installButtons.forEach(function (b) { b.classList.add('d-none'); });
+            });
+        });
+    });
+
+    window.addEventListener('appinstalled', function () {
+        installButtons.forEach(function (b) { b.classList.add('d-none'); });
+    });
+
+    var offlineBanner = document.getElementById('pwaOfflineBanner');
+    function syncOfflineBanner() {
+        if (!offlineBanner) return;
+        offlineBanner.classList.toggle('d-none', navigator.onLine);
+    }
+    window.addEventListener('online', syncOfflineBanner);
+    window.addEventListener('offline', syncOfflineBanner);
+    syncOfflineBanner();
 })();
 </script>
 @stack('scripts')

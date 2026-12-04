@@ -39,6 +39,7 @@ class SecurityHeaders
             ."frame-src 'self' https://challenges.cloudflare.com blob:; "
             ."child-src 'self' https://challenges.cloudflare.com blob:; "
             ."worker-src 'self' blob:; "
+            ."manifest-src 'self'; "
             ."frame-ancestors 'self'; "
             ."base-uri 'self'; "
             ."form-action 'self';";

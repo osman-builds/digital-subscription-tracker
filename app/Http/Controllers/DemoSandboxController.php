@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Middleware\EnforceSessionSecurity;
 use App\Services\SandboxService;
+use App\Support\CurrencyResolver;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -19,9 +20,10 @@ class DemoSandboxController extends Controller
     public function start(Request $request, SandboxService $sandbox): RedirectResponse
     {
         $virtualUser = SandboxService::makeVirtualUser();
+        $detectedCurrency = CurrencyResolver::resolveForRequest($request, CurrencyResolver::GLOBAL_DEFAULT);
 
         $request->session()->regenerate();
-        $sandbox->startSession(SandboxService::SANDBOX_USER_ID);
+        $sandbox->startSession(SandboxService::SANDBOX_USER_ID, $detectedCurrency);
         Auth::login($virtualUser);
         EnforceSessionSecurity::stampSession($request, $virtualUser);
 

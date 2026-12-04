@@ -14,17 +14,17 @@ final class CurrencyCatalog
     public static function all(): array
     {
         return [
-            'MYR' => 'MYR – Malaysian Ringgit',
             'USD' => 'USD – US Dollar',
             'EUR' => 'EUR – Euro',
             'GBP' => 'GBP – British Pound',
-            'SGD' => 'SGD – Singapore Dollar',
+            'CAD' => 'CAD – Canadian Dollar',
             'AUD' => 'AUD – Australian Dollar',
+            'SGD' => 'SGD – Singapore Dollar',
+            'MYR' => 'MYR – Malaysian Ringgit',
             'JPY' => 'JPY – Japanese Yen',
             'CNY' => 'CNY – Chinese Yuan',
             'HKD' => 'HKD – Hong Kong Dollar',
             'INR' => 'INR – Indian Rupee',
-            'CAD' => 'CAD – Canadian Dollar',
             'CHF' => 'CHF – Swiss Franc',
             'KRW' => 'KRW – South Korean Won',
             'TWD' => 'TWD – New Taiwan Dollar',

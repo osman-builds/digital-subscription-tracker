@@ -3,25 +3,38 @@
 @section('title', 'Dashboard – SubShield')
 
 @section('content')
-<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
-    <div>
-        <h1 class="h4 mb-0 fw-bold">Dashboard</h1>
-        <small class="text-muted">{{ now()->format('l, F j, Y') }}</small>
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-3 mb-md-4 gap-2">
+    <div class="d-flex justify-content-between align-items-center w-100 w-md-auto gap-2">
+        <div>
+            <h1 class="h4 mb-0 fw-bold">Dashboard</h1>
+            <small class="text-muted">{{ now()->format('l, M j, Y') }}</small>
+        </div>
+        <div class="d-md-none flex-shrink-0">
+            @if($fxUpdatedAt)
+                <span class="badge bg-light text-muted border" style="font-size: 0.7rem;">
+                    <i class="bi bi-currency-exchange me-1"></i>FX {{ \Carbon\Carbon::parse($fxUpdatedAt)->diffForHumans(null, true) }}
+                </span>
+            @else
+                <span class="badge bg-warning bg-opacity-25 text-warning border border-warning border-opacity-25" style="font-size: 0.7rem;">
+                    <i class="bi bi-exclamation-triangle me-1"></i>Fallback FX
+                </span>
+            @endif
+        </div>
     </div>
-    <div class="d-flex align-items-center flex-wrap gap-2">
+    <div class="d-flex align-items-center gap-2 w-100 w-md-auto">
         @if($fxUpdatedAt)
-            <span class="badge bg-light text-muted border">
+            <span class="badge bg-light text-muted border d-none d-md-inline-flex align-items-center">
                 <i class="bi bi-currency-exchange me-1"></i>FX updated {{ \Carbon\Carbon::parse($fxUpdatedAt)->diffForHumans() }}
             </span>
         @else
-            <span class="badge bg-warning text-dark border">
+            <span class="badge bg-warning text-dark border d-none d-md-inline-flex align-items-center">
                 <i class="bi bi-exclamation-triangle me-1"></i>Using fallback FX rates
             </span>
         @endif
-        <a href="{{ route('subscriptions.create') }}#receiptScanner" class="btn btn-outline-primary btn-sm">
-            <i class="bi bi-file-earmark-medical me-1"></i>Scan Receipt / PDF
+        <a href="{{ route('subscriptions.create') }}#receiptScanner" class="btn btn-outline-primary btn-sm flex-grow-1 flex-md-grow-0 py-2 py-md-1 text-nowrap">
+            <i class="bi bi-file-earmark-medical me-1"></i>Scan Receipt
         </a>
-        <a href="{{ route('subscriptions.create') }}" class="btn btn-primary btn-sm">
+        <a href="{{ route('subscriptions.create') }}" class="btn btn-primary btn-sm flex-grow-1 flex-md-grow-0 py-2 py-md-1 text-nowrap">
             <i class="bi bi-plus-lg me-1"></i>Add Subscription
         </a>
     </div>
@@ -95,9 +108,9 @@
     </div>
 </div>
 
-{{-- Active subscriptions table --}}
+{{-- Active subscriptions: Mobile Cards + Desktop Table --}}
 <div class="card stat-card">
-    <div class="card-header bg-white border-0 pt-3 pb-0 d-flex justify-content-between align-items-start flex-wrap gap-2">
+    <div class="card-header bg-white border-0 pt-3 pb-2 d-flex justify-content-between align-items-center flex-wrap gap-2">
         <div>
             <h2 class="h6 fw-bold mb-0"><i class="bi bi-list-check text-primary me-2"></i>Active Subscriptions</h2>
             <small class="text-muted">All amounts normalised to {{ $baseCurrency ?? 'MYR' }}</small>
@@ -105,7 +118,51 @@
         <a href="{{ route('subscriptions.index') }}" class="btn btn-sm btn-outline-primary">View All</a>
     </div>
     <div class="card-body p-0">
-        <div class="table-responsive">
+        {{-- Mobile Native Card Rows --}}
+        <div class="d-md-none">
+            @forelse($subscriptions->take(8) as $sub)
+                <a href="{{ route('subscriptions.show', $sub) }}"
+                   class="d-flex align-items-center gap-3 px-3 py-3 border-top text-decoration-none text-body">
+                    <div class="flex-shrink-0">
+                        <x-brand-logo :subscription="$sub" :size="36" rounded="rounded-2" />
+                    </div>
+                    <div class="flex-grow-1 min-w-0">
+                        <div class="fw-semibold text-truncate">{{ $sub->name }}</div>
+                        <div class="d-flex align-items-center flex-wrap gap-1 mt-1">
+                            @if($sub->category)
+                                <span class="badge rounded-pill" style="background: {{ $sub->category->color }}20; color: {{ $sub->category->color }}; border: 1px solid {{ $sub->category->color }}45; font-size: 0.68rem;">
+                                    {{ $sub->category->name }}
+                                </span>
+                            @endif
+                            <small class="text-muted" style="font-size: 0.75rem;">Due {{ $sub->next_billing_date->format('M d') }}</small>
+                        </div>
+                    </div>
+                    <div class="text-end flex-shrink-0">
+                        <div class="fw-bold text-success text-nowrap">{{ $currencySymbol ?? 'RM' }} {{ number_format($sub->effectiveAmountIn($baseCurrency ?? 'MYR'), 2) }}</div>
+                        @if($sub->currency !== ($baseCurrency ?? 'MYR'))
+                            <small class="text-muted d-block text-nowrap" style="font-size: 0.72rem;">{{ $sub->currency }} {{ number_format($sub->amount, 2) }}</small>
+                        @endif
+                    </div>
+                </a>
+            @empty
+                <div class="text-center py-5 px-3">
+                    <i class="bi bi-inbox text-muted display-6 d-block mb-2"></i>
+                    <div class="fw-semibold text-secondary mb-1">No active subscriptions registered yet</div>
+                    <p class="text-muted small mb-3">Add recurring services manually or drop an invoice for automated AI extraction.</p>
+                    <div class="d-flex justify-content-center flex-wrap gap-2">
+                        <a href="{{ route('subscriptions.create') }}#receiptScanner" class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-file-earmark-medical me-1"></i>Scan Receipt with AI
+                        </a>
+                        <a href="{{ route('subscriptions.create') }}" class="btn btn-sm btn-primary">
+                            <i class="bi bi-plus-lg me-1"></i>Add Manually
+                        </a>
+                    </div>
+                </div>
+            @endforelse
+        </div>
+
+        {{-- Desktop Table --}}
+        <div class="table-responsive d-none d-md-block">
             <table class="table table-hover mb-0">
                 <thead><tr>
                     <th class="ps-3">Name</th>
@@ -120,12 +177,12 @@
                             <td class="ps-3">
                                 <div class="d-flex align-items-center gap-2">
                                     <x-brand-logo :subscription="$sub" :size="30" rounded="rounded-2" />
-                                    <span class="fw-semibold">{{ $sub->name }}</span>
+                                    <a href="{{ route('subscriptions.show', $sub) }}" class="fw-semibold text-decoration-none text-body">{{ $sub->name }}</a>
                                 </div>
                             </td>
                             <td>
                                 @if($sub->category)
-                                    <span class="badge rounded-pill" style="background: {{ $sub->category->color }}25; color: #f8fafc; border: 1px solid {{ $sub->category->color }}55; font-weight: 600;">{{ $sub->category->name }}</span>
+                                    <span class="badge rounded-pill" style="background: {{ $sub->category->color }}20; color: {{ $sub->category->color }}; border: 1px solid {{ $sub->category->color }}50; font-weight: 600;">{{ $sub->category->name }}</span>
                                 @else
                                     <span class="text-muted">—</span>
                                 @endif

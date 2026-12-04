@@ -52,53 +52,53 @@
     </div>
 </div>
 
-{{-- Yearly summary cards --}}
-<div class="row g-3 mb-4">
-    <div class="col-12 col-sm-6 col-lg-3">
+{{-- Yearly summary cards (2x2 mobile grid) --}}
+<div class="row g-2 g-md-3 mb-3 mb-md-4">
+    <div class="col-6 col-lg-3">
         <div class="card stat-card h-100">
-            <div class="card-body">
-                <div class="d-flex justify-content-between align-items-center mb-2">
-                    <span class="text-muted small fw-semibold">YEARLY TOTAL</span>
-                    <span class="bg-primary bg-opacity-10 text-primary rounded-2 p-2"><i class="bi bi-calendar2-range fs-5"></i></span>
+            <div class="card-body p-3">
+                <div class="d-flex justify-content-between align-items-center gap-1 mb-2">
+                    <span class="text-muted fw-semibold text-truncate" style="font-size: 0.72rem;">YEARLY</span>
+                    <span class="bg-primary bg-opacity-10 text-primary rounded-2 p-1 p-md-2 flex-shrink-0"><i class="bi bi-calendar2-range fs-6"></i></span>
                 </div>
-                <h3 class="fw-bold mb-0">{{ $currencySymbol ?? 'RM' }} {{ number_format($yearlyTotal, 2) }}</h3>
-                <small class="text-muted">{{ $year }} ({{ $baseCurrency ?? 'MYR' }})</small>
+                <div class="fs-5 fs-md-3 fw-bold mb-0 text-truncate">{{ $currencySymbol ?? 'RM' }} {{ number_format($yearlyTotal, 2) }}</div>
+                <small class="text-muted d-block text-truncate" style="font-size: 0.74rem;">{{ $year }} ({{ $baseCurrency ?? 'MYR' }})</small>
             </div>
         </div>
     </div>
-    <div class="col-12 col-sm-6 col-lg-3">
+    <div class="col-6 col-lg-3">
         <div class="card stat-card h-100">
-            <div class="card-body">
-                <div class="d-flex justify-content-between align-items-center mb-2">
-                    <span class="text-muted small fw-semibold">AVG / MONTH</span>
-                    <span class="bg-success bg-opacity-10 text-success rounded-2 p-2"><i class="bi bi-calculator fs-5"></i></span>
+            <div class="card-body p-3">
+                <div class="d-flex justify-content-between align-items-center gap-1 mb-2">
+                    <span class="text-muted fw-semibold text-truncate" style="font-size: 0.72rem;">AVG / MO</span>
+                    <span class="bg-success bg-opacity-10 text-success rounded-2 p-1 p-md-2 flex-shrink-0"><i class="bi bi-calculator fs-6"></i></span>
                 </div>
-                <h3 class="fw-bold mb-0">{{ $currencySymbol ?? 'RM' }} {{ number_format($yearlyTotal / 12, 2) }}</h3>
-                <small class="text-muted">per month average</small>
+                <div class="fs-5 fs-md-3 fw-bold mb-0 text-truncate">{{ $currencySymbol ?? 'RM' }} {{ number_format($yearlyTotal / 12, 2) }}</div>
+                <small class="text-muted d-block text-truncate" style="font-size: 0.74rem;">per month</small>
             </div>
         </div>
     </div>
-    <div class="col-12 col-sm-6 col-lg-3">
+    <div class="col-6 col-lg-3">
         <div class="card stat-card h-100">
-            <div class="card-body">
-                <div class="d-flex justify-content-between align-items-center mb-2">
-                    <span class="text-muted small fw-semibold">AVG / WEEK</span>
-                    <span class="bg-info bg-opacity-10 text-info rounded-2 p-2"><i class="bi bi-calendar-week fs-5"></i></span>
+            <div class="card-body p-3">
+                <div class="d-flex justify-content-between align-items-center gap-1 mb-2">
+                    <span class="text-muted fw-semibold text-truncate" style="font-size: 0.72rem;">AVG / WK</span>
+                    <span class="bg-info bg-opacity-10 text-info rounded-2 p-1 p-md-2 flex-shrink-0"><i class="bi bi-calendar-week fs-6"></i></span>
                 </div>
-                <h3 class="fw-bold mb-0">{{ $currencySymbol ?? 'RM' }} {{ number_format($yearlyTotal / 52, 2) }}</h3>
-                <small class="text-muted">per week average</small>
+                <div class="fs-5 fs-md-3 fw-bold mb-0 text-truncate">{{ $currencySymbol ?? 'RM' }} {{ number_format($yearlyTotal / 52, 2) }}</div>
+                <small class="text-muted d-block text-truncate" style="font-size: 0.74rem;">per week</small>
             </div>
         </div>
     </div>
-    <div class="col-12 col-sm-6 col-lg-3">
+    <div class="col-6 col-lg-3">
         <div class="card stat-card h-100">
-            <div class="card-body">
-                <div class="d-flex justify-content-between align-items-center mb-2">
-                    <span class="text-muted small fw-semibold">AVG / DAY</span>
-                    <span class="bg-warning bg-opacity-10 text-warning rounded-2 p-2"><i class="bi bi-calendar-day fs-5"></i></span>
+            <div class="card-body p-3">
+                <div class="d-flex justify-content-between align-items-center gap-1 mb-2">
+                    <span class="text-muted fw-semibold text-truncate" style="font-size: 0.72rem;">AVG / DAY</span>
+                    <span class="bg-warning bg-opacity-10 text-warning rounded-2 p-1 p-md-2 flex-shrink-0"><i class="bi bi-calendar-day fs-6"></i></span>
                 </div>
-                <h3 class="fw-bold mb-0">{{ $currencySymbol ?? 'RM' }} {{ number_format($yearlyTotal / 365, 2) }}</h3>
-                <small class="text-muted">per day average</small>
+                <div class="fs-5 fs-md-3 fw-bold mb-0 text-truncate">{{ $currencySymbol ?? 'RM' }} {{ number_format($yearlyTotal / 365, 2) }}</div>
+                <small class="text-muted d-block text-truncate" style="font-size: 0.74rem;">per day</small>
             </div>
         </div>
     </div>
@@ -136,13 +136,43 @@
     </div>
 </div>
 
-{{-- Per-subscription table --}}
+{{-- Per-subscription breakdown: Mobile Cards + Desktop Table --}}
 <div class="card stat-card">
-    <div class="card-header bg-white border-0 pt-3 pb-0">
+    <div class="card-header bg-white border-0 pt-3 pb-2">
         <h6 class="fw-bold mb-0"><i class="bi bi-table text-primary me-2"></i>Yearly Cost per Subscription</h6>
     </div>
     <div class="card-body p-0">
-        <div class="table-responsive">
+        <div class="d-md-none">
+            @foreach($subscriptionYearly as $sub)
+                <div class="d-flex align-items-center justify-content-between gap-2 px-3 py-3 border-top">
+                    <div class="min-w-0">
+                        <div class="fw-semibold text-truncate">{{ $sub->name }}</div>
+                        <div class="d-flex align-items-center flex-wrap gap-1 mt-1">
+                            @if($sub->category)
+                                <span class="badge rounded-pill" style="background: {{ $sub->category->color }}20; color: {{ $sub->category->color }}; border: 1px solid {{ $sub->category->color }}45; font-size: 0.68rem;">{{ $sub->category->name }}</span>
+                            @endif
+                            <span class="badge bg-light text-dark border" style="font-size: 0.68rem;">{{ $sub->billingCycleLabel() }}</span>
+                            <small class="text-muted" style="font-size: 0.72rem;">{{ $sub->currency }} {{ number_format($sub->amount, 2) }}</small>
+                        </div>
+                    </div>
+                    <div class="text-end flex-shrink-0">
+                        <div class="fw-bold text-primary text-nowrap">{{ $currencySymbol ?? 'RM' }} {{ number_format($sub->yearlyAmountIn($baseCurrency ?? 'MYR'), 2) }}/yr</div>
+                        <small class="text-success text-nowrap" style="font-size: 0.74rem;">{{ $currencySymbol ?? 'RM' }} {{ number_format($sub->monthlyAmountIn($baseCurrency ?? 'MYR'), 2) }}/mo</small>
+                    </div>
+                </div>
+            @endforeach
+            @if($subscriptionYearly->isNotEmpty())
+                <div class="d-flex justify-content-between align-items-center px-3 py-3 border-top bg-body-tertiary fw-bold">
+                    <span>TOTAL</span>
+                    <div class="text-end">
+                        <div class="text-primary">{{ $currencySymbol ?? 'RM' }} {{ number_format($yearlyTotal, 2) }}/yr</div>
+                        <small class="text-success">{{ $currencySymbol ?? 'RM' }} {{ number_format($subscriptionYearly->sum(fn($s) => $s->monthlyAmountIn($baseCurrency ?? 'MYR')), 2) }}/mo</small>
+                    </div>
+                </div>
+            @endif
+        </div>
+
+        <div class="table-responsive d-none d-md-block">
             <table class="table table-hover mb-0">
                 <thead class="table-light">
                     <tr>
@@ -162,7 +192,7 @@
                             <td class="fw-semibold">{{ $sub->name }}</td>
                             <td>
                                 @if($sub->category)
-                                    <span class="badge rounded-pill" style="background: {{ $sub->category->color }}25; color: #f8fafc; border: 1px solid {{ $sub->category->color }}55; font-weight: 600;">{{ $sub->category->name }}</span>
+                                    <span class="badge rounded-pill" style="background: {{ $sub->category->color }}20; color: {{ $sub->category->color }}; border: 1px solid {{ $sub->category->color }}50; font-weight: 600;">{{ $sub->category->name }}</span>
                                 @else
                                     <span class="text-muted">—</span>
                                 @endif
@@ -259,7 +289,26 @@
         </div>
     </div>
     <div class="card-body p-0">
-        <div class="table-responsive">
+        <div class="d-md-none">
+            @forelse(($billingEvents ?? collect()) as $event)
+                <div class="d-flex justify-content-between align-items-center gap-2 px-3 py-3 border-top">
+                    <div class="min-w-0">
+                        <div class="fw-semibold text-truncate">{{ $event->subscription?->name ?? 'Removed Subscription' }}</div>
+                        <small class="text-muted d-block">{{ $event->billed_at?->format('M d, Y') }} &bull; {{ str_replace('_', ' ', $event->source) }}</small>
+                    </div>
+                    <div class="text-end flex-shrink-0">
+                        <div class="fw-semibold text-success text-nowrap">{{ $event->base_currency }} {{ number_format((float) $event->amount_base, 2) }}</div>
+                        <small class="text-muted text-nowrap" style="font-size: 0.72rem;">{{ $event->currency }} {{ number_format((float) $event->amount, 2) }}</small>
+                    </div>
+                </div>
+            @empty
+                <div class="text-center py-4 px-3 text-muted small">
+                    No billing ledger entries recorded yet.
+                </div>
+            @endforelse
+        </div>
+
+        <div class="table-responsive d-none d-md-block">
             <table class="table table-hover mb-0">
                 <thead class="table-light">
                     <tr>

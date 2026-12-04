@@ -3,7 +3,7 @@
     <div id="features" style="position: relative; top: -85px; visibility: hidden;"></div>
     <div class="container">
         <div class="text-center mb-5">
-            <span class="badge bg-primary bg-opacity-20 text-indigo-light px-3 py-2 mb-3 fw-bold" style="border-radius: 100px;">
+            <span class="badge bg-primary bg-opacity-25 text-indigo-light px-3 py-2 mb-3 fw-bold" style="border-radius: 100px;">
                 Platform Capabilities
             </span>
             <h2 class="section-title">Engineered for Transparency. Zero Compromise on Privacy.</h2>
@@ -16,7 +16,7 @@
             {{-- Bento 1: Multimodal AI Scanner --}}
             <div class="col-12 col-md-7">
                 <div class="bento-card">
-                    <div class="bento-icon bg-primary bg-opacity-15 text-primary">
+                    <div class="bento-icon bg-primary bg-opacity-10 text-primary">
                         <i class="bi bi-camera-fill"></i>
                     </div>
                     <div class="d-flex align-items-center flex-wrap gap-2 mb-2">
@@ -38,7 +38,7 @@
             {{-- Bento 2: Financial Health Score --}}
             <div class="col-12 col-md-5">
                 <div class="bento-card">
-                    <div class="bento-icon bg-success bg-opacity-15 text-success">
+                    <div class="bento-icon bg-success bg-opacity-10 text-success">
                         <i class="bi bi-shield-check"></i>
                     </div>
                     <h3 class="fw-bold text-white mb-2 fs-5">0–100 Optimization Health Score</h3>
@@ -46,7 +46,7 @@
                         SubShield constantly audits your portfolio across 5 critical dimensions: budget guardrails, unannounced price hikes, expiring trials, and redundant category overlaps.
                     </p>
                     <div class="d-flex align-items-center flex-wrap gap-3">
-                        <span class="badge bg-success bg-opacity-20 text-success border border-success border-opacity-30 px-3 py-2">88 / 100 Good</span>
+                        <span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-25 px-3 py-2">88 / 100 Good</span>
                         <span class="text-muted small">Dynamic actionable deductions</span>
                     </div>
                 </div>
@@ -55,12 +55,12 @@
             {{-- Bento 3: Price Creep Defense --}}
             <div class="col-12 col-md-5">
                 <div class="bento-card">
-                    <div class="bento-icon bg-danger bg-opacity-15 text-danger">
+                    <div class="bento-icon bg-danger bg-opacity-10 text-danger">
                         <i class="bi bi-graph-up-arrow"></i>
                     </div>
                     <h3 class="fw-bold text-white mb-2 fs-5">Stealth Price Creep Tracker</h3>
                     <p class="bento-desc mb-0">
-                        When Netflix or Spotify quietly raises rates, SubShield automatically compares billing events across cycles, calculating your exact annualized inflation impact (+RM 80.10/yr).
+                        When Netflix or Spotify quietly raises rates, SubShield automatically compares billing events across cycles, calculating your exact annualized inflation impact (+$30.00/yr).
                     </p>
                 </div>
             </div>
@@ -68,7 +68,7 @@
             {{-- Bento 4: 12-Month Spike Forecasting --}}
             <div class="col-12 col-md-7">
                 <div class="bento-card">
-                    <div class="bento-icon bg-warning bg-opacity-15 text-warning">
+                    <div class="bento-icon bg-warning bg-opacity-10 text-warning">
                         <i class="bi bi-calendar2-range-fill"></i>
                     </div>
                     <h3 class="fw-bold text-white mb-2 fs-5">12-Month Renewal Spike Forecasting</h3>
@@ -84,7 +84,7 @@
             {{-- Bento 5: Currency Normalization --}}
             <div class="col-12 col-md-6">
                 <div class="bento-card">
-                    <div class="bento-icon bg-info bg-opacity-15 text-info">
+                    <div class="bento-icon bg-info bg-opacity-10 text-info">
                         <i class="bi bi-currency-exchange"></i>
                     </div>
                     <h3 class="fw-bold text-white mb-2 fs-5">Live Cross-Currency Normalisation</h3>
@@ -93,7 +93,7 @@
                     </p>
                     <div class="d-flex flex-wrap gap-2">
                         @foreach(['USD ($)', 'EUR (€)', 'GBP (£)', 'MYR (RM)', 'SGD (S$)', 'JPY (¥)', 'AUD (A$)'] as $curr)
-                            <span class="badge bg-white bg-opacity-10 text-white border border-white border-opacity-15 px-2 py-1 small">
+                            <span class="badge bg-white bg-opacity-10 text-white border border-white border-opacity-25 px-2 py-1 small">
                                 {{ $curr }}
                             </span>
                         @endforeach
@@ -104,7 +104,7 @@
             {{-- Bento 6: Executive CSV & PDF Exports --}}
             <div class="col-12 col-md-6">
                 <div class="bento-card">
-                    <div class="bento-icon bg-primary bg-opacity-15 text-indigo-light">
+                    <div class="bento-icon bg-primary bg-opacity-10 text-indigo-light">
                         <i class="bi bi-file-earmark-pdf-fill"></i>
                     </div>
                     <h3 class="fw-bold text-white mb-2 fs-5">Executive CSV &amp; A4 PDF Reports</h3>
@@ -112,8 +112,8 @@
                         Export clean CSV spreadsheets with category breakdowns, or generate printable A4 PDF reports for personal budgeting and expense claims in 1 click.
                     </p>
                     <div class="d-flex flex-wrap gap-2">
-                        <span class="badge bg-success bg-opacity-20 text-success border border-success border-opacity-25"><i class="bi bi-filetype-csv me-1"></i>Structured CSV</span>
-                        <span class="badge bg-danger bg-opacity-20 text-danger border border-danger border-opacity-25"><i class="bi bi-filetype-pdf me-1"></i>Printable A4 PDF</span>
+                        <span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-25"><i class="bi bi-filetype-csv me-1"></i>Structured CSV</span>
+                        <span class="badge bg-danger bg-opacity-25 text-danger border border-danger border-opacity-25"><i class="bi bi-filetype-pdf me-1"></i>Printable A4 PDF</span>
                     </div>
                 </div>
             </div>

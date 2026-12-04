@@ -12,16 +12,24 @@ use App\Http\Controllers\SubscriptionController;
 use App\Http\Middleware\EnforceSessionSecurity;
 use App\Http\Middleware\EnsureSandboxSessionValid;
 use App\Http\Middleware\RejectBotSubmissions;
+use App\Support\CurrencyResolver;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
+// ── Public: PWA offline fallback page ─────────────────────────────────────
+Route::view('/offline', 'offline')->name('pwa.offline');
+
 // ── Public: splash landing page ───────────────────────────────────────────
-Route::get('/', function () {
+Route::get('/', function (Request $request) {
     // Logged-in users go straight to dashboard
     if (auth()->check()) {
         return redirect()->route('dashboard');
     }
 
-    return view('splash');
+    return view('splash', [
+        'initialCurrency' => CurrencyResolver::resolveSplashCurrency($request),
+        'hasServerCountry' => $request->headers->has('CF-IPCountry') || $request->headers->has('X-Country-Code'),
+    ]);
 })->name('splash');
 
 Route::middleware('guest')->group(function () {

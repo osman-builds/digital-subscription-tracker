@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\EnforceSessionSecurity;
 use App\Models\User;
+use App\Models\UserSetting;
+use App\Support\CurrencyResolver;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -54,6 +56,18 @@ class RegisteredUserController extends Controller
             'email' => $request->email,
             'password' => Hash::make($request->password),
         ]);
+
+        UserSetting::firstOrCreate(
+            ['user_id' => $user->id],
+            [
+                'base_currency' => CurrencyResolver::resolveForRequest($request, CurrencyResolver::GLOBAL_DEFAULT),
+                'monthly_budget' => null,
+                'budget_alert_percent' => 80,
+                'alert_7_days' => true,
+                'alert_3_days' => true,
+                'dark_mode' => false,
+            ]
+        );
 
         event(new Registered($user));
 

@@ -129,7 +129,7 @@
                         <i class="bi bi-person-circle fs-5"></i>
                     </span>
                     <div class="flex-grow-1 overflow-hidden">
-                        <div class="fw-semibold text-truncate">Profile &amp; Account</div>
+                        <div class="fw-semibold text-truncate"><span class="d-sm-none">Profile</span><span class="d-none d-sm-inline">Profile &amp; Account</span></div>
                         <small class="text-muted d-block text-truncate">Identity &amp; danger zone</small>
                     </div>
                 </a>
@@ -151,7 +151,7 @@
                         <i class="bi bi-info-circle-fill fs-5"></i>
                     </span>
                     <div class="flex-grow-1 overflow-hidden">
-                        <div class="fw-semibold text-truncate">About &amp; Privacy</div>
+                        <div class="fw-semibold text-truncate"><span class="d-sm-none">About</span><span class="d-none d-sm-inline">About &amp; Privacy</span></div>
                         <small class="text-muted d-block text-truncate">Guarantees &amp; telemetry</small>
                     </div>
                 </a>

@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <x-pwa-head />
     <title>SubShield — Digital Subscription Tracker &amp; Financial Intelligence</title>
     <meta name="description" content="A modern, privacy-first subscription tracker with multimodal AI receipt scanning, live foreign currency normalisation, proactive renewal countdowns, and inflation creep defense. Zero bank logins required.">
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -490,7 +491,7 @@
 </nav>
 
 <main>
-    <x-landing.hero />
+    <x-landing.hero :initial-currency="$initialCurrency ?? 'USD'" />
     <x-landing.intelligence-showcase />
     <x-landing.features />
 </main>
@@ -500,42 +501,76 @@
 <script nonce="{{ Vite::cspNonce() }}" src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
 <script nonce="{{ Vite::cspNonce() }}">
     // Interactive Currency Toggle for Product Preview Window
+    function applyPreviewCurrency(curr, instant) {
+        document.querySelectorAll('.currency-pill-btn').forEach(function(b) {
+            b.classList.toggle('active', b.getAttribute('data-curr') === curr);
+        });
+
+        var monthly = document.getElementById('stat-monthly');
+        var budget = document.getElementById('stat-budget');
+        var creep = document.getElementById('stat-creep-impact');
+        if (!monthly) return;
+
+        var update = function() {
+            if (curr === 'USD') {
+                monthly.textContent = '$ 103.49';
+                if (budget) budget.textContent = '$ 116.85';
+                if (creep) creep.textContent = '+$ 30.00/yr';
+            } else if (curr === 'EUR') {
+                monthly.textContent = '€ 95.94';
+                if (budget) budget.textContent = '€ 108.33';
+                if (creep) creep.textContent = '+€ 27.80/yr';
+            } else if (curr === 'GBP') {
+                monthly.textContent = '£ 82.23';
+                if (budget) budget.textContent = '£ 92.85';
+                if (creep) creep.textContent = '+£ 23.85/yr';
+            } else {
+                monthly.textContent = 'RM 460.54';
+                if (budget) budget.textContent = 'RM 520.00';
+                if (creep) creep.textContent = '+RM 80.10/yr';
+            }
+
+            document.querySelectorAll('.sub-amount').forEach(function(row) {
+                var sym = curr === 'USD' ? '$' : (curr === 'EUR' ? '€' : (curr === 'GBP' ? '£' : 'RM'));
+                var val = row.getAttribute('data-' + curr.toLowerCase());
+                row.textContent = sym + ' ' + val;
+            });
+            monthly.style.opacity = '1';
+        };
+
+        if (instant) {
+            update();
+        } else {
+            monthly.style.opacity = '0.4';
+            setTimeout(update, 100);
+        }
+    }
+
     document.querySelectorAll('.currency-pill-btn').forEach(function(btn) {
         btn.addEventListener('click', function() {
-            document.querySelectorAll('.currency-pill-btn').forEach(b => b.classList.remove('active'));
-            this.classList.add('active');
-
-            var curr = this.getAttribute('data-curr');
-            var monthly = document.getElementById('stat-monthly');
-            var budget = document.getElementById('stat-budget');
-
-            monthly.style.opacity = '0.4';
-
-            setTimeout(function() {
-                if (curr === 'USD') {
-                    monthly.textContent = '$ 103.49';
-                    if (budget) budget.textContent = '$ 116.85';
-                } else if (curr === 'EUR') {
-                    monthly.textContent = '€ 95.94';
-                    if (budget) budget.textContent = '€ 108.33';
-                } else if (curr === 'GBP') {
-                    monthly.textContent = '£ 82.23';
-                    if (budget) budget.textContent = '£ 92.85';
-                } else { // MYR
-                    monthly.textContent = 'RM 460.54';
-                    if (budget) budget.textContent = 'RM 520.00';
-                }
-
-                document.querySelectorAll('.sub-amount').forEach(function(row) {
-                    var sym = curr === 'USD' ? '$' : (curr === 'EUR' ? '€' : (curr === 'GBP' ? '£' : 'RM'));
-                    var val = row.getAttribute('data-' + curr.toLowerCase());
-                    row.textContent = sym + ' ' + val;
-                });
-
-                monthly.style.opacity = '1';
-            }, 100);
+            applyPreviewCurrency(this.getAttribute('data-curr'), false);
         });
     });
+
+    // Privacy-preserving client timezone hint when no Cloudflare country header was sent
+    if (!@json($hasServerCountry ?? false)) {
+        try {
+            var tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+            if (tz === 'Asia/Kuala_Lumpur' || tz === 'Asia/Kuching') {
+                applyPreviewCurrency('MYR', true);
+            } else if (tz === 'Europe/London') {
+                applyPreviewCurrency('GBP', true);
+            } else if (tz.indexOf('Europe/') === 0) {
+                applyPreviewCurrency('EUR', true);
+            }
+        } catch (e) {}
+    }
+
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+            navigator.serviceWorker.register('/sw.js').catch(function () {});
+        });
+    }
 </script>
 
 <x-ai-chat-bubble mode="concierge" />

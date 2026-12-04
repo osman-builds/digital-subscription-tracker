@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', '{{ $subscription->name }} – SubShield')
+@section('title', $subscription->name.' – SubShield')
 
 @section('content')
 <div class="d-flex align-items-center flex-wrap gap-2 mb-4">
@@ -44,7 +44,7 @@
                     <div class="min-w-0">
                         <h5 class="mb-0 fw-bold text-break">{{ $subscription->name }}</h5>
                         @if($subscription->category)
-                            <span class="badge rounded-pill" style="background: {{ $subscription->category->color }}25; color: #f8fafc; border: 1px solid {{ $subscription->category->color }}55; font-weight: 600;">
+                            <span class="badge rounded-pill" style="background: {{ $subscription->category->color }}20; color: {{ $subscription->category->color }}; border: 1px solid {{ $subscription->category->color }}50; font-weight: 600;">
                                 {{ $subscription->category->name }}
                             </span>
                         @endif

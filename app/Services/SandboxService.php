@@ -55,7 +55,9 @@ class SandboxService
 
     private const VIRTUAL_ID_START = 100001;
 
-    private const DEFAULT_CURRENCY = 'MYR';
+    private const DEFAULT_CURRENCY = 'USD';
+
+    private const DEFAULT_MONTHLY_BUDGET_USD = 120.00;
 
     private const DEFAULT_BUDGET_ALERT_PERCENT = 80;
 
@@ -77,9 +79,11 @@ class SandboxService
         return $user;
     }
 
-    public function startSession(int $userId): void
+    public function startSession(int $userId, ?string $baseCurrency = null): void
     {
         $ttlMinutes = max(1, (int) config('demo.sandbox_ttl_minutes', 60));
+        $currency = strtoupper(trim($baseCurrency ?? self::DEFAULT_CURRENCY));
+        $monthlyBudget = round($this->fx->convertForSandbox(self::DEFAULT_MONTHLY_BUDGET_USD, 'USD', $currency), 2);
         $sampleSubs = $this->sampleFactory->buildSubscriptions($userId);
         $samplePriceHistories = $this->sampleFactory->buildPriceHistories($sampleSubs);
         $sampleBillingEvents = $this->sampleFactory->buildBillingEvents($sampleSubs, $userId);
@@ -96,8 +100,8 @@ class SandboxService
                 'billing_events' => $sampleBillingEvents,
                 'settings' => [
                     'user_id' => $userId,
-                    'base_currency' => self::DEFAULT_CURRENCY,
-                    'monthly_budget' => 520.00,
+                    'base_currency' => $currency,
+                    'monthly_budget' => $monthlyBudget,
                     'budget_alert_percent' => self::DEFAULT_BUDGET_ALERT_PERCENT,
                     'alert_7_days' => false,
                     'alert_3_days' => false,
