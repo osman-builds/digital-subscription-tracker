@@ -14,20 +14,20 @@
         </span>
     </div>
 
-    <div class="flex flex-wrap items-center gap-2.5">
+    <div class="flex flex-wrap items-center gap-2">
         <input type="file" id="receiptFileInput"
-               class="block w-full max-w-xs cursor-pointer rounded-xl border border-slate-300 bg-white text-xs text-slate-600 file:mr-3 file:border-0 file:bg-indigo-50 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-indigo-700 hover:file:bg-indigo-100 dark:border-slate-700 dark:bg-[#0d1320] dark:text-slate-300 dark:file:bg-indigo-500/20 dark:file:text-indigo-300"
+               class="block w-full cursor-pointer rounded-xl border border-slate-300 bg-white text-xs text-slate-600 file:mr-3 file:border-0 file:bg-indigo-50 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-indigo-700 hover:file:bg-indigo-100 sm:max-w-xs dark:border-slate-700 dark:bg-[#0d1320] dark:text-slate-300 dark:file:bg-indigo-500/20 dark:file:text-indigo-300"
                accept="image/jpeg,image/png,image/webp,application/pdf"
                aria-label="Upload subscription receipt image or PDF">
-        <button type="button" id="btnScanReceipt" class="ss-btn ss-btn-primary py-2 text-xs">
+        <button type="button" id="btnScanReceipt" class="ss-btn ss-btn-primary flex-1 px-3 py-2 text-xs whitespace-nowrap sm:flex-none">
             <i class="bi bi-stars"></i><span>Scan &amp; Pre-Fill</span>
         </button>
         @if(auth()->user()?->isSandbox())
-            <button type="button" id="btnSandboxDemoScan" class="ss-btn ss-btn-outline-primary py-2 text-xs">
-                <i class="bi bi-play-circle"></i><span>Try Sample Receipt</span>
+            <button type="button" id="btnSandboxDemoScan" class="ss-btn ss-btn-outline-primary flex-1 px-3 py-2 text-xs whitespace-nowrap sm:flex-none">
+                <i class="bi bi-play-circle"></i><span><span class="hidden sm:inline">Try </span>Sample Receipt</span>
             </button>
         @endif
-        <span id="scannerSpinner" class="hidden inline-flex items-center gap-1.5 text-xs font-medium text-indigo-600 dark:text-indigo-400">
+        <span id="scannerSpinner" class="hidden items-center gap-1.5 text-xs font-medium text-indigo-600 dark:text-indigo-400">
             <span class="h-3.5 w-3.5 animate-spin rounded-full border-2 border-indigo-500 border-t-transparent" aria-hidden="true"></span>
             <span>Analyzing receipt...</span>
         </span>
@@ -143,6 +143,7 @@ document.addEventListener('DOMContentLoaded', function () {
         btnScan.disabled = loading;
         if (btnSandboxDemo) btnSandboxDemo.disabled = loading;
         spinner.classList.toggle('hidden', !loading);
+        spinner.classList.toggle('inline-flex', loading);
     }
 
     function highlightField(el) {

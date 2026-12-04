@@ -12,10 +12,10 @@
     <div class="flex flex-wrap items-center gap-2">
         {{-- Native Accessible Export Dropdown --}}
         <details data-ss-dropdown class="relative">
-            <summary title="Export expenditure data" class="ss-btn ss-btn-secondary list-none py-2 text-xs">
+            <summary title="Export expenditure data" class="ss-btn ss-btn-secondary h-9 list-none py-0 text-xs">
                 <i class="bi bi-download"></i><span>Export</span><i class="bi bi-chevron-down text-[10px]"></i>
             </summary>
-            <div class="absolute right-0 z-30 mt-1.5 w-60 overflow-hidden rounded-xl border border-slate-200 bg-white py-1 shadow-xl dark:border-slate-700 dark:bg-[#131a29]">
+            <div class="absolute left-0 z-30 mt-1.5 w-56 max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border border-slate-200 bg-white py-1 shadow-xl sm:left-auto sm:right-0 sm:w-60 dark:border-slate-700 dark:bg-[#131a29]">
                 <a href="{{ route('expenditure.export_csv', ['year' => $year]) }}"
                    class="flex items-center gap-3 px-3.5 py-2.5 transition hover:bg-slate-50 dark:hover:bg-slate-800/70">
                     <i class="bi bi-filetype-csv text-lg text-emerald-500"></i>
@@ -44,7 +44,7 @@
 
         <form method="GET" action="{{ route('expenditure.index') }}">
             <label for="expenditure_year" class="sr-only">Select Year</label>
-            <select id="expenditure_year" name="year" data-auto-submit="true" class="ss-select w-24 py-1.5 text-xs">
+            <select id="expenditure_year" name="year" data-auto-submit="true" class="ss-select h-9 w-24 py-0 text-xs">
                 @foreach($years as $y)
                     <option value="{{ $y }}" {{ $y == $year ? 'selected' : '' }}>{{ $y }}</option>
                 @endforeach

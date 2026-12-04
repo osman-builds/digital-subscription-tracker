@@ -126,6 +126,7 @@ test.describe('SubShield Browser E2E Flows', () => {
       const pageErrors = trackPageErrors(page);
 
       await page.goto('/subscriptions/create');
+      await expect(page.locator('#scannerSpinner')).toBeHidden();
 
       // 1. Trigger Sandbox Sample Receipt Scan
       const scanResponsePromise = page.waitForResponse(
@@ -175,6 +176,7 @@ test.describe('SubShield Browser E2E Flows', () => {
       const pageErrors = trackPageErrors(page);
 
       await page.goto('/subscriptions/create');
+      await expect(page.locator('#scannerSpinner')).toBeHidden();
 
       // 1. Type a fuzzy typo into Service Name and verify suggestion box appears
       await page.locator('#sub_name').fill('netflx');
@@ -256,6 +258,25 @@ test.describe('SubShield Browser E2E Flows', () => {
         return issues;
       });
       expect(cardOverflowIssues, 'Mobile subscription cards must not spill text or prices past card bounds').toEqual([]);
+
+      // 3b. Verify Export dropdown stays fully inside the 360px mobile viewport
+      await page.locator('summary[title="Export subscriptions data"]').click();
+      const exportMenuBox = await page.locator('details[data-ss-dropdown] > div').first().boundingBox();
+      expect(exportMenuBox).not.toBeNull();
+      expect(exportMenuBox.x).toBeGreaterThanOrEqual(0);
+      expect(exportMenuBox.x + exportMenuBox.width).toBeLessThanOrEqual(360);
+      await page.locator('summary[title="Export subscriptions data"]').click();
+
+      // 3c. Verify AI Copilot popup fits cleanly inside 360x800 without colliding with header or bottom bar
+      await page.locator('#ssAiToggleBtn').click();
+      const headerBox = await page.locator('header.mobile-topbar').boundingBox();
+      const aiWinBox = await page.locator('#ssAiWindow').boundingBox();
+      expect(headerBox).not.toBeNull();
+      expect(aiWinBox).not.toBeNull();
+      expect(aiWinBox.x).toBeGreaterThanOrEqual(0);
+      expect(aiWinBox.x + aiWinBox.width).toBeLessThanOrEqual(360);
+      expect(aiWinBox.y).toBeGreaterThanOrEqual(headerBox.y + headerBox.height);
+      await page.locator('#ssAiCloseBtn').click();
 
       await page.setViewportSize({ width: 390, height: 844 });
 

@@ -124,7 +124,7 @@
 
 {{-- ── Mobile PWA Install Guide Modal (Semantic <dialog> + CSP-Safe Alpine) ── --}}
 <dialog id="pwaInstallGuideModal" x-show="installGuideOpen" x-cloak open aria-modal="true" aria-labelledby="pwaInstallGuideLabel"
-        class="fixed inset-0 z-50 m-0 flex h-dvh w-screen max-w-none items-center justify-center border-0 bg-transparent p-4">
+        class="fixed inset-0 z-50 m-0 flex h-dvh max-h-none w-screen max-w-none items-center justify-center border-0 bg-transparent p-4">
     <button type="button" @click="closeInstallGuide" aria-label="Close install guide"
             class="fixed inset-0 h-full w-full cursor-default border-0 bg-slate-950/80 backdrop-blur-xs"></button>
     <div class="relative z-10 w-full max-w-sm rounded-2xl border border-slate-600 bg-[#111827] p-5 text-white shadow-2xl">

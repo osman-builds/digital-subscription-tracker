@@ -114,8 +114,11 @@
     position: fixed;
     bottom: 24px;
     right: 24px;
-    z-index: 9999;
+    z-index: 40;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+.ss-ai-root.ss-ai-open {
+    z-index: 45;
 }
 
 /* Floating Action Button */
@@ -462,30 +465,63 @@
 /* Mobile Responsive — clears bottom PWA tab bar in copilot mode and prevents iOS input zoom */
 @media (max-width: 767.98px) {
     .ss-ai-root {
-        bottom: calc(16px + env(safe-area-inset-bottom, 0px));
-        right: 14px;
+        bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+        right: 12px;
     }
     .ss-ai-root.ss-ai-mode-copilot {
-        bottom: calc(76px + env(safe-area-inset-bottom, 0px));
-        right: 14px;
+        bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+        right: 12px;
     }
     .ss-ai-bubble-btn {
-        width: 50px;
-        height: 50px;
+        width: 44px;
+        height: 44px;
     }
     .ss-ai-bubble-icon {
-        font-size: 1.35rem;
+        font-size: 1.15rem;
+    }
+    .ss-ai-bubble-dot {
+        top: 2px;
+        right: 2px;
+        width: 9px;
+        height: 9px;
     }
     .ss-ai-window {
-        right: 0;
-        bottom: 60px;
-        width: calc(100vw - 28px);
-        max-width: 380px;
-        height: min(68dvh, 480px);
-        max-height: calc(100dvh - 150px - env(safe-area-inset-bottom, 0px));
+        position: fixed;
+        left: 10px;
+        right: 10px;
+        bottom: calc(66px + env(safe-area-inset-bottom, 0px));
+        width: auto;
+        max-width: 390px;
+        margin-left: auto;
+        height: auto;
+        max-height: min(490px, calc(100dvh - 140px - env(safe-area-inset-bottom, 0px)));
+        border-radius: 18px;
+    }
+    .ss-ai-mode-copilot .ss-ai-window {
+        bottom: calc(120px + env(safe-area-inset-bottom, 0px));
+        max-height: min(460px, calc(100dvh - 186px - env(safe-area-inset-bottom, 0px)));
+    }
+    .ss-ai-header {
+        padding: 0.72rem 0.9rem;
+    }
+    .ss-ai-body {
+        padding: 0.8rem 0.9rem;
+        gap: 0.65rem;
+    }
+    .ss-ai-bubble-ai {
+        font-size: 0.82rem;
+        padding: 0.6rem 0.8rem;
+    }
+    .ss-ai-chip-btn {
+        font-size: 0.76rem;
+        padding: 0.38rem 0.65rem;
+    }
+    .ss-ai-footer {
+        padding: 0.65rem 0.85rem;
     }
     .ss-ai-input {
         font-size: 16px;
+        padding: 0.55rem 2.6rem 0.55rem 0.8rem;
     }
 }
 </style>
@@ -516,17 +552,30 @@
 
     function toggleChat(open) {
         isOpen = (open !== undefined) ? open : !isOpen;
+        widget.classList.toggle('ss-ai-open', isOpen);
         if (isOpen) {
+            var a11yDetails = document.getElementById('a11yWidgetDetails');
+            if (a11yDetails) a11yDetails.removeAttribute('open');
             windowPane.style.display = 'flex';
             bubbleIcon.className = 'bi bi-x-lg ss-ai-bubble-icon';
             if (bubbleDot) bubbleDot.style.display = 'none';
-            setTimeout(function() { input.focus(); }, 100);
-            scrollToBottom();
+            if (window.innerWidth >= 768) {
+                setTimeout(function() { input.focus(); }, 100);
+            }
+            if (messagesBox && messagesBox.querySelector('.ss-ai-msg-user')) {
+                scrollToBottom();
+            } else if (messagesBox) {
+                messagesBox.scrollTop = 0;
+            }
         } else {
             windowPane.style.display = 'none';
             bubbleIcon.className = 'bi bi-stars ss-ai-bubble-icon';
         }
     }
+
+    window.addEventListener('subshield:a11y-opened', function() {
+        if (isOpen) toggleChat(false);
+    });
 
     function scrollToBottom() {
         if (messagesBox) {

@@ -11,42 +11,42 @@
     $p = $previewMap[$curr];
 @endphp
 
-<section class="relative overflow-hidden pt-28 pb-16 sm:pt-36 sm:pb-24">
+<section class="relative overflow-hidden pt-22 pb-14 sm:pt-36 sm:pb-24">
     <div class="hero-grid pointer-events-none absolute inset-0"></div>
     <div class="pointer-events-none absolute top-4 left-1/2 h-[480px] w-[820px] -translate-x-1/2 rounded-full bg-indigo-500/20 blur-[120px]"></div>
 
     <div class="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div class="grid items-center gap-12 lg:grid-cols-12">
+        <div class="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
             {{-- Left: High-Contrast Value Proposition --}}
             <div class="lg:col-span-6">
-                <div class="mb-6 inline-flex items-center gap-2.5 rounded-full border border-indigo-400/50 bg-indigo-500/20 px-4 py-1.5 text-xs font-semibold text-indigo-100 shadow-sm shadow-indigo-500/15 sm:text-sm">
-                    <span class="h-2.5 w-2.5 animate-pulse rounded-full bg-emerald-400 shadow-[0_0_8px_#10b981]" aria-hidden="true"></span>
+                <div class="mb-4 inline-flex items-center gap-2 rounded-full border border-indigo-400/50 bg-indigo-500/20 px-3 py-1 text-[11px] font-semibold text-indigo-100 shadow-sm shadow-indigo-500/15 sm:mb-6 sm:gap-2.5 sm:px-4 sm:py-1.5 sm:text-sm">
+                    <span class="h-2 w-2 shrink-0 animate-pulse rounded-full bg-emerald-400 shadow-[0_0_8px_#10b981] sm:h-2.5 sm:w-2.5" aria-hidden="true"></span>
                     <span>Zero Bank Logins Required · Privacy-First Architecture</span>
                 </div>
 
-                <h1 class="mb-5 text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-[3.4rem] lg:leading-[1.1]">
+                <h1 class="mb-4 text-[2rem] leading-[1.12] font-extrabold tracking-tight text-white sm:mb-5 sm:text-5xl lg:text-[3.4rem] lg:leading-[1.1]">
                     Take Control of<br>
                     <span class="bg-gradient-to-r from-white via-indigo-200 to-indigo-300 bg-clip-text text-transparent">Recurring Subscriptions</span><br>
                     With Proactive Defense.
                 </h1>
 
-                <p class="mb-8 max-w-xl text-base leading-relaxed text-slate-200 sm:text-lg">
+                <p class="mb-6 max-w-xl text-sm leading-relaxed text-slate-200 sm:mb-8 sm:text-lg">
                     A modern, privacy-preserving defense against silent price creep, expiring trial shocks, and currency exchange surprises. Zero bank credentials needed.
                 </p>
 
-                <div class="mb-8 flex flex-col gap-3 sm:flex-row">
-                    <a href="{{ route('register') }}" class="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-500 to-indigo-600 px-6 py-3.5 text-sm font-bold text-white shadow-[0_0_28px_rgba(99,102,241,0.5)] transition duration-200 hover:-translate-y-0.5 hover:from-indigo-400 hover:to-indigo-500 hover:shadow-[0_0_38px_rgba(99,102,241,0.7)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 sm:text-base">
+                <div class="mb-6 flex flex-col gap-2.5 sm:mb-8 sm:flex-row sm:gap-3">
+                    <a href="{{ route('register') }}" class="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-500 to-indigo-600 px-5 py-3 text-sm font-bold text-white shadow-[0_0_28px_rgba(99,102,241,0.5)] transition duration-200 hover:-translate-y-0.5 hover:from-indigo-400 hover:to-indigo-500 hover:shadow-[0_0_38px_rgba(99,102,241,0.7)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 sm:px-6 sm:py-3.5 sm:text-base">
                         <i class="bi bi-shield-check"></i><span>Start Free — No Card Needed</span>
                     </a>
-                    <a href="{{ route('demo.show') }}" class="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-500/80 bg-slate-800/80 px-6 py-3.5 text-sm font-bold text-white backdrop-blur-sm transition duration-200 hover:-translate-y-0.5 hover:border-indigo-300 hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 sm:text-base">
+                    <a href="{{ route('demo.show') }}" class="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-500/80 bg-slate-800/80 px-5 py-3 text-sm font-bold text-white backdrop-blur-sm transition duration-200 hover:-translate-y-0.5 hover:border-indigo-300 hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 sm:px-6 sm:py-3.5 sm:text-base">
                         <i class="bi bi-box-arrow-in-right"></i><span>Launch 1-Hour Sandbox</span>
                     </a>
                 </div>
 
-                <div class="flex flex-wrap items-center gap-x-6 gap-y-3 text-sm font-medium text-slate-100">
-                    <div class="flex items-center gap-2"><i class="bi bi-check2-circle text-lg text-emerald-300" aria-hidden="true"></i><span>Multimodal AI Receipt Scanner</span></div>
-                    <div class="flex items-center gap-2"><i class="bi bi-check2-circle text-lg text-emerald-300" aria-hidden="true"></i><span>160+ World Currencies via ECB</span></div>
-                    <div class="flex items-center gap-2"><i class="bi bi-check2-circle text-lg text-emerald-300" aria-hidden="true"></i><span>Price Creep &amp; Trial-Shock Guard</span></div>
+                <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-slate-100 sm:gap-x-6 sm:gap-y-3 sm:text-sm">
+                    <div class="flex items-center gap-1.5 sm:gap-2"><i class="bi bi-check2-circle text-base text-emerald-300 sm:text-lg" aria-hidden="true"></i><span>Multimodal AI Receipt Scanner</span></div>
+                    <div class="flex items-center gap-1.5 sm:gap-2"><i class="bi bi-check2-circle text-base text-emerald-300 sm:text-lg" aria-hidden="true"></i><span>160+ World Currencies via ECB</span></div>
+                    <div class="flex items-center gap-1.5 sm:gap-2"><i class="bi bi-check2-circle text-base text-emerald-300 sm:text-lg" aria-hidden="true"></i><span>Price Creep &amp; Trial-Shock Guard</span></div>
                 </div>
             </div>
 

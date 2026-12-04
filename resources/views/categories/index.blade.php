@@ -55,7 +55,7 @@
                 @if(! $category->isSystem())
                     {{-- Edit Category Modal --}}
                     <dialog x-show="open" x-cloak open aria-modal="true" aria-label="Edit Category"
-                            class="fixed inset-0 z-50 m-0 flex h-dvh w-screen max-w-none items-center justify-center border-0 bg-transparent p-4">
+                            class="fixed inset-0 z-50 m-0 flex h-dvh max-h-none w-screen max-w-none items-center justify-center border-0 bg-transparent p-4">
                         <button type="button" @click="hide" aria-label="Close modal"
                                 class="fixed inset-0 h-full w-full cursor-default border-0 bg-slate-950/70 backdrop-blur-xs"></button>
                         <div class="relative z-10 w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl dark:border-slate-700 dark:bg-[#131a29]">
@@ -95,7 +95,7 @@
 
     {{-- New Category Modal --}}
     <dialog id="addCategoryModal" x-show="open" x-cloak open aria-modal="true" aria-label="New Category"
-            class="fixed inset-0 z-50 m-0 flex h-dvh w-screen max-w-none items-center justify-center border-0 bg-transparent p-4">
+            class="fixed inset-0 z-50 m-0 flex h-dvh max-h-none w-screen max-w-none items-center justify-center border-0 bg-transparent p-4">
         <button type="button" @click="hide" aria-label="Close modal"
                 class="fixed inset-0 h-full w-full cursor-default border-0 bg-slate-950/70 backdrop-blur-xs"></button>
         <div class="relative z-10 w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl dark:border-slate-700 dark:bg-[#131a29]">

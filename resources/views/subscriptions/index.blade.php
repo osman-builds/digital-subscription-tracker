@@ -11,7 +11,7 @@
             <summary title="Export subscriptions data" class="ss-btn ss-btn-secondary list-none py-2 text-xs">
                 <i class="bi bi-download"></i><span>Export</span><i class="bi bi-chevron-down text-[10px]"></i>
             </summary>
-            <div class="absolute right-0 z-30 mt-1.5 w-60 overflow-hidden rounded-xl border border-slate-200 bg-white py-1 shadow-xl dark:border-slate-700 dark:bg-[#131a29]">
+            <div class="absolute left-0 z-30 mt-1.5 w-56 max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border border-slate-200 bg-white py-1 shadow-xl sm:left-auto sm:right-0 sm:w-60 dark:border-slate-700 dark:bg-[#131a29]">
                 <a href="{{ route('subscriptions.export') }}"
                    class="flex items-center gap-3 px-3.5 py-2.5 transition hover:bg-slate-50 dark:hover:bg-slate-800/70">
                     <i class="bi bi-filetype-csv text-lg text-emerald-500"></i>
@@ -39,14 +39,14 @@
 </div>
 
 {{-- Filters --}}
-<div class="ss-card mb-5 p-4">
-    <form method="GET" action="{{ route('subscriptions.index') }}" class="grid gap-2.5 sm:grid-cols-2 md:grid-cols-12">
-        <div class="sm:col-span-2 md:col-span-4">
+<div class="ss-card mb-4 p-3 sm:mb-5 sm:p-4">
+    <form method="GET" action="{{ route('subscriptions.index') }}" class="grid grid-cols-2 gap-2 sm:gap-2.5 md:grid-cols-12">
+        <div class="col-span-2 md:col-span-4">
             <label for="filter_search" class="sr-only">Search Subscriptions</label>
             <input type="text" id="filter_search" name="search" placeholder="Search by name…"
                    value="{{ request('search') }}" class="ss-input py-2">
         </div>
-        <div class="md:col-span-3">
+        <div class="col-span-1 md:col-span-3">
             <label for="filter_status" class="sr-only">Filter by Status</label>
             <select id="filter_status" name="status" class="ss-select py-2">
                 <option value="">All Statuses</option>
@@ -55,7 +55,7 @@
                 <option value="cancelled" {{ request('status') === 'cancelled' ? 'selected' : '' }}>Cancelled</option>
             </select>
         </div>
-        <div class="md:col-span-3">
+        <div class="col-span-1 md:col-span-3">
             <label for="filter_category_id" class="sr-only">Filter by Category</label>
             <select id="filter_category_id" name="category_id" class="ss-select py-2">
                 <option value="">All Categories</option>
@@ -66,7 +66,7 @@
                 @endforeach
             </select>
         </div>
-        <div class="flex gap-2 sm:col-span-2 md:col-span-2">
+        <div class="col-span-2 flex gap-2 md:col-span-2">
             <button type="submit" class="ss-btn ss-btn-primary flex-1 py-2 text-xs">
                 <i class="bi bi-search"></i><span>Filter</span>
             </button>
