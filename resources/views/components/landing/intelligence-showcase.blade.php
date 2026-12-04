@@ -15,7 +15,7 @@
 
         <div class="grid gap-5 md:grid-cols-12">
             {{-- Bento 1 --}}
-            <div class="rounded-2xl border border-white/10 bg-[#131c2e] p-6 transition hover:border-indigo-400/40 md:col-span-7">
+            <div class="rounded-2xl border border-white/10 bg-[#131c2e] p-6 transition-all duration-300 hover:-translate-y-1.5 hover:border-indigo-400/50 hover:shadow-[0_20px_45px_-12px_rgba(99,102,241,0.28)] md:col-span-7">
                 <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-500/15 text-xl text-indigo-400">
                     <i class="bi bi-camera-fill"></i>
                 </div>
@@ -31,7 +31,7 @@
             </div>
 
             {{-- Bento 2 --}}
-            <div class="rounded-2xl border border-white/10 bg-[#131c2e] p-6 transition hover:border-indigo-400/40 md:col-span-5">
+            <div class="rounded-2xl border border-white/10 bg-[#131c2e] p-6 transition-all duration-300 hover:-translate-y-1.5 hover:border-indigo-400/50 hover:shadow-[0_20px_45px_-12px_rgba(99,102,241,0.28)] md:col-span-5">
                 <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-500/15 text-xl text-emerald-400">
                     <i class="bi bi-shield-check"></i>
                 </div>
@@ -46,7 +46,7 @@
             </div>
 
             {{-- Bento 3 --}}
-            <div class="rounded-2xl border border-white/10 bg-[#131c2e] p-6 transition hover:border-indigo-400/40 md:col-span-5">
+            <div class="rounded-2xl border border-white/10 bg-[#131c2e] p-6 transition-all duration-300 hover:-translate-y-1.5 hover:border-indigo-400/50 hover:shadow-[0_20px_45px_-12px_rgba(99,102,241,0.28)] md:col-span-5">
                 <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-rose-500/15 text-xl text-rose-400">
                     <i class="bi bi-graph-up-arrow"></i>
                 </div>
@@ -57,7 +57,7 @@
             </div>
 
             {{-- Bento 4 --}}
-            <div class="rounded-2xl border border-white/10 bg-[#131c2e] p-6 transition hover:border-indigo-400/40 md:col-span-7">
+            <div class="rounded-2xl border border-white/10 bg-[#131c2e] p-6 transition-all duration-300 hover:-translate-y-1.5 hover:border-indigo-400/50 hover:shadow-[0_20px_45px_-12px_rgba(99,102,241,0.28)] md:col-span-7">
                 <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-amber-500/15 text-xl text-amber-400">
                     <i class="bi bi-calendar2-range-fill"></i>
                 </div>
@@ -71,7 +71,7 @@
             </div>
 
             {{-- Bento 5 --}}
-            <div class="rounded-2xl border border-white/10 bg-[#131c2e] p-6 transition hover:border-indigo-400/40 md:col-span-6">
+            <div class="rounded-2xl border border-white/10 bg-[#131c2e] p-6 transition-all duration-300 hover:-translate-y-1.5 hover:border-indigo-400/50 hover:shadow-[0_20px_45px_-12px_rgba(99,102,241,0.28)] md:col-span-6">
                 <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-sky-500/15 text-xl text-sky-400">
                     <i class="bi bi-currency-exchange"></i>
                 </div>
@@ -87,7 +87,7 @@
             </div>
 
             {{-- Bento 6 --}}
-            <div class="rounded-2xl border border-white/10 bg-[#131c2e] p-6 transition hover:border-indigo-400/40 md:col-span-6">
+            <div class="rounded-2xl border border-white/10 bg-[#131c2e] p-6 transition-all duration-300 hover:-translate-y-1.5 hover:border-indigo-400/50 hover:shadow-[0_20px_45px_-12px_rgba(99,102,241,0.28)] md:col-span-6">
                 <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-500/15 text-xl text-indigo-300">
                     <i class="bi bi-file-earmark-pdf-fill"></i>
                 </div>

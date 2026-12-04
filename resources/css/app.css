@@ -7,7 +7,7 @@
 @custom-variant dark (&:where([data-bs-theme=dark], [data-bs-theme=dark] *, .dark, .dark *));
 
 @theme {
-    --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     --color-brand-50: #eef2ff;
     --color-brand-100: #e0e7ff;
     --color-brand-200: #c7d2fe;
@@ -44,7 +44,19 @@
 @layer components {
     /* ── Surface Cards ────────────────────────────────────────────────── */
     .ss-card {
-        @apply rounded-2xl border border-slate-200/80 bg-white shadow-xs transition-colors dark:border-slate-800 dark:bg-[#131a29];
+        @apply rounded-2xl border border-slate-200/80 bg-white shadow-sm transition-all duration-200 dark:border-slate-800 dark:bg-[#131a29];
+    }
+
+    .ss-float-card {
+        animation: ssFloatSlow 6s ease-in-out infinite;
+        transform-style: preserve-3d;
+        transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+    }
+
+    .ss-float-card:hover {
+        animation-play-state: paused;
+        transform: translateY(-8px) scale(1.01);
+        box-shadow: 0 32px 70px -15px rgba(99, 102, 241, 0.35), 0 0 0 1px rgba(129, 140, 248, 0.35);
     }
 
     .ss-card-header {
@@ -171,5 +183,14 @@
         background-size: 52px 52px;
         mask-image: radial-gradient(ellipse 80% 60% at 50% 30%, #000 60%, transparent 100%);
         -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 30%, #000 60%, transparent 100%);
+    }
+}
+
+@keyframes ssFloatSlow {
+    0%, 100% {
+        transform: translateY(0px);
+    }
+    50% {
+        transform: translateY(-10px);
     }
 }

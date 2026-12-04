@@ -19,8 +19,8 @@
         <div class="grid items-center gap-12 lg:grid-cols-12">
             {{-- Left: Value Proposition --}}
             <div class="lg:col-span-6">
-                <div class="mb-6 inline-flex items-center gap-2 rounded-full border border-indigo-400/35 bg-indigo-500/15 px-3.5 py-1.5 text-xs font-semibold text-indigo-200">
-                    <span class="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#10b981]"></span>
+                <div class="mb-6 inline-flex items-center gap-2 rounded-full border border-indigo-400/35 bg-indigo-500/15 px-3.5 py-1.5 text-xs font-semibold text-indigo-200 shadow-sm shadow-indigo-500/10">
+                    <span class="h-2 w-2 animate-pulse rounded-full bg-emerald-400 shadow-[0_0_8px_#10b981]"></span>
                     <span>Zero Bank Logins Required · Privacy-First Architecture</span>
                 </div>
 
@@ -35,10 +35,10 @@
                 </p>
 
                 <div class="mb-7 flex flex-col gap-3 sm:flex-row">
-                    <a href="{{ route('register') }}" class="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-500 to-indigo-600 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-indigo-500/30 transition hover:-translate-y-0.5 hover:from-indigo-400 hover:to-indigo-500">
+                    <a href="{{ route('register') }}" class="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-500 to-indigo-600 px-6 py-3.5 text-sm font-semibold text-white shadow-[0_0_26px_rgba(99,102,241,0.45)] transition duration-200 hover:-translate-y-0.5 hover:from-indigo-400 hover:to-indigo-500 hover:shadow-[0_0_36px_rgba(99,102,241,0.65)]">
                         <i class="bi bi-shield-check"></i><span>Start Free — No Card Needed</span>
                     </a>
-                    <a href="{{ route('demo.show') }}" class="inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-6 py-3.5 text-sm font-semibold text-white transition hover:-translate-y-0.5 hover:bg-white/10">
+                    <a href="{{ route('demo.show') }}" class="inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-6 py-3.5 text-sm font-semibold text-white backdrop-blur-sm transition duration-200 hover:-translate-y-0.5 hover:border-white/25 hover:bg-white/10">
                         <i class="bi bi-box-arrow-in-right"></i><span>Launch 1-Hour Sandbox</span>
                     </a>
                 </div>
@@ -50,9 +50,10 @@
                 </div>
             </div>
 
-            {{-- Right: Interactive Dashboard Preview --}}
-            <div class="lg:col-span-6">
-                <div class="overflow-hidden rounded-2xl border border-white/15 bg-[#12192b]/95 shadow-2xl shadow-black/60 ring-1 ring-indigo-500/20">
+            {{-- Right: Floating 3D Interactive Dashboard Preview --}}
+            <div class="relative lg:col-span-6">
+                <div class="pointer-events-none absolute -inset-4 rounded-3xl bg-gradient-to-tr from-indigo-500/20 via-purple-500/10 to-emerald-500/15 blur-2xl"></div>
+                <div class="ss-float-card relative overflow-hidden rounded-2xl border border-white/15 bg-[#12192b]/95 shadow-[0_28px_65px_-12px_rgba(0,0,0,0.75)] ring-1 ring-indigo-500/25">
                     {{-- Window Header + Live Currency Switcher --}}
                     <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 bg-[#0e1526] px-4 py-3">
                         <div class="flex items-center gap-1.5">

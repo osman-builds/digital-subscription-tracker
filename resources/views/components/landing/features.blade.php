@@ -17,7 +17,7 @@
                 ['3', 'Automated Intelligence', 'SubShield instantly normalises exchange rates, detects redundant category overlaps, and generates your 0–100 Health Score.'],
                 ['4', 'Zero-Surprise Defense', 'Receive proactive 7-day and 3-day notifications, impending trial shock warnings, and stealth price inflation alerts before any card is debited.'],
             ] as [$num, $title, $desc])
-                <div class="rounded-2xl border border-white/10 bg-[#131c2e] p-6">
+                <div class="rounded-2xl border border-white/10 bg-[#131c2e] p-6 transition-all duration-300 hover:-translate-y-1.5 hover:border-indigo-400/45 hover:shadow-[0_20px_40px_-12px_rgba(99,102,241,0.25)]">
                     <div class="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 text-sm font-extrabold text-white shadow-md shadow-indigo-500/30">
                         {{ $num }}
                     </div>
