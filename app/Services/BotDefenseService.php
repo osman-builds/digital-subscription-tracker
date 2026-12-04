@@ -13,17 +13,27 @@ class BotDefenseService
 
     private const VIOLATION_PREFIX = 'bot_defense:violations:';
 
+    private const AI_STRIKE_PREFIX = 'bot_defense:ai_strikes:';
+
+    private const AI_COOLDOWN_PREFIX = 'bot_defense:ai_cooldown:';
+
     private const VERIFY_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
 
     private const TURNSTILE_FIELD = 'cf-turnstile-response';
 
-    private const SCRIPT_USER_AGENTS_REGEX = '/(python-requests|python-urllib|aiohttp|httpx|curl\/|libcurl|wget\/|go-http-client|scrapy|libwww-perl|node-fetch|axios\/|undici|httpie|postmanruntime|insomnia|okhttp|java\/|ruby|php\/)/i';
+    private const SCRIPT_USER_AGENTS_REGEX = '/(python-requests|python-urllib|aiohttp|httpx|curl\/|libcurl|wget\/|go-http-client|scrapy|libwww-perl|node-fetch|axios\/|undici|httpie|postmanruntime|insomnia|okhttp|java\/|ruby|php\/|sqlmap|nikto|nmap|masscan|zgrab|gobuster|ffuf|dirbuster|nuclei|hydra|wpscan|k6\/|locust|wrk\/|apachebench)/i';
 
     public const MAX_VIOLATIONS = 3;
 
     public const VIOLATION_TTL_SECONDS = 120;
 
     public const JAIL_TTL_SECONDS = 900;
+
+    public const MAX_AI_ABUSE_STRIKES = 6;
+
+    public const AI_STRIKE_TTL_SECONDS = 600;
+
+    public const AI_COOLDOWN_TTL_SECONDS = 900;
 
     public function isIpJailed(string $ip): bool
     {
@@ -39,6 +49,26 @@ class BotDefenseService
         if ($count >= self::MAX_VIOLATIONS) {
             Cache::put(self::JAIL_PREFIX.$ip, true, self::JAIL_TTL_SECONDS);
         }
+    }
+
+    public function isAiAbuseCooledDown(string $actorKey): bool
+    {
+        return Cache::has(self::AI_COOLDOWN_PREFIX.$actorKey);
+    }
+
+    public function recordAiAbuseStrike(string $actorKey): bool
+    {
+        $strikeKey = self::AI_STRIKE_PREFIX.$actorKey;
+        $count = (int) Cache::get($strikeKey, 0) + 1;
+        Cache::put($strikeKey, $count, self::AI_STRIKE_TTL_SECONDS);
+
+        if ($count >= self::MAX_AI_ABUSE_STRIKES) {
+            Cache::put(self::AI_COOLDOWN_PREFIX.$actorKey, true, self::AI_COOLDOWN_TTL_SECONDS);
+
+            return true;
+        }
+
+        return false;
     }
 
     public function isSuspiciousScript(Request $request): bool

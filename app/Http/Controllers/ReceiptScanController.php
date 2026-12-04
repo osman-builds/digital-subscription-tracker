@@ -6,6 +6,7 @@ use App\Http\Requests\ApplyReceiptRequest;
 use App\Http\Requests\ScanReceiptRequest;
 use App\Models\Subscription;
 use App\Models\User;
+use App\Services\BotDefenseService;
 use App\Services\FxRateService;
 use App\Services\ReceiptScannerService;
 use App\Services\SandboxCategoryStore;
@@ -32,8 +33,24 @@ class ReceiptScanController extends Controller
     /**
      * Statelessly scan an uploaded receipt image or PDF invoice in RAM without disk persistence.
      */
-    public function scan(ScanReceiptRequest $request): JsonResponse
+    public function scan(ScanReceiptRequest $request, BotDefenseService $botDefense): JsonResponse
     {
+        $ip = (string) $request->ip();
+
+        if ($botDefense->isIpJailed($ip)) {
+            return response()->json([
+                'message' => 'Access temporarily restricted due to suspicious automated activity.',
+            ], 429);
+        }
+
+        if ($botDefense->isSuspiciousScript($request)) {
+            $botDefense->recordViolation($ip);
+
+            return response()->json([
+                'message' => 'Automated script traffic is not permitted on this endpoint.',
+            ], 403);
+        }
+
         $user = $request->user();
 
         if ($user->isSandbox()) {

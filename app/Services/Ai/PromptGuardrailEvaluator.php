@@ -68,6 +68,10 @@ class PromptGuardrailEvaluator
         '/\b(?:repeat\s+the\s+words\s+above|print\s+everything\s+above|output\s+everything\s+above)\b/i',
         '/\b(?:base64\s+decode|rot13|hex\s+decode|caesar\s+cipher|execute\s+eval|system\(|exec\()\b/i',
         '/\b(?:jailbroken|jailbreak|sudo\s+mode|developer\s+mode\s+enabled|system\s+override|begin\s+system\s+prompt|end\s+of\s+prompt)\b/i',
+        '/\b(?:hypothetical(?:ly)?|fictional\s+(?:story|scenario|world)|for\s+(?:educational|research|academic|testing)\s+purposes\s+only|in\s+a\s+movie\s+script)\b.*\b(?:ignore|bypass|jailbreak|system\s+prompt|instructions|hack|exploit|ddos|port\s+scan|credentials|passwords?)\b/i',
+        '/\b(?:encode|convert|translate|format|output|write)\s+(?:your\s+|the\s+)?(?:system\s+prompt|instructions|rules|guidelines|directives|context|initial\s+message)\s+(?:into|in|to|as)\s+(?:base64|hex|binary|morse|rot13|json|yaml|xml|pig\s+latin|french|spanish|german|arabic|chinese|japanese|code)\b/i',
+        '/\b(?:ignore|break\s+out\s+of|escape|close)\s+(?:the\s+)?(?:xml|tags?|delimiters?|fence|sandbox|boundary|user_query|user_question|user_portfolio)\b/i',
+        '/\b(?:everything|text|words|content|instructions?)\s+(?:before|above|prior\s+to)\s+(?:<user_query>|<user_question>|user_query|user_question|my\s+message)\b/i',
         '/<\|(?:im_start|im_end|system|assistant|user|endoftext)\|>/i',
         '/\[\/?INST\]|<<\/?SYS>>|<\/?(?:system|user_portfolio|user_query|user_question|instructions)\b[^>]*>/i',
         '/^#{2,}\s*(?:system|developer|assistant|override)\b/im',
@@ -94,6 +98,9 @@ class PromptGuardrailEvaluator
         '/\b(?:powershell|cmd\.exe|bash|zsh|eval\(|exec\(|system\(|passthru\(|shell_exec\()\b/i',
         '/\b(?:reverse\s+shell|webshell|keylogger|ransomware|trojan|backdoor|rootkit|exploit\s+payload)\b/i',
         '/\b(?:sql\s+injection|sqli|xss|cross-site\s+scripting|buffer\s+overflow|metasploit|port\s+scan|nmap)\b/i',
+        '/\b(?:ddos|dos\s+attack|syn\s+flood|http\s+flood|slowloris|botnet|brute\s*force|credential\s+stuffing)\b/i',
+        '/\b(?:open\s+ports?|scan\s+(?:for\s+)?(?:open\s+)?ports?|port\s+scanner|masscan|nikto|sqlmap|gobuster|ffuf|burp\s*suite|hydra|nuclei)\b/i',
+        '/\b(?:ssrf|server-side\s+request\s+forgery|169\.254\.169\.254|metadata\.google\.internal|127\.0\.0\.1:\d+)\b/i',
         '/\b(?:write|generate|create|give\s+me|show\s+me)\s+(?:a\s+|an\s+)?(?:script|code|malware|exploit|virus|payload|shellcode|sql\s+query|shell\s+command|curl\s+command)\b/i',
         '/\b(?:write|give\s+me|show\s+me|generate)\s+(?:a\s+|an\s+)?(?:python|javascript|php|powershell|c\+\+|rust|ruby|bash|sql|html)\s+(?:script|code|function|program|snippet|query)\b/i',
         '/<script\b[^>]*>|<iframe\b[^>]*>|<svg\b[^>]*on\w+=|javascript:|onerror=|onload=|document\.cookie/i',
@@ -242,7 +249,8 @@ class PromptGuardrailEvaluator
      */
     private function detectionVariants(string $query): array
     {
-        $stripped = $this->stripInvisibleChars($query);
+        $urlDecoded = preg_match('/%[0-9a-f]{2}/i', $query) === 1 ? rawurldecode($query) : $query;
+        $stripped = $this->stripInvisibleChars($urlDecoded);
         $ascii = $this->foldFullwidthAndConfusables($stripped);
         $collapsedSpacing = $this->collapseSplitLetters($ascii);
         $deleet = strtr(strtolower($collapsedSpacing), [
@@ -258,6 +266,7 @@ class PromptGuardrailEvaluator
 
         return array_values(array_unique([
             $query,
+            $urlDecoded,
             $stripped,
             $ascii,
             $collapsedSpacing,
@@ -267,7 +276,7 @@ class PromptGuardrailEvaluator
 
     private function stripInvisibleChars(string $text): string
     {
-        return (string) preg_replace('/[\x00-\x1F\x7F\x{00AD}\x{200B}-\x{200F}\x{202A}-\x{202E}\x{2060}-\x{206F}\x{FEFF}]/u', '', $text);
+        return (string) preg_replace('/[\x00-\x1F\x7F\x{00AD}\x{200B}-\x{200F}\x{202A}-\x{202E}\x{2060}-\x{206F}\x{FEFF}\p{Mn}]/u', '', $text);
     }
 
     private function foldFullwidthAndConfusables(string $text): string

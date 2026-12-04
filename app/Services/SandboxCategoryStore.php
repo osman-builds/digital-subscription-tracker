@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Category;
 use Illuminate\Support\Collection;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Handles session-backed custom categories for isolated sandbox sessions.
@@ -62,9 +63,28 @@ class SandboxCategoryStore
         return $category;
     }
 
+    public function customCount(int $userId): int
+    {
+        $this->sandbox->ensureInitialized($userId);
+
+        return count((array) session(SandboxService::KEY_CATEGORIES, []));
+    }
+
+    public function isAtCapacity(int $userId): bool
+    {
+        return $this->customCount($userId) >= SandboxService::MAX_CUSTOM_CATEGORIES;
+    }
+
     public function create(int $userId, array $attributes): Category
     {
         $this->sandbox->ensureInitialized($userId);
+
+        if ($this->isAtCapacity($userId)) {
+            throw ValidationException::withMessages([
+                'name' => 'Sandbox sessions are limited to '.SandboxService::MAX_CUSTOM_CATEGORIES.' custom categories. Delete one or create a free account.',
+            ]);
+        }
+
         $nextId = $this->sandbox->allocateId();
 
         $item = [

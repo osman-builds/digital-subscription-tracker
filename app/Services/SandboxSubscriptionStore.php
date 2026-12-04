@@ -6,6 +6,7 @@ use App\Models\Category;
 use App\Models\Subscription;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Handles session-backed subscriptions for isolated sandbox sessions.
@@ -55,9 +56,28 @@ class SandboxSubscriptionStore
         return $subscription;
     }
 
+    public function count(int $userId): int
+    {
+        $this->sandbox->ensureInitialized($userId);
+
+        return count((array) session(SandboxService::KEY_SUBSCRIPTIONS, []));
+    }
+
+    public function isAtCapacity(int $userId): bool
+    {
+        return $this->count($userId) >= SandboxService::MAX_SUBSCRIPTIONS;
+    }
+
     public function create(int $userId, array $attributes): Subscription
     {
         $this->sandbox->ensureInitialized($userId);
+
+        if ($this->isAtCapacity($userId)) {
+            throw ValidationException::withMessages([
+                'name' => 'Sandbox sessions are limited to '.SandboxService::MAX_SUBSCRIPTIONS.' subscriptions. Delete an existing entry or create a free account.',
+            ]);
+        }
+
         $nextId = $this->sandbox->allocateId();
 
         $item = [

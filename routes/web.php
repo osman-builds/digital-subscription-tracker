@@ -82,7 +82,10 @@ Route::middleware(['auth', 'verified', EnforceSessionSecurity::class, EnsureSand
     Route::post('/subscriptions/{subscription}/renew', [SubscriptionController::class, 'renew'])
         ->middleware('throttle:60,1')
         ->name('subscriptions.renew');
-    Route::resource('subscriptions', SubscriptionController::class);
+    Route::resource('subscriptions', SubscriptionController::class)->only(['index', 'create', 'show', 'edit']);
+    Route::resource('subscriptions', SubscriptionController::class)
+        ->only(['store', 'update', 'destroy'])
+        ->middleware('throttle:authenticated-write');
 
     Route::post('/insights/{insightAlert}/read', [InsightAlertController::class, 'markRead'])
         ->middleware('throttle:60,1')
@@ -91,7 +94,10 @@ Route::middleware(['auth', 'verified', EnforceSessionSecurity::class, EnsureSand
         ->middleware('throttle:60,1')
         ->name('insights.dismiss');
 
-    Route::resource('categories', CategoryController::class)->except(['show', 'create', 'edit']);
+    Route::resource('categories', CategoryController::class)->only(['index']);
+    Route::resource('categories', CategoryController::class)
+        ->only(['store', 'update', 'destroy'])
+        ->middleware('throttle:authenticated-write');
 
     Route::get('/expenditure', [ExpenditureController::class, 'index'])->name('expenditure.index');
     Route::get('/expenditure/export/csv', [ExpenditureController::class, 'exportCsv'])

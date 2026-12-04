@@ -12,6 +12,8 @@ use Illuminate\View\View;
 
 class CategoryController extends Controller
 {
+    public const MAX_ACCOUNT_CATEGORIES = 50;
+
     public function __construct(private SandboxCategoryStore $sandboxCategories) {}
 
     public function index(): View
@@ -46,6 +48,12 @@ class CategoryController extends Controller
 
             return redirect()->route('categories.index')
                 ->with('success', "Category \"{$validated['name']}\" created (sandbox session only)!");
+        }
+
+        if (Category::where('user_id', $user->id)->count() >= self::MAX_ACCOUNT_CATEGORIES) {
+            return back()
+                ->withInput()
+                ->withErrors(['name' => 'Account limit reached ('.self::MAX_ACCOUNT_CATEGORIES.' custom categories). Remove unused categories before adding more.']);
         }
 
         $validated['user_id'] = $user->id;

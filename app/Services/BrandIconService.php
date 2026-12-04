@@ -249,6 +249,18 @@ class BrandIconService
         }
 
         $withScheme = preg_match('~^https?://~i', $trimmed) ? $trimmed : "https://{$trimmed}";
+        $port = parse_url($withScheme, PHP_URL_PORT);
+        $user = parse_url($withScheme, PHP_URL_USER);
+        $pass = parse_url($withScheme, PHP_URL_PASS);
+
+        if ($user !== null || $pass !== null) {
+            return '';
+        }
+
+        if ($port !== null && ! in_array((int) $port, [80, 443], true)) {
+            return '';
+        }
+
         $host = parse_url($withScheme, PHP_URL_HOST) ?? '';
         $clean = (string) preg_replace('/^www\./i', '', $host);
 
@@ -262,7 +274,7 @@ class BrandIconService
             }
         }
 
-        return preg_match('/^[a-z0-9.-]+\.[a-z]{2,}$/', $clean) ? $clean : '';
+        return preg_match('/^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*\.(?:[a-z]{2,}|xn--[a-z0-9-]{2,})$/', $clean) ? $clean : '';
     }
 
     /**

@@ -96,6 +96,15 @@ class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('ai-copilot', function (Request $request): array {
             $user = $request->user();
+            if ($user !== null && $user->isSandbox()) {
+                $sandboxKey = 'sandbox:'.$request->ip();
+
+                return [
+                    Limit::perMinute(6)->by($sandboxKey),
+                    Limit::perHour(20)->by(self::HOURLY_KEY_PREFIX.$sandboxKey),
+                ];
+            }
+
             $identity = ($user !== null ? $user->id : 'guest').'|'.$request->ip();
 
             return [
@@ -106,11 +115,29 @@ class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('ai-receipt-scan', function (Request $request): array {
             $user = $request->user();
+            if ($user !== null && $user->isSandbox()) {
+                $sandboxKey = 'sandbox-scan:'.$request->ip();
+
+                return [
+                    Limit::perMinute(5)->by($sandboxKey),
+                    Limit::perHour(15)->by(self::HOURLY_KEY_PREFIX.$sandboxKey),
+                ];
+            }
+
             $identity = ($user !== null ? $user->id : 'guest').'|'.$request->ip();
 
             return [
                 Limit::perMinute(10)->by($identity),
                 Limit::perHour(40)->by(self::HOURLY_KEY_PREFIX.$identity),
+            ];
+        });
+
+        RateLimiter::for('authenticated-write', function (Request $request): array {
+            $user = $request->user();
+            $identity = ($user !== null ? $user->id : 'guest').'|'.$request->ip();
+
+            return [
+                Limit::perMinute(40)->by('write:'.$identity),
             ];
         });
     }

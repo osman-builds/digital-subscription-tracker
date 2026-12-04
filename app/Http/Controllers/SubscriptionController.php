@@ -6,6 +6,7 @@ use App\Http\Requests\StoreSubscriptionRequest;
 use App\Http\Requests\UpdateSubscriptionRequest;
 use App\Models\Category;
 use App\Models\Subscription;
+use App\Services\BotDefenseService;
 use App\Services\BrandIconService;
 use App\Services\FxRateService;
 use App\Services\ReportExportService;
@@ -25,6 +26,8 @@ class SubscriptionController extends Controller
 {
     private const ROUTE_SUBSCRIPTIONS_INDEX = 'subscriptions.index';
 
+    public const MAX_ACCOUNT_SUBSCRIPTIONS = 200;
+
     public function __construct(
         private FxRateService $fx,
         private BrandIconService $brandIcons,
@@ -35,8 +38,24 @@ class SubscriptionController extends Controller
     ) {}
 
     /** Resolve the best available brand icon and metadata for a domain. */
-    public function resolveIcon(Request $request): JsonResponse
+    public function resolveIcon(Request $request, BotDefenseService $botDefense): JsonResponse
     {
+        $ip = (string) $request->ip();
+
+        if ($botDefense->isIpJailed($ip)) {
+            return response()->json([
+                'message' => 'Access temporarily restricted due to suspicious automated activity.',
+            ], 429);
+        }
+
+        if ($botDefense->isSuspiciousScript($request)) {
+            $botDefense->recordViolation($ip);
+
+            return response()->json([
+                'message' => 'Automated script traffic is not permitted on this endpoint.',
+            ], 403);
+        }
+
         $user = auth()->user();
 
         if ($user->isSandbox() || ! $user->hasRealVerifiedEmail()) {
@@ -174,6 +193,12 @@ class SubscriptionController extends Controller
 
             return redirect()->route(self::ROUTE_SUBSCRIPTIONS_INDEX)
                 ->with('success', "Subscription \"{$validated['name']}\" added (sandbox session only)!");
+        }
+
+        if (Subscription::forUser(auth()->id())->count() >= self::MAX_ACCOUNT_SUBSCRIPTIONS) {
+            return back()
+                ->withInput()
+                ->withErrors(['name' => 'Account limit reached ('.self::MAX_ACCOUNT_SUBSCRIPTIONS.' subscriptions). Remove unused entries before adding more.']);
         }
 
         $subscription = Subscription::create($validated);

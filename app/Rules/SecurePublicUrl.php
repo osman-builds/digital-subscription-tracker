@@ -46,9 +46,16 @@ class SecurePublicUrl implements ValidationRule
         $trimmed = trim($value);
         $scheme = strtolower((string) parse_url($trimmed, PHP_URL_SCHEME));
         $host = strtolower((string) parse_url($trimmed, PHP_URL_HOST));
+        $port = parse_url($trimmed, PHP_URL_PORT);
+        $user = parse_url($trimmed, PHP_URL_USER);
+        $pass = parse_url($trimmed, PHP_URL_PASS);
 
         if (! filter_var($trimmed, FILTER_VALIDATE_URL) || $scheme !== 'https') {
             $fail("The {$attribute} must use a secure HTTPS connection.");
+        } elseif ($user !== null || $pass !== null) {
+            $fail("The {$attribute} cannot contain embedded credentials.");
+        } elseif ($port !== null && (int) $port !== 443) {
+            $fail("The {$attribute} cannot specify custom or non-standard ports.");
         } elseif (! $this->isValidPublicHost($host)) {
             $fail("The {$attribute} cannot point to a local, private, or internal network address.");
         } else {
@@ -99,7 +106,7 @@ class SecurePublicUrl implements ValidationRule
             && str_contains($host, '.')
             && ! filter_var($host, FILTER_VALIDATE_IP)
             && ! $hasDisallowedSuffix
-            && (bool) preg_match('/^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/', $host);
+            && (bool) preg_match('/^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*\.(?:[a-z]{2,}|xn--[a-z0-9-]{2,})$/', $host);
     }
 
     private function extractRootDomain(string $host): string

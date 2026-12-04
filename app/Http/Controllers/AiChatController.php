@@ -41,11 +41,24 @@ class AiChatController extends Controller
             ], 403);
         }
 
+        $actorKey = 'concierge:'.$ip;
+        if ($botDefense->isAiAbuseCooledDown($actorKey)) {
+            return response()->json([
+                'ok' => false,
+                'reply' => 'AI assistant temporarily paused due to repeated policy violations. Please try again later.',
+                'flagged' => true,
+            ], 429);
+        }
+
         $validated = $request->validate([
             'query' => ['required', 'string', 'max:250'],
         ]);
 
         $result = $aiChatService->askConcierge($validated['query']);
+
+        if ($result['flagged']) {
+            $botDefense->recordAiAbuseStrike($actorKey);
+        }
 
         return response()->json([
             'ok' => true,
@@ -61,16 +74,47 @@ class AiChatController extends Controller
     public function copilot(
         Request $request,
         AiChatService $aiChatService,
+        BotDefenseService $botDefense,
         SandboxSubscriptionStore $sandboxSubscriptions,
         FinancialIntelligenceService $intelligenceService
     ): JsonResponse {
-        $validated = $request->validate([
-            'query' => ['required', 'string', 'max:250'],
-        ]);
+        $ip = (string) $request->ip();
+
+        if ($botDefense->isIpJailed($ip)) {
+            return response()->json([
+                'ok' => false,
+                'reply' => 'Access temporarily restricted due to suspicious automated activity.',
+            ], 429);
+        }
+
+        if ($botDefense->isSuspiciousScript($request)) {
+            $botDefense->recordViolation($ip);
+
+            return response()->json([
+                'ok' => false,
+                'reply' => 'Automated script traffic is not permitted on this endpoint.',
+            ], 403);
+        }
 
         /** @var User $user */
         $user = $request->user();
         $userId = $user->id;
+        $actorKey = $user->isSandbox()
+            ? 'copilot:sandbox:'.$ip
+            : 'copilot:user:'.$userId.'|'.$ip;
+
+        if ($botDefense->isAiAbuseCooledDown($actorKey)) {
+            return response()->json([
+                'ok' => false,
+                'reply' => 'AI Copilot temporarily paused due to repeated policy violations. Please try again later.',
+                'flagged' => true,
+            ], 429);
+        }
+
+        $validated = $request->validate([
+            'query' => ['required', 'string', 'max:250'],
+        ]);
+
         $settings = $user->getSettings();
 
         if ($user->isSandbox()) {
@@ -91,6 +135,10 @@ class AiChatController extends Controller
             $settings,
             $intelligence
         );
+
+        if ($result['flagged']) {
+            $botDefense->recordAiAbuseStrike($actorKey);
+        }
 
         return response()->json([
             'ok' => true,

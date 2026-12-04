@@ -15,6 +15,12 @@ use Illuminate\Support\Collection;
  */
 class SandboxService
 {
+    public const MAX_SUBSCRIPTIONS = 25;
+
+    public const MAX_CUSTOM_CATEGORIES = 15;
+
+    public const MAX_HISTORY_ENTRIES = 50;
+
     public const SANDBOX_USER_ID = 0;
 
     public const SESSION_ROOT = 'sandbox';
@@ -284,6 +290,10 @@ class SandboxService
             'recorded_at' => now()->toDateTimeString(),
         ];
 
+        if (count($histories) > self::MAX_HISTORY_ENTRIES) {
+            $histories = array_slice($histories, -self::MAX_HISTORY_ENTRIES);
+        }
+
         session([self::KEY_PRICE_HISTORIES => $histories]);
     }
 
@@ -314,6 +324,10 @@ class SandboxService
             'billed_at' => now()->toDateString(),
             'source' => $source,
         ];
+
+        if (count($events) > self::MAX_HISTORY_ENTRIES) {
+            $events = array_slice($events, -self::MAX_HISTORY_ENTRIES);
+        }
 
         session([self::KEY_BILLING_EVENTS => $events]);
     }

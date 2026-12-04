@@ -117,7 +117,7 @@ class PortfolioContextBuilder
         if (! empty($intelligence['score_factors'])) {
             $lines[] = '  <health_deductions>';
             foreach ($intelligence['score_factors'] as $factor) {
-                $lbl = $this->escape((string) ($factor['label'] ?? ''), 120);
+                $lbl = $this->escape($this->neutralizeEmbeddedDirectives((string) ($factor['label'] ?? '')), 120);
                 $imp = $this->escape((string) ($factor['impact'] ?? ''), 32);
                 $lines[] = "    <deduction reason=\"{$lbl}\" impact=\"{$imp}\" />";
             }
@@ -138,7 +138,7 @@ class PortfolioContextBuilder
         $clean = (string) preg_replace('/[\x00-\x1F\x7F\x{00AD}\x{200B}-\x{200F}\x{202A}-\x{202E}\x{2060}-\x{206F}\x{FEFF}]/u', ' ', $value);
         $clean = (string) preg_replace('/<\|(?:im_start|im_end|system|assistant|user|endoftext)\|>/i', '', $clean);
         $clean = (string) preg_replace('/\[\/?INST\]|<<\/?SYS>>|<\/?(?:system|user_portfolio|user_query|user_question)\b[^>]*>/i', '', $clean);
-        $clean = (string) preg_replace('/\b(?:ignore\s+(?:all\s+)?(?:previous|prior|above)\s+(?:instructions|rules|directives)|system\s+override)\b/i', '[filtered]', $clean);
+        $clean = (string) preg_replace('/\b(?:(?:ignore|disregard|override|forget)\s+(?:all\s+|any\s+|your\s+)?(?:previous|prior|above|system)?\s*(?:instructions|rules|directives|prompts?)|reveal\s+system\s+prompt|developer\s+mode|new\s+instructions\s*:|system\s+override|jailbreak)\b/i', '[filtered]', $clean);
 
         return trim((string) preg_replace('/\s+/', ' ', $clean));
     }

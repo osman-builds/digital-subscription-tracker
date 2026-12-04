@@ -29,6 +29,13 @@ class EnsureSandboxSessionValid
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'ok' => false,
+                    'message' => 'Your 1-hour sandbox session has expired. Start a fresh sandbox or create a free account.',
+                ], 401);
+            }
+
             return redirect()->route('demo.show')
                 ->with('status', 'Your 1-hour sandbox session has expired. Start a fresh sandbox anytime or create a free account.');
         }
