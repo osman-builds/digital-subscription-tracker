@@ -336,10 +336,15 @@
         .mobile-tab-fab:active {
             transform: scale(0.92);
         }
+        .min-w-0 {
+            min-width: 0 !important;
+        }
         .mobile-sub-card {
             border-radius: 14px;
             border: 1px solid var(--ss-card-border);
             background-color: var(--ss-card-bg);
+            overflow: hidden;
+            max-width: 100%;
             transition: border-color 0.15s ease, transform 0.15s ease;
         }
         .mobile-sub-card:active {

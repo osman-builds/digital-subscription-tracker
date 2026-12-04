@@ -234,9 +234,30 @@ test.describe('SubShield Browser E2E Flows', () => {
         expect(hasHorizontalOverflow, `Unexpected horizontal overflow on ${route}`).toBe(false);
       }
 
-      // 3. Verify mobile Subscriptions view renders native cards instead of desktop table
+      // 3. Verify mobile Subscriptions view renders native cards with zero text/price spillover at 360px (Android) & 390px (iOS)
+      await page.setViewportSize({ width: 360, height: 800 });
       await page.goto('/subscriptions');
       await expect(page.locator('.mobile-sub-card').first()).toBeVisible();
+
+      const cardOverflowIssues = await page.evaluate(() => {
+        const issues = [];
+        document.querySelectorAll('.mobile-sub-card').forEach((card, idx) => {
+          const cardRect = card.getBoundingClientRect();
+          if (card.scrollWidth > card.clientWidth + 1) {
+            issues.push(`card[${idx}] scrollWidth=${card.scrollWidth} > clientWidth=${card.clientWidth}`);
+          }
+          card.querySelectorAll('.text-end, .text-nowrap, .fw-bold').forEach((el) => {
+            const rect = el.getBoundingClientRect();
+            if (rect.width > 0 && rect.right > cardRect.right + 1) {
+              issues.push(`card[${idx}] child "${el.textContent.trim()}" right=${Math.round(rect.right)} > cardRight=${Math.round(cardRect.right)}`);
+            }
+          });
+        });
+        return issues;
+      });
+      expect(cardOverflowIssues, 'Mobile subscription cards must not spill text or prices past card bounds').toEqual([]);
+
+      await page.setViewportSize({ width: 390, height: 844 });
 
       // 4. Verify AI Copilot floating button sits cleanly above the bottom tab bar (no overlap)
       const navBox = await page.locator('.mobile-bottom-nav').boundingBox();

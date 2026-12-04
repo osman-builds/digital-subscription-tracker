@@ -85,18 +85,18 @@
                     <x-brand-logo :subscription="$sub" :size="38" rounded="rounded-2" />
                 </div>
                 <div class="flex-grow-1 min-w-0">
-                    <div class="d-flex align-items-center flex-wrap gap-1">
+                    <div class="d-flex align-items-center gap-1 min-w-0">
                         <a href="{{ route('subscriptions.show', $sub) }}" class="fw-bold text-body text-decoration-none text-truncate">{{ $sub->name }}</a>
                         @if($sub->is_trial)
-                            <span class="badge bg-warning text-dark" style="font-size: 0.68rem;"><i class="bi bi-gift me-1"></i>Trial</span>
+                            <span class="badge bg-warning text-dark flex-shrink-0" style="font-size: 0.66rem;"><i class="bi bi-gift me-1"></i>Trial</span>
                         @endif
                     </div>
                     @if($sub->description)
                         <div class="text-muted small text-truncate">{{ $sub->description }}</div>
                     @endif
                 </div>
-                <div class="text-end flex-shrink-0">
-                    <div class="fw-bold text-nowrap">{{ $sub->currency }} {{ number_format($sub->amount, 2) }}</div>
+                <div class="text-end flex-shrink-0 ms-1">
+                    <div class="fw-bold text-nowrap" style="font-size: 0.92rem;">{{ $sub->currency }} {{ number_format($sub->amount, 2) }}</div>
                     @if($sub->currency !== ($baseCurrency ?? 'MYR'))
                         <small class="text-success d-block text-nowrap" style="font-size: 0.72rem;">≈ {{ $currencySymbol ?? 'RM' }} {{ number_format($sub->effectiveAmountIn($baseCurrency ?? 'MYR'), 2) }}</small>
                     @endif
