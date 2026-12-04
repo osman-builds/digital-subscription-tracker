@@ -252,6 +252,16 @@ class BrandIconService
         $host = parse_url($withScheme, PHP_URL_HOST) ?? '';
         $clean = (string) preg_replace('/^www\./i', '', $host);
 
+        if ($clean === '' || filter_var($clean, FILTER_VALIDATE_IP) !== false) {
+            return '';
+        }
+
+        foreach (['.local', '.internal', '.localhost', '.test', '.invalid', '.arpa', '.lan'] as $disallowedSuffix) {
+            if (str_ends_with($clean, $disallowedSuffix)) {
+                return '';
+            }
+        }
+
         return preg_match('/^[a-z0-9.-]+\.[a-z]{2,}$/', $clean) ? $clean : '';
     }
 
@@ -293,7 +303,8 @@ class BrandIconService
     private function isReachableImage(string $url): bool
     {
         try {
-            $response = Http::timeout(2)
+            $response = Http::connectTimeout(1)
+                ->timeout(2)
                 ->withHeaders(['User-Agent' => 'SubShield-IconResolver/1.0'])
                 ->get($url);
 

@@ -312,7 +312,11 @@ class ReportExportService
             return '';
         }
 
-        if (in_array($value[0], ['=', '+', '-', '@', "\t", "\r"], true)) {
+        $trimmed = ltrim($value);
+        $dangerousPrefixes = ['=', '+', '-', '@', "\t", "\r", "\n", '|'];
+
+        if (in_array($value[0], $dangerousPrefixes, true)
+            || ($trimmed !== '' && in_array($trimmed[0], $dangerousPrefixes, true))) {
             return "'".$value;
         }
 

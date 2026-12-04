@@ -6,6 +6,17 @@
     <x-pwa-head />
     <title>SubShield — Digital Subscription Tracker &amp; Financial Intelligence</title>
     <meta name="description" content="A modern, privacy-first subscription tracker with multimodal AI receipt scanning, live foreign currency normalisation, proactive renewal countdowns, and inflation creep defense. Zero bank logins required.">
+    <link rel="canonical" href="{{ url('/') }}">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="SubShield">
+    <meta property="og:title" content="SubShield — Stop Silent Price Creep &amp; Forgotten Renewals">
+    <meta property="og:description" content="Track 160+ currencies, scan receipts with AI, and catch trial shocks and price hikes before billing — with zero bank logins required.">
+    <meta property="og:url" content="{{ url('/') }}">
+    <meta property="og:image" content="{{ url('/icons/icon-512.png') }}">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="SubShield — Privacy-First Subscription Defense">
+    <meta name="twitter:description" content="AI receipt scanner, live ECB FX conversion, and proactive renewal defense without linking your bank.">
+    <meta name="twitter:image" content="{{ url('/icons/icon-512.png') }}">
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="preconnect" href="https://t2.gstatic.com" crossorigin>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2">

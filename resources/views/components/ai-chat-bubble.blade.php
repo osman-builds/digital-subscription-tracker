@@ -611,6 +611,12 @@
             if (res.status === 429) {
                 return { ok: false, reply: "You're sending questions very quickly. Please wait a moment before asking again!" };
             }
+            if (res.status === 419) {
+                return { ok: false, reply: "Your session token refreshed after idle time. Please reload the page and ask again!" };
+            }
+            if (res.status === 403) {
+                return { ok: false, reply: "This request was blocked by security policy. Please try from a standard browser session." };
+            }
             return res.json();
         })
         .then(function(data) {

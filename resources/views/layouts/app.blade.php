@@ -170,6 +170,29 @@
             <span>You're offline — changes require an internet connection.</span>
         </output>
 
+        @if(auth()->user()->isSandbox())
+            <div x-data="dismissible" x-show="open"
+                 class="mb-4 flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-indigo-500/35 bg-indigo-500/10 px-4 py-2.5 text-xs text-slate-800 dark:text-indigo-100">
+                <div class="flex min-w-0 items-center gap-2">
+                    <i class="bi bi-lightning-charge-fill shrink-0 text-indigo-500 dark:text-indigo-300"></i>
+                    <span><strong>1-Hour Interactive Sandbox:</strong> Demo changes are temporary and reset when the session expires.</span>
+                </div>
+                <div class="flex shrink-0 items-center gap-2">
+                    <form method="POST" action="{{ route('logout') }}" class="m-0">
+                        @csrf
+                        <input type="hidden" name="register" value="1">
+                        <button type="submit" class="ss-btn-sm ss-btn-primary py-1 text-[11px]">
+                            <span>Create Free Account</span><i class="bi bi-arrow-right"></i>
+                        </button>
+                    </form>
+                    <button type="button" @click="close" aria-label="Dismiss sandbox banner"
+                            class="cursor-pointer rounded-lg p-1 text-slate-500 hover:bg-black/5 dark:text-slate-300 dark:hover:bg-white/10">
+                        <i class="bi bi-x-lg text-[10px]"></i>
+                    </button>
+                </div>
+            </div>
+        @endif
+
         @if(session('success'))
             <div x-data="dismissible" x-show="open" role="alert"
                  class="mb-4 flex items-center justify-between gap-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm font-medium text-emerald-800 dark:text-emerald-300">

@@ -1,5 +1,8 @@
 User-agent: *
 Allow: /
+Disallow: /api/
+Disallow: /up
+Disallow: /pwa-sw
 Disallow: /dashboard
 Disallow: /subscriptions
 Disallow: /categories

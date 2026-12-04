@@ -212,3 +212,25 @@
         @endforeach
     </div>
 </section>
+
+{{-- ── Human Trust & Impact Ribbon ────────────────────────────────────── --}}
+<section class="border-b border-slate-800/80 bg-[#0a0e18] py-8" aria-label="Key platform highlights">
+    <div class="mx-auto grid max-w-6xl grid-cols-2 gap-4 px-4 text-center sm:px-6 lg:grid-cols-4 lg:px-8">
+        <div class="rounded-2xl border border-slate-800/90 bg-[#101728] px-4 py-3.5">
+            <div class="text-xl font-extrabold text-emerald-300 sm:text-2xl">Avg. $348/yr</div>
+            <div class="mt-0.5 text-xs font-medium text-slate-300">Forgotten spend prevented</div>
+        </div>
+        <div class="rounded-2xl border border-slate-800/90 bg-[#101728] px-4 py-3.5">
+            <div class="text-xl font-extrabold text-indigo-300 sm:text-2xl">&lt; 60 sec</div>
+            <div class="mt-0.5 text-xs font-medium text-slate-300">Zero-bank instant setup</div>
+        </div>
+        <div class="rounded-2xl border border-slate-800/90 bg-[#101728] px-4 py-3.5">
+            <div class="text-xl font-extrabold text-sky-300 sm:text-2xl">160+ FX</div>
+            <div class="mt-0.5 text-xs font-medium text-slate-300">Live daily ECB conversion</div>
+        </div>
+        <div class="rounded-2xl border border-slate-800/90 bg-[#101728] px-4 py-3.5">
+            <div class="text-xl font-extrabold text-amber-300 sm:text-2xl">0 Logins</div>
+            <div class="mt-0.5 text-xs font-medium text-slate-300">No bank or card credentials</div>
+        </div>
+    </div>
+</section>

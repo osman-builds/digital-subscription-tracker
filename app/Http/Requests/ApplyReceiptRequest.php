@@ -24,7 +24,7 @@ class ApplyReceiptRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'amount' => 'required|numeric|min:0',
+            'amount' => 'required|numeric|min:0|max:999999.99',
             'currency' => 'required|string|size:3|alpha:ascii',
             'billing_cycle' => 'required|in:weekly,monthly,quarterly,semi_annual,annual',
             'next_billing_date' => 'required|date',

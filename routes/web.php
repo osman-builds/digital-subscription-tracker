@@ -64,8 +64,12 @@ Route::middleware(['auth', 'verified', EnforceSessionSecurity::class, EnsureSand
 
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-    Route::get('/subscriptions/export', [SubscriptionController::class, 'export'])->name('subscriptions.export');
-    Route::get('/subscriptions/export/pdf', [SubscriptionController::class, 'exportPdf'])->name('subscriptions.export_pdf');
+    Route::get('/subscriptions/export', [SubscriptionController::class, 'export'])
+        ->middleware('throttle:30,1')
+        ->name('subscriptions.export');
+    Route::get('/subscriptions/export/pdf', [SubscriptionController::class, 'exportPdf'])
+        ->middleware('throttle:30,1')
+        ->name('subscriptions.export_pdf');
     Route::get('/subscriptions/resolve-icon', [SubscriptionController::class, 'resolveIcon'])
         ->middleware('throttle:60,1')
         ->name('subscriptions.resolve_icon');
@@ -73,19 +77,29 @@ Route::middleware(['auth', 'verified', EnforceSessionSecurity::class, EnsureSand
         ->middleware('throttle:ai-receipt-scan')
         ->name('subscriptions.scan_receipt');
     Route::post('/subscriptions/{subscription}/apply-receipt', [ReceiptScanController::class, 'applyToExisting'])
+        ->middleware('throttle:60,1')
         ->name('subscriptions.apply_receipt');
     Route::post('/subscriptions/{subscription}/renew', [SubscriptionController::class, 'renew'])
+        ->middleware('throttle:60,1')
         ->name('subscriptions.renew');
     Route::resource('subscriptions', SubscriptionController::class);
 
-    Route::post('/insights/{insightAlert}/read', [InsightAlertController::class, 'markRead'])->name('insights.read');
-    Route::post('/insights/{insightAlert}/dismiss', [InsightAlertController::class, 'dismiss'])->name('insights.dismiss');
+    Route::post('/insights/{insightAlert}/read', [InsightAlertController::class, 'markRead'])
+        ->middleware('throttle:60,1')
+        ->name('insights.read');
+    Route::post('/insights/{insightAlert}/dismiss', [InsightAlertController::class, 'dismiss'])
+        ->middleware('throttle:60,1')
+        ->name('insights.dismiss');
 
     Route::resource('categories', CategoryController::class)->except(['show', 'create', 'edit']);
 
     Route::get('/expenditure', [ExpenditureController::class, 'index'])->name('expenditure.index');
-    Route::get('/expenditure/export/csv', [ExpenditureController::class, 'exportCsv'])->name('expenditure.export_csv');
-    Route::get('/expenditure/export/pdf', [ExpenditureController::class, 'exportPdf'])->name('expenditure.export_pdf');
+    Route::get('/expenditure/export/csv', [ExpenditureController::class, 'exportCsv'])
+        ->middleware('throttle:30,1')
+        ->name('expenditure.export_csv');
+    Route::get('/expenditure/export/pdf', [ExpenditureController::class, 'exportPdf'])
+        ->middleware('throttle:30,1')
+        ->name('expenditure.export_pdf');
 
     // Settings
     Route::get('/settings', [SettingsController::class, 'index'])->name('settings.index');
@@ -93,15 +107,21 @@ Route::middleware(['auth', 'verified', EnforceSessionSecurity::class, EnsureSand
     Route::get('/settings/security', [SettingsController::class, 'security'])->name('settings.security');
     Route::get('/settings/about', [SettingsController::class, 'about'])->name('settings.about');
 
-    Route::patch('/settings/preferences', [SettingsController::class, 'updatePreferences'])->name('settings.preferences');
-    Route::patch('/settings/account', [SettingsController::class, 'updateAccount'])->name('settings.account');
+    Route::patch('/settings/preferences', [SettingsController::class, 'updatePreferences'])
+        ->middleware('throttle:30,1')
+        ->name('settings.preferences');
+    Route::patch('/settings/account', [SettingsController::class, 'updateAccount'])
+        ->middleware('throttle:15,1')
+        ->name('settings.account');
     Route::patch('/settings/password', [SettingsController::class, 'updatePassword'])
         ->middleware('throttle:6,1')
         ->name('settings.password');
     Route::delete('/settings/account', [SettingsController::class, 'deleteAccount'])
         ->middleware('throttle:6,1')
         ->name('settings.delete_account');
-    Route::post('/settings/dark-mode', [SettingsController::class, 'updateDarkMode'])->name('settings.dark_mode');
+    Route::post('/settings/dark-mode', [SettingsController::class, 'updateDarkMode'])
+        ->middleware('throttle:60,1')
+        ->name('settings.dark_mode');
 
     // ── Personal Financial AI Copilot (user/session scoped: burst + hourly) ──
     Route::post('/api/ai/copilot', [AiChatController::class, 'copilot'])

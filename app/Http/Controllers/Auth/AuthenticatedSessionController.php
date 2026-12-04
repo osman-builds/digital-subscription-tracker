@@ -56,6 +56,8 @@ class AuthenticatedSessionController extends Controller
      */
     public function destroy(Request $request, SandboxService $sandbox): RedirectResponse
     {
+        $redirectToRegister = $request->boolean('register');
+
         $sandbox->clearSession();
 
         Auth::guard('web')->logout();
@@ -64,6 +66,6 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerateToken();
 
-        return redirect('/');
+        return $redirectToRegister ? redirect()->route('register') : redirect('/');
     }
 }

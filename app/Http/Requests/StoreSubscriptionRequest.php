@@ -34,8 +34,8 @@ class StoreSubscriptionRequest extends FormRequest
 
         return [
             'name' => 'required|string|max:255',
-            'description' => 'nullable|string',
-            'amount' => 'required|numeric|min:0',
+            'description' => 'nullable|string|max:500',
+            'amount' => 'required|numeric|min:0|max:999999.99',
             'currency' => 'required|string|size:3|alpha:ascii',
             'billing_cycle' => 'required|in:weekly,monthly,quarterly,semi_annual,annual',
             'start_date' => 'required|date',

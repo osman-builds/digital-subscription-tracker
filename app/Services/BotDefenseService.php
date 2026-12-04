@@ -17,7 +17,7 @@ class BotDefenseService
 
     private const TURNSTILE_FIELD = 'cf-turnstile-response';
 
-    private const SCRIPT_USER_AGENTS_REGEX = '/(python-requests|python-urllib|aiohttp|httpx|curl\/|go-http-client|scrapy|libwww-perl)/i';
+    private const SCRIPT_USER_AGENTS_REGEX = '/(python-requests|python-urllib|aiohttp|httpx|curl\/|libcurl|wget\/|go-http-client|scrapy|libwww-perl|node-fetch|axios\/|undici|httpie|postmanruntime|insomnia|okhttp|java\/|ruby|php\/)/i';
 
     public const MAX_VIOLATIONS = 3;
 
