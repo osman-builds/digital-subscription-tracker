@@ -1,0 +1,175 @@
+@import "tailwindcss";
+@source "../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php";
+@source "../../storage/framework/views/*.php";
+@source "../views/**/*.blade.php";
+@source "../js/**/*.js";
+
+@custom-variant dark (&:where([data-bs-theme=dark], [data-bs-theme=dark] *, .dark, .dark *));
+
+@theme {
+    --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --color-brand-50: #eef2ff;
+    --color-brand-100: #e0e7ff;
+    --color-brand-200: #c7d2fe;
+    --color-brand-400: #818cf8;
+    --color-brand-500: #6366f1;
+    --color-brand-600: #4f46e5;
+    --color-brand-700: #4338ca;
+    --color-surface-950: #0b0f19;
+    --color-surface-900: #0f172a;
+    --color-surface-850: #131c2e;
+    --color-surface-800: #161f33;
+    --color-surface-700: #1e293b;
+}
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
+        overflow-x: clip;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+        font-family: var(--font-sans);
+        overflow-x: clip;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    [x-cloak] {
+        display: none !important;
+    }
+}
+
+@layer components {
+    /* ── Surface Cards ────────────────────────────────────────────────── */
+    .ss-card {
+        @apply rounded-2xl border border-slate-200/80 bg-white shadow-xs transition-colors dark:border-slate-800 dark:bg-[#131a29];
+    }
+
+    .ss-card-header {
+        @apply flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-3.5 dark:border-slate-800/80;
+    }
+
+    .ss-card-body {
+        @apply p-5;
+    }
+
+    /* ── Buttons ──────────────────────────────────────────────────────── */
+    .ss-btn {
+        @apply inline-flex items-center justify-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-semibold transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 disabled:pointer-events-none disabled:opacity-50 cursor-pointer select-none;
+    }
+
+    .ss-btn-sm {
+        @apply inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 disabled:pointer-events-none disabled:opacity-50 cursor-pointer select-none;
+    }
+
+    .ss-btn-primary {
+        @apply bg-indigo-600 text-white shadow-xs shadow-indigo-500/20 hover:bg-indigo-500 active:scale-[0.98];
+    }
+
+    .ss-btn-secondary {
+        @apply border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:text-slate-900 dark:border-slate-700/80 dark:bg-slate-800/70 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-white;
+    }
+
+    .ss-btn-success {
+        @apply border border-emerald-500/30 bg-emerald-500/10 text-emerald-700 hover:bg-emerald-500/20 dark:text-emerald-300;
+    }
+
+    .ss-btn-danger {
+        @apply bg-rose-600 text-white hover:bg-rose-500 active:scale-[0.98];
+    }
+
+    .ss-btn-outline-danger {
+        @apply border border-rose-500/35 bg-rose-500/5 text-rose-600 hover:bg-rose-500/15 dark:text-rose-400;
+    }
+
+    .ss-btn-outline-warning {
+        @apply border border-amber-500/40 bg-amber-500/10 text-amber-700 hover:bg-amber-500/20 dark:text-amber-300;
+    }
+
+    .ss-btn-outline-primary {
+        @apply border border-indigo-500/40 bg-indigo-500/10 text-indigo-700 hover:bg-indigo-500/20 dark:text-indigo-300;
+    }
+
+    /* ── Form Inputs ──────────────────────────────────────────────────── */
+    .ss-label {
+        @apply mb-1.5 block text-xs font-semibold tracking-wide text-slate-700 dark:text-slate-300;
+    }
+
+    .ss-input,
+    .ss-select,
+    .ss-textarea {
+        @apply block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-base sm:text-sm text-slate-900 placeholder:text-slate-400 shadow-2xs transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none dark:border-slate-700 dark:bg-[#0d1320] dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-indigo-400;
+    }
+
+    .ss-input-invalid {
+        @apply border-rose-500 focus:border-rose-500 focus:ring-rose-500/20;
+    }
+
+    /* ── Badges ───────────────────────────────────────────────────────── */
+    .ss-badge {
+        @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold leading-tight;
+    }
+
+    /* ── Tables ───────────────────────────────────────────────────────── */
+    .ss-table {
+        @apply w-full border-collapse text-left text-sm;
+    }
+
+    .ss-table thead tr {
+        @apply border-b border-slate-200/80 bg-slate-50/80 text-[11px] font-semibold tracking-wider text-slate-500 uppercase dark:border-slate-800 dark:bg-slate-900/50 dark:text-slate-400;
+    }
+
+    .ss-table th {
+        @apply px-4 py-3 font-semibold;
+    }
+
+    .ss-table td {
+        @apply border-b border-slate-100 px-4 py-3.5 align-middle dark:border-slate-800/70;
+    }
+
+    .ss-table tbody tr {
+        @apply transition-colors hover:bg-slate-50/80 dark:hover:bg-slate-800/35;
+    }
+
+    /* ── Mobile PWA Shell ─────────────────────────────────────────────── */
+    .mobile-topbar {
+        background: rgba(11, 15, 25, 0.92);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        padding-top: env(safe-area-inset-top, 0px);
+    }
+
+    .mobile-topbar-spacer {
+        height: calc(56px + env(safe-area-inset-top, 0px));
+    }
+
+    .mobile-bottom-nav {
+        padding: 0.35rem 0.25rem calc(0.45rem + env(safe-area-inset-bottom, 0px));
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+    }
+
+    .mobile-sub-card {
+        @apply overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-2xs transition active:scale-[0.99] dark:border-slate-800 dark:bg-[#131a29];
+    }
+
+    .sidebar-nav-link {
+        @apply flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-400 transition hover:bg-white/8 hover:text-white;
+    }
+
+    .sidebar-nav-link.active {
+        @apply bg-indigo-500/20 text-white shadow-xs ring-1 ring-indigo-500/35;
+    }
+
+    /* ── Landing Hero Grid & Glow ─────────────────────────────────────── */
+    .hero-grid {
+        background-image:
+            linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+        background-size: 52px 52px;
+        mask-image: radial-gradient(ellipse 80% 60% at 50% 30%, #000 60%, transparent 100%);
+        -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 30%, #000 60%, transparent 100%);
+    }
+}

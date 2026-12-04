@@ -5,7 +5,7 @@
 @section('subheading', 'Explore the full dashboard with sample subscriptions — no account needed.')
 
 @section('content')
-<p class="text-muted small text-center mb-4">
+<p class="mb-5 text-center text-xs leading-relaxed text-slate-500">
     Add, edit, or scan receipts freely to see how SubShield tracks renewals, spending trends, and currency conversion.
 </p>
 
@@ -14,15 +14,14 @@
 
     <x-bot-protection action="sandbox" />
 
-    <button type="submit" class="btn btn-indigo w-100 fw-semibold py-2">
-        <i class="bi bi-play-circle me-1"></i>Launch Demo
+    <button type="submit" class="ss-btn ss-btn-primary w-full py-2.5">
+        <i class="bi bi-play-circle"></i><span>Launch Demo</span>
     </button>
 </form>
 
-<hr class="my-3">
-<div class="d-flex justify-content-between small">
-    <a href="{{ route('register') }}" class="fw-semibold text-decoration-none">Create Free Account</a>
-    <a href="{{ route('login') }}" class="text-muted text-decoration-none">Sign In</a>
+<div class="mt-5 flex items-center justify-between border-t border-slate-100 pt-4 text-xs">
+    <a href="{{ route('register') }}" class="font-semibold text-indigo-600 hover:text-indigo-500">Create Free Account</a>
+    <a href="{{ route('login') }}" class="text-slate-500 hover:text-slate-700">Sign In</a>
 </div>
 
 <x-ai-chat-bubble mode="concierge" />

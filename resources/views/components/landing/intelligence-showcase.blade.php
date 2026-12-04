@@ -1,120 +1,103 @@
-{{-- ── Core Intelligence Features (Bento Grid) ─────────────────────────── --}}
-<section class="section-wrap" id="intelligence">
-    <div id="features" style="position: relative; top: -85px; visibility: hidden;"></div>
-    <div class="container">
-        <div class="text-center mb-5">
-            <span class="badge bg-primary bg-opacity-25 text-indigo-light px-3 py-2 mb-3 fw-bold" style="border-radius: 100px;">
+<section class="scroll-mt-20 py-20 sm:py-24" id="intelligence">
+    <div id="features" class="relative -top-20"></div>
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="mb-14 text-center">
+            <span class="mb-3 inline-block rounded-full border border-indigo-400/35 bg-indigo-500/20 px-3.5 py-1 text-xs font-bold text-indigo-200">
                 Platform Capabilities
             </span>
-            <h2 class="section-title">Engineered for Transparency. Zero Compromise on Privacy.</h2>
-            <p class="section-lead mx-auto" style="max-width: 650px;">
+            <h2 class="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+                Engineered for Transparency. Zero Compromise on Privacy.
+            </h2>
+            <p class="mx-auto mt-3 max-w-2xl text-base text-slate-300">
                 Everything you need to track, forecast, audit, and optimize multi-currency subscriptions without ever exposing bank credentials or card numbers.
             </p>
         </div>
 
-        <div class="row g-4">
-            {{-- Bento 1: Multimodal AI Scanner --}}
-            <div class="col-12 col-md-7">
-                <div class="bento-card">
-                    <div class="bento-icon bg-primary bg-opacity-10 text-primary">
-                        <i class="bi bi-camera-fill"></i>
-                    </div>
-                    <div class="d-flex align-items-center flex-wrap gap-2 mb-2">
-                        <h3 class="fw-bold text-white mb-0 fs-5">AI Receipt &amp; Invoice Scanner</h3>
-                    </div>
-                    <p class="bento-desc mb-3">
-                        Snap a photo or upload a PDF invoice to auto-fill service name, billing cycle, currency, and renewal dates in seconds — your files are never stored.
-                    </p>
-                    <div class="p-3 rounded-3" style="background: rgba(99, 102, 241, 0.08); border: 1px solid rgba(99, 102, 241, 0.25);">
-                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 small">
-                            <span class="text-white"><i class="bi bi-shield-check text-primary me-1"></i>Private Processing</span>
-                            <span class="text-white"><i class="bi bi-files text-info me-1"></i>Duplicate Detection</span>
-                            <span class="text-white"><i class="bi bi-person-check text-success me-1"></i>Review Before Saving</span>
-                        </div>
-                    </div>
+        <div class="grid gap-5 md:grid-cols-12">
+            {{-- Bento 1 --}}
+            <div class="rounded-2xl border border-white/10 bg-[#131c2e] p-6 transition hover:border-indigo-400/40 md:col-span-7">
+                <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-500/15 text-xl text-indigo-400">
+                    <i class="bi bi-camera-fill"></i>
+                </div>
+                <h3 class="mb-2 text-lg font-bold text-white">AI Receipt &amp; Invoice Scanner</h3>
+                <p class="mb-4 text-sm leading-relaxed text-slate-300">
+                    Snap a photo or upload a PDF invoice to auto-fill service name, billing cycle, currency, and renewal dates in seconds — your files are never stored.
+                </p>
+                <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-500/25 bg-indigo-500/10 px-4 py-3 text-xs font-medium text-white">
+                    <span><i class="bi bi-shield-check mr-1.5 text-indigo-400"></i>Private Processing</span>
+                    <span><i class="bi bi-files mr-1.5 text-sky-400"></i>Duplicate Detection</span>
+                    <span><i class="bi bi-person-check mr-1.5 text-emerald-400"></i>Review Before Saving</span>
                 </div>
             </div>
 
-            {{-- Bento 2: Financial Health Score --}}
-            <div class="col-12 col-md-5">
-                <div class="bento-card">
-                    <div class="bento-icon bg-success bg-opacity-10 text-success">
-                        <i class="bi bi-shield-check"></i>
-                    </div>
-                    <h3 class="fw-bold text-white mb-2 fs-5">0–100 Optimization Health Score</h3>
-                    <p class="bento-desc mb-3">
-                        SubShield constantly audits your portfolio across 5 critical dimensions: budget guardrails, unannounced price hikes, expiring trials, and redundant category overlaps.
-                    </p>
-                    <div class="d-flex align-items-center flex-wrap gap-3">
-                        <span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-25 px-3 py-2">88 / 100 Good</span>
-                        <span class="text-muted small">Dynamic actionable deductions</span>
-                    </div>
+            {{-- Bento 2 --}}
+            <div class="rounded-2xl border border-white/10 bg-[#131c2e] p-6 transition hover:border-indigo-400/40 md:col-span-5">
+                <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-500/15 text-xl text-emerald-400">
+                    <i class="bi bi-shield-check"></i>
+                </div>
+                <h3 class="mb-2 text-lg font-bold text-white">0–100 Optimization Health Score</h3>
+                <p class="mb-4 text-sm leading-relaxed text-slate-300">
+                    SubShield constantly audits your portfolio across 5 critical dimensions: budget guardrails, unannounced price hikes, expiring trials, and redundant category overlaps.
+                </p>
+                <div class="flex flex-wrap items-center gap-3">
+                    <span class="rounded-full border border-emerald-500/30 bg-emerald-500/15 px-3 py-1 text-xs font-bold text-emerald-300">88 / 100 Good</span>
+                    <span class="text-xs text-slate-400">Dynamic actionable deductions</span>
                 </div>
             </div>
 
-            {{-- Bento 3: Price Creep Defense --}}
-            <div class="col-12 col-md-5">
-                <div class="bento-card">
-                    <div class="bento-icon bg-danger bg-opacity-10 text-danger">
-                        <i class="bi bi-graph-up-arrow"></i>
-                    </div>
-                    <h3 class="fw-bold text-white mb-2 fs-5">Stealth Price Creep Tracker</h3>
-                    <p class="bento-desc mb-0">
-                        When Netflix or Spotify quietly raises rates, SubShield automatically compares billing events across cycles, calculating your exact annualized inflation impact (+$30.00/yr).
-                    </p>
+            {{-- Bento 3 --}}
+            <div class="rounded-2xl border border-white/10 bg-[#131c2e] p-6 transition hover:border-indigo-400/40 md:col-span-5">
+                <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-rose-500/15 text-xl text-rose-400">
+                    <i class="bi bi-graph-up-arrow"></i>
+                </div>
+                <h3 class="mb-2 text-lg font-bold text-white">Stealth Price Creep Tracker</h3>
+                <p class="text-sm leading-relaxed text-slate-300">
+                    When Netflix or Spotify quietly raises rates, SubShield automatically compares billing events across cycles, calculating your exact annualized inflation impact (+$30.00/yr).
+                </p>
+            </div>
+
+            {{-- Bento 4 --}}
+            <div class="rounded-2xl border border-white/10 bg-[#131c2e] p-6 transition hover:border-indigo-400/40 md:col-span-7">
+                <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-amber-500/15 text-xl text-amber-400">
+                    <i class="bi bi-calendar2-range-fill"></i>
+                </div>
+                <h3 class="mb-2 text-lg font-bold text-white">12-Month Renewal Spike Forecasting</h3>
+                <p class="mb-4 text-sm leading-relaxed text-slate-300">
+                    Never suffer from year-end cashflow shock. SubShield models irregular annual, semi-annual, and quarterly renewals to flag months with spend spikes exceeding 1.5&times; your baseline.
+                </p>
+                <div class="rounded-xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-2.5 text-xs text-amber-100">
+                    <i class="bi bi-exclamation-triangle mr-1.5 text-amber-400"></i>Spike Forecast: JetBrains annual renewal will increase Month 3 cashflow by 3.2&times;.
                 </div>
             </div>
 
-            {{-- Bento 4: 12-Month Spike Forecasting --}}
-            <div class="col-12 col-md-7">
-                <div class="bento-card">
-                    <div class="bento-icon bg-warning bg-opacity-10 text-warning">
-                        <i class="bi bi-calendar2-range-fill"></i>
-                    </div>
-                    <h3 class="fw-bold text-white mb-2 fs-5">12-Month Renewal Spike Forecasting</h3>
-                    <p class="bento-desc mb-3">
-                        Never suffer from year-end cashflow shock. SubShield models irregular annual, semi-annual, and quarterly renewals to flag months with spend spikes exceeding 1.5&times; your baseline.
-                    </p>
-                    <div class="p-2 px-3 rounded-2" style="background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.25);">
-                        <span class="small text-white"><i class="bi bi-exclamation-triangle text-warning me-1"></i>Spike Forecast: JetBrains annual renewal will increase Month 3 cashflow by 3.2&times;.</span>
-                    </div>
+            {{-- Bento 5 --}}
+            <div class="rounded-2xl border border-white/10 bg-[#131c2e] p-6 transition hover:border-indigo-400/40 md:col-span-6">
+                <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-sky-500/15 text-xl text-sky-400">
+                    <i class="bi bi-currency-exchange"></i>
+                </div>
+                <h3 class="mb-2 text-lg font-bold text-white">Live Cross-Currency Normalisation</h3>
+                <p class="mb-4 text-sm leading-relaxed text-slate-300">
+                    Subscribed to Canva in SGD, Adobe in USD, and Spotify in EUR? Daily European Central Bank exchange rates convert everything automatically into your primary base currency.
+                </p>
+                <div class="flex flex-wrap gap-2">
+                    @foreach(['USD ($)', 'EUR (€)', 'GBP (£)', 'MYR (RM)', 'SGD (S$)', 'JPY (¥)', 'AUD (A$)'] as $curr)
+                        <span class="rounded-lg border border-white/15 bg-white/8 px-2.5 py-1 text-xs font-semibold text-white">{{ $curr }}</span>
+                    @endforeach
                 </div>
             </div>
 
-            {{-- Bento 5: Currency Normalization --}}
-            <div class="col-12 col-md-6">
-                <div class="bento-card">
-                    <div class="bento-icon bg-info bg-opacity-10 text-info">
-                        <i class="bi bi-currency-exchange"></i>
-                    </div>
-                    <h3 class="fw-bold text-white mb-2 fs-5">Live Cross-Currency Normalisation</h3>
-                    <p class="bento-desc mb-3">
-                        Subscribed to Canva in SGD, Adobe in USD, and Spotify in EUR? Daily European Central Bank exchange rates convert everything automatically into your primary base currency.
-                    </p>
-                    <div class="d-flex flex-wrap gap-2">
-                        @foreach(['USD ($)', 'EUR (€)', 'GBP (£)', 'MYR (RM)', 'SGD (S$)', 'JPY (¥)', 'AUD (A$)'] as $curr)
-                            <span class="badge bg-white bg-opacity-10 text-white border border-white border-opacity-25 px-2 py-1 small">
-                                {{ $curr }}
-                            </span>
-                        @endforeach
-                    </div>
+            {{-- Bento 6 --}}
+            <div class="rounded-2xl border border-white/10 bg-[#131c2e] p-6 transition hover:border-indigo-400/40 md:col-span-6">
+                <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-500/15 text-xl text-indigo-300">
+                    <i class="bi bi-file-earmark-pdf-fill"></i>
                 </div>
-            </div>
-
-            {{-- Bento 6: Executive CSV & PDF Exports --}}
-            <div class="col-12 col-md-6">
-                <div class="bento-card">
-                    <div class="bento-icon bg-primary bg-opacity-10 text-indigo-light">
-                        <i class="bi bi-file-earmark-pdf-fill"></i>
-                    </div>
-                    <h3 class="fw-bold text-white mb-2 fs-5">Executive CSV &amp; A4 PDF Reports</h3>
-                    <p class="bento-desc mb-3">
-                        Export clean CSV spreadsheets with category breakdowns, or generate printable A4 PDF reports for personal budgeting and expense claims in 1 click.
-                    </p>
-                    <div class="d-flex flex-wrap gap-2">
-                        <span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-25"><i class="bi bi-filetype-csv me-1"></i>Structured CSV</span>
-                        <span class="badge bg-danger bg-opacity-25 text-danger border border-danger border-opacity-25"><i class="bi bi-filetype-pdf me-1"></i>Printable A4 PDF</span>
-                    </div>
+                <h3 class="mb-2 text-lg font-bold text-white">Executive CSV &amp; A4 PDF Reports</h3>
+                <p class="mb-4 text-sm leading-relaxed text-slate-300">
+                    Export clean CSV spreadsheets with category breakdowns, or generate printable A4 PDF reports for personal budgeting and expense claims in 1 click.
+                </p>
+                <div class="flex flex-wrap gap-2">
+                    <span class="rounded-full border border-emerald-500/30 bg-emerald-500/15 px-3 py-1 text-xs font-semibold text-emerald-300"><i class="bi bi-filetype-csv mr-1"></i>Structured CSV</span>
+                    <span class="rounded-full border border-rose-500/30 bg-rose-500/15 px-3 py-1 text-xs font-semibold text-rose-300"><i class="bi bi-filetype-pdf mr-1"></i>Printable A4 PDF</span>
                 </div>
             </div>
         </div>

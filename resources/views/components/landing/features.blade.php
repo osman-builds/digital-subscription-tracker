@@ -1,83 +1,56 @@
-{{-- ── Fast Onboarding Section ("Up and Running in 60 Seconds") ────────── --}}
-<section class="section-wrap" id="how-it-works" style="background: #090d16; border-top: 1px solid var(--border-subtle); border-bottom: 1px solid var(--border-subtle);">
-    <div class="container">
-        <div class="text-center mb-5">
-            <span class="badge px-3 py-2 mb-3 fw-bold" style="border-radius: 100px; background: rgba(99, 102, 241, 0.2); color: #c7d2fe; border: 1px solid rgba(99, 102, 241, 0.4);">
+<section class="scroll-mt-20 border-y border-white/10 bg-[#090d16] py-20 sm:py-24" id="how-it-works">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="mb-12 text-center">
+            <span class="mb-3 inline-block rounded-full border border-indigo-400/35 bg-indigo-500/20 px-3.5 py-1 text-xs font-bold text-indigo-200">
                 Fast Onboarding
             </span>
-            <h2 class="section-title">Up and Running in 60 Seconds</h2>
-            <p class="section-lead mx-auto" style="max-width: 600px;">
+            <h2 class="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">Up and Running in 60 Seconds</h2>
+            <p class="mx-auto mt-3 max-w-xl text-base text-slate-300">
                 Get started in seconds with zero bank logins, zero card details, and zero setup friction.
             </p>
         </div>
 
-        <div class="row g-4 text-start">
-            <div class="col-12 col-md-6 col-lg-3">
-                <div class="step-card">
-                    <div class="step-pill">1</div>
-                    <h3 class="fw-bold text-white mb-2 fs-5">Start Instantly</h3>
-                    <p class="bento-desc mb-0" style="font-size: 0.95rem;">
-                        Explore the <strong>Interactive Demo</strong> in one click with sample subscriptions, or create your own free account in seconds.
-                    </p>
+        <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            @foreach([
+                ['1', 'Start Instantly', 'Explore the Interactive Demo in one click with sample subscriptions, or create your own free account in seconds.'],
+                ['2', 'Scan or Add', 'Upload a receipt image or PDF invoice for instant auto-fill, or enter your subscriptions in their original currencies.'],
+                ['3', 'Automated Intelligence', 'SubShield instantly normalises exchange rates, detects redundant category overlaps, and generates your 0–100 Health Score.'],
+                ['4', 'Zero-Surprise Defense', 'Receive proactive 7-day and 3-day notifications, impending trial shock warnings, and stealth price inflation alerts before any card is debited.'],
+            ] as [$num, $title, $desc])
+                <div class="rounded-2xl border border-white/10 bg-[#131c2e] p-6">
+                    <div class="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 text-sm font-extrabold text-white shadow-md shadow-indigo-500/30">
+                        {{ $num }}
+                    </div>
+                    <h3 class="mb-2 text-base font-bold text-white">{{ $title }}</h3>
+                    <p class="text-sm leading-relaxed text-slate-300">{{ $desc }}</p>
                 </div>
-            </div>
-
-            <div class="col-12 col-md-6 col-lg-3">
-                <div class="step-card">
-                    <div class="step-pill">2</div>
-                    <h3 class="fw-bold text-white mb-2 fs-5">Scan or Add</h3>
-                    <p class="bento-desc mb-0" style="font-size: 0.95rem;">
-                        Upload a receipt image or PDF invoice for instant auto-fill, or enter your subscriptions in their original currencies.
-                    </p>
-                </div>
-            </div>
-
-            <div class="col-12 col-md-6 col-lg-3">
-                <div class="step-card">
-                    <div class="step-pill">3</div>
-                    <h3 class="fw-bold text-white mb-2 fs-5">Automated Intelligence</h3>
-                    <p class="bento-desc mb-0" style="font-size: 0.95rem;">
-                        SubShield instantly normalises exchange rates, detects redundant category overlaps (e.g. 2 cloud plans), and generates your 0–100 Health Score.
-                    </p>
-                </div>
-            </div>
-
-            <div class="col-12 col-md-6 col-lg-3">
-                <div class="step-card">
-                    <div class="step-pill">4</div>
-                    <h3 class="fw-bold text-white mb-2 fs-5">Zero-Surprise Defense</h3>
-                    <p class="bento-desc mb-0" style="font-size: 0.95rem;">
-                        Receive proactive 7-day and 3-day notifications, impending trial shock warnings, and stealth price inflation alerts before any card is debited.
-                    </p>
-                </div>
-            </div>
+            @endforeach
         </div>
     </div>
 </section>
 
-{{-- ── CTA Section ─────────────────────────────────────────────────────── --}}
-<section class="section-wrap" id="security">
-    <div class="container">
-        <div class="cta-banner">
-            <img src="/favicon.svg?v=2" width="60" height="60" class="mb-3" alt="SubShield">
-            <h2 class="fw-bold text-white fs-1 mb-3">
+<section class="py-20 sm:py-24" id="security">
+    <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+        <div class="rounded-3xl border border-indigo-400/30 bg-gradient-to-br from-indigo-600/20 via-[#131c2e] to-[#0f172a] p-8 text-center shadow-2xl sm:p-14">
+            <img src="/favicon.svg?v=2" width="58" height="58" class="mx-auto mb-4" alt="SubShield">
+            <h2 class="mb-3 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
                 Ready to take total control of your recurring spend?
             </h2>
-            <p class="section-lead mb-4 mx-auto" style="max-width: 580px;">
+            <p class="mx-auto mb-7 max-w-xl text-base text-slate-300">
                 Experience SubShield today. Explore the live sandbox without signing up, or create your private encrypted account in under a minute.
             </p>
-            <div class="d-flex flex-wrap gap-3 justify-content-center mb-4">
-                <a href="{{ route('register') }}" class="btn btn-primary-saas btn-lg px-5 py-3">
-                    <i class="bi bi-rocket-takeoff me-2"></i>Create Free Account
+            <div class="mb-6 flex flex-col justify-center gap-3 sm:flex-row">
+                <a href="{{ route('register') }}" class="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-7 py-3.5 text-sm font-semibold text-white shadow-lg shadow-indigo-500/30 transition hover:bg-indigo-500">
+                    <i class="bi bi-rocket-takeoff"></i><span>Create Free Account</span>
                 </a>
-                <a href="{{ route('demo.show') }}" class="btn btn-secondary-saas btn-lg px-5 py-3">
-                    <i class="bi bi-play-circle me-2"></i>Launch 1-Hour Sandbox
+                <a href="{{ route('demo.show') }}" class="inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/8 px-7 py-3.5 text-sm font-semibold text-white transition hover:bg-white/15">
+                    <i class="bi bi-play-circle"></i><span>Launch 1-Hour Sandbox</span>
                 </a>
             </div>
-            <div class="d-flex flex-wrap justify-content-center gap-4 text-white-50 small">
-                <span><i class="bi bi-check-circle-fill text-success me-1"></i>No credit card required</span>
-                <span><i class="bi bi-check-circle-fill text-success me-1"></i>Zero bank scraping</span>
-                <span><i class="bi bi-check-circle-fill text-success me-1"></i>100% data sovereignty</span>
+            <div class="flex flex-wrap justify-center gap-x-6 gap-y-2 text-xs text-slate-300">
+                <span><i class="bi bi-check-circle-fill mr-1.5 text-emerald-400"></i>No credit card required</span>
+                <span><i class="bi bi-check-circle-fill mr-1.5 text-emerald-400"></i>Zero bank scraping</span>
+                <span><i class="bi bi-check-circle-fill mr-1.5 text-emerald-400"></i>100% data sovereignty</span>
             </div>
         </div>
     </div>

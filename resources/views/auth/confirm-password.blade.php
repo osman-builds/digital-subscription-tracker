@@ -5,21 +5,20 @@
 @section('subheading', 'This is a secure area of SubShield. Please confirm your password before continuing.')
 
 @section('content')
-    <form method="POST" action="{{ route('password.confirm') }}">
-        @csrf
+<form method="POST" action="{{ route('password.confirm') }}" class="space-y-4">
+    @csrf
 
-        <div class="mb-4">
-            <label for="password" class="form-label fw-semibold">Password</label>
-            <div class="input-group">
-                <span class="input-group-text"><i class="bi bi-shield-lock"></i></span>
-                <input id="password" type="password" name="password"
-                       class="form-control @error('password') is-invalid @enderror"
-                       required autocomplete="current-password">
-            </div>
+    <div>
+        <label for="password" class="ss-label">Password</label>
+        <div class="relative">
+            <i class="bi bi-shield-lock pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-slate-400"></i>
+            <input id="password" type="password" name="password" required autocomplete="current-password"
+                   class="ss-input pl-10 @error('password') ss-input-invalid @enderror">
         </div>
+    </div>
 
-        <button type="submit" class="btn btn-indigo w-100 fw-semibold py-2">
-            <i class="bi bi-check2-circle me-1"></i>Confirm
-        </button>
-    </form>
+    <button type="submit" class="ss-btn ss-btn-primary w-full py-2.5">
+        <i class="bi bi-check2-circle"></i><span>Confirm</span>
+    </button>
+</form>
 @endsection

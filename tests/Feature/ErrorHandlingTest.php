@@ -85,18 +85,18 @@ class ErrorHandlingTest extends TestCase
         $jsonResponse->assertExactJson(['message' => 'Something went wrong.']);
     }
 
-    public function test_auth_pages_use_bootstrap_and_do_not_reference_vite_or_breeze_assets(): void
+    public function test_auth_pages_use_compiled_tailwind_vite_assets_without_bootstrap(): void
     {
         $user = User::factory()->create();
 
         $forgotResponse = $this->get(route('password.request'));
         $forgotResponse->assertOk();
-        $forgotResponse->assertSee('bootstrap@5.3.3');
-        $forgotResponse->assertDontSee('/build/assets');
+        $forgotResponse->assertSee('/build/assets/');
+        $forgotResponse->assertDontSee('bootstrap@5.3.3');
 
         $confirmResponse = $this->actingAs($user)->get(route('password.confirm'));
         $confirmResponse->assertOk();
-        $confirmResponse->assertSee('bootstrap@5.3.3');
-        $confirmResponse->assertDontSee('/build/assets');
+        $confirmResponse->assertSee('/build/assets/');
+        $confirmResponse->assertDontSee('bootstrap@5.3.3');
     }
 }

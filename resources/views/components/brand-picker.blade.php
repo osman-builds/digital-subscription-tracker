@@ -17,22 +17,22 @@
     ];
 @endphp
 
-<div class="card border-0 mb-4" style="background: rgba(99, 102, 241, 0.05); border: 1px dashed rgba(99, 102, 241, 0.3) !important; border-radius: 14px;">
-    <div class="card-body p-3">
-        <div class="d-flex align-items-center justify-content-between mb-2 flex-wrap gap-2">
-            <span class="small fw-bold text-primary">
-                <i class="bi bi-magic me-1"></i>Quick Brand Auto-Fill
-            </span>
-            <small class="text-muted">Pick a popular service or type below — spelling typos are automatically detected and corrected</small>
-        </div>
+<div class="mb-5 rounded-2xl border border-dashed border-indigo-400/40 bg-indigo-500/5 p-4">
+    <div class="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+        <span class="text-xs font-bold text-indigo-600 dark:text-indigo-400">
+            <i class="bi bi-magic mr-1"></i>Quick Brand Auto-Fill
+        </span>
+        <span class="text-[11px] text-slate-500 dark:text-slate-400">Pick a popular service or type below — spelling typos are automatically detected</span>
+    </div>
 
-        <div class="d-flex flex-wrap gap-2 mb-1" id="quickPills">
-            @foreach($quickBrands as [$label, $name, $url, $category, $cycle])
-                <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2 border-opacity-25 quick-brand-btn"
-                        data-name="{{ $name }}" data-url="{{ $url }}" data-category="{{ $category }}" data-cycle="{{ $cycle }}">
-                    <img src="https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url={{ $url }}&size=32" width="14" height="14" class="me-1" alt="">{{ $label }}
-                </button>
-            @endforeach
-        </div>
+    <div class="flex flex-wrap gap-1.5" id="quickPills">
+        @foreach($quickBrands as [$label, $name, $url, $category, $cycle])
+            <button type="button"
+                    class="quick-brand-btn inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:border-indigo-400 hover:bg-indigo-50 hover:text-indigo-700 dark:border-slate-700/80 dark:bg-slate-800/80 dark:text-slate-200 dark:hover:border-indigo-500/60 dark:hover:bg-indigo-500/15 cursor-pointer"
+                    data-name="{{ $name }}" data-url="{{ $url }}" data-category="{{ $category }}" data-cycle="{{ $cycle }}">
+                <img src="https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url={{ $url }}&size=32" width="14" height="14" alt="" class="rounded-xs">
+                <span>{{ $label }}</span>
+            </button>
+        @endforeach
     </div>
 </div>

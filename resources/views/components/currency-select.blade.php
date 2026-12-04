@@ -7,8 +7,8 @@
     'help' => 'Will be auto-converted to your base tracking currency.',
 ])
 
-<label for="{{ $id }}" class="form-label fw-semibold">{{ $label }} <span class="text-danger">*</span></label>
-<select id="{{ $id }}" name="{{ $name }}" class="form-select @error($name) is-invalid @enderror" required>
+<label for="{{ $id }}" class="ss-label">{{ $label }} <span class="text-rose-500">*</span></label>
+<select id="{{ $id }}" name="{{ $name }}" class="ss-select @error($name) ss-input-invalid @enderror" required>
     @foreach($currencies as $code => $optionLabel)
         <option value="{{ $code }}" {{ old($name, $selected) === $code ? 'selected' : '' }}>
             {{ $optionLabel }}
@@ -16,6 +16,6 @@
     @endforeach
 </select>
 @if($help)
-    <div class="form-text">{{ $help }}</div>
+    <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">{{ $help }}</p>
 @endif
-@error($name)<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
+@error($name)<p class="mt-1 text-xs font-medium text-rose-500">{{ $message }}</p>@enderror

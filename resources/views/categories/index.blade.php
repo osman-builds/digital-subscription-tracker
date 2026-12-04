@@ -3,145 +3,123 @@
 @section('title', 'Categories — SubShield')
 
 @section('content')
-<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
-    <div>
-        <h4 class="mb-0 fw-bold">Categories</h4>
-        <small class="text-muted">Manage system default categories and your personal tags.</small>
+<div x-data="{{ $errors->any() ? 'openDisclosure' : 'disclosure' }}">
+    <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+            <h1 class="text-xl font-bold tracking-tight text-slate-900 dark:text-white">Categories</h1>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Manage system default categories and your personal tags.</p>
+        </div>
+        <button type="button" @click="show" class="ss-btn ss-btn-primary py-2 text-xs">
+            <i class="bi bi-plus-lg"></i><span>Add Category</span>
+        </button>
     </div>
-    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addCategoryModal">
-        <i class="bi bi-plus-lg me-1"></i>Add Category
-    </button>
-</div>
 
-<div class="row g-3">
-    @forelse($categories as $category)
-        <div class="col-12 col-sm-6 col-md-4">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-body d-flex align-items-center gap-3">
-                    <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0"
-                         style="width:48px;height:48px;background:{{ $category->color }}22;">
-                        <span class="fw-bold" style="color:{{ $category->color }};">
-                            {{ strtoupper(substr($category->name, 0, 1)) }}
-                        </span>
+    <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        @forelse($categories as $category)
+            <div x-data="disclosure" class="ss-card p-4">
+                <div class="flex items-center gap-3">
+                    <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-base font-bold"
+                         style="background:{{ $category->color }}22;color:{{ $category->color }};">
+                        {{ strtoupper(substr($category->name, 0, 1)) }}
                     </div>
-                    <div class="flex-grow-1 min-w-0">
-                        <div class="d-flex align-items-center flex-wrap gap-2">
-                            <h6 class="mb-0 fw-bold text-truncate">{{ $category->name }}</h6>
+                    <div class="min-w-0 flex-1">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <h2 class="truncate text-sm font-bold text-slate-900 dark:text-white">{{ $category->name }}</h2>
                             @if($category->isSystem())
-                                <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle py-1" style="font-size: 0.7rem;">Default</span>
+                                <span class="ss-badge border border-slate-200 bg-slate-100 text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">Default</span>
                             @else
-                                <span class="badge bg-primary-subtle text-primary border border-primary-subtle py-1" style="font-size: 0.7rem;">Custom</span>
+                                <span class="ss-badge border border-indigo-500/30 bg-indigo-500/12 text-indigo-700 dark:text-indigo-300">Custom</span>
                             @endif
                         </div>
-                        <small class="text-muted">{{ $category->subscriptions_count }} subscription{{ $category->subscriptions_count !== 1 ? 's' : '' }}</small>
+                        <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                            {{ $category->subscriptions_count }} subscription{{ $category->subscriptions_count !== 1 ? 's' : '' }}
+                        </p>
                     </div>
 
                     @if(! $category->isSystem())
-                        <div class="d-flex gap-1 flex-shrink-0">
-                            <button class="btn btn-sm btn-outline-primary"
-                                    data-bs-toggle="modal"
-                                    data-bs-target="#editCategoryModal{{ $category->id }}"
-                                    title="Edit category">
+                        <div class="flex shrink-0 items-center gap-1">
+                            <button type="button" @click="show" class="ss-btn-sm ss-btn-outline-primary px-2" title="Edit category">
                                 <i class="bi bi-pencil"></i>
                             </button>
                             <form action="{{ route('categories.destroy', $category) }}" method="POST"
                                   data-confirm="Delete category {{ $category->name }}? Your subscriptions in this category will become uncategorised.">
                                 @csrf @method('DELETE')
-                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete category">
+                                <button type="submit" class="ss-btn-sm ss-btn-outline-danger px-2" title="Delete category">
                                     <i class="bi bi-trash"></i>
                                 </button>
                             </form>
                         </div>
                     @endif
                 </div>
-            </div>
 
-            @if(! $category->isSystem())
-                {{-- Edit modal for custom categories only --}}
-                <div class="modal fade" id="editCategoryModal{{ $category->id }}" tabindex="-1">
-                    <div class="modal-dialog modal-sm">
-                        <div class="modal-content">
-                            <div class="modal-header">
-                                <h5 class="modal-title">Edit Category</h5>
-                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                @if(! $category->isSystem())
+                    {{-- Edit Category Modal --}}
+                    <div x-show="open" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true">
+                        <div @click="hide" class="fixed inset-0 bg-slate-950/70 backdrop-blur-xs"></div>
+                        <div class="relative z-10 w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl dark:border-slate-700 dark:bg-[#131a29]">
+                            <div class="mb-4 flex items-center justify-between">
+                                <h3 class="text-sm font-bold text-slate-900 dark:text-white">Edit Category</h3>
+                                <button type="button" @click="hide" aria-label="Close" class="rounded-lg p-1 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
+                                    <i class="bi bi-x-lg text-xs"></i>
+                                </button>
                             </div>
-                            <form action="{{ route('categories.update', $category) }}" method="POST">
+                            <form action="{{ route('categories.update', $category) }}" method="POST" class="space-y-4">
                                 @csrf @method('PUT')
-                                <div class="modal-body">
-                                    <div class="mb-3">
-                                        <label for="category_name_{{ $category->id }}" class="form-label fw-semibold">Name</label>
-                                        <input type="text" name="name" id="category_name_{{ $category->id }}" class="form-control"
-                                               value="{{ $category->name }}" required>
-                                    </div>
-                                    <div class="mb-3">
-                                        <label for="category_color_{{ $category->id }}" class="form-label fw-semibold">Color</label>
-                                        <input type="color" name="color" id="category_color_{{ $category->id }}" class="form-control form-control-color w-100"
-                                               value="{{ $category->color }}" required>
-                                    </div>
+                                <div>
+                                    <label for="category_name_{{ $category->id }}" class="ss-label">Name</label>
+                                    <input type="text" name="name" id="category_name_{{ $category->id }}" class="ss-input" value="{{ $category->name }}" required>
                                 </div>
-                                <div class="modal-footer">
-                                    <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
-                                    <button type="submit" class="btn btn-primary btn-sm">Save</button>
+                                <div>
+                                    <label for="category_color_{{ $category->id }}" class="ss-label">Color</label>
+                                    <input type="color" name="color" id="category_color_{{ $category->id }}" class="h-10 w-full cursor-pointer rounded-xl border border-slate-300 bg-white p-1 dark:border-slate-700 dark:bg-slate-900" value="{{ $category->color }}" required>
+                                </div>
+                                <div class="flex justify-end gap-2 pt-2">
+                                    <button type="button" @click="hide" class="ss-btn-sm ss-btn-secondary">Cancel</button>
+                                    <button type="submit" class="ss-btn-sm ss-btn-primary px-4">Save</button>
                                 </div>
                             </form>
                         </div>
                     </div>
-                </div>
-            @endif
-        </div>
-    @empty
-        <div class="col-12">
-            <div class="card border-0 shadow-sm">
-                <div class="card-body text-center py-5 text-muted">
-                    <i class="bi bi-tags fs-1 d-block mb-2"></i>
-                    No categories found.
-                    <button class="btn btn-link p-0 ms-1" data-bs-toggle="modal" data-bs-target="#addCategoryModal">Add one!</button>
-                </div>
+                @endif
             </div>
-        </div>
-    @endforelse
-</div>
+        @empty
+            <div class="ss-card py-12 text-center text-xs text-slate-500 sm:col-span-2 lg:col-span-3 dark:text-slate-400">
+                <i class="bi bi-tags mb-2 block text-3xl text-slate-400"></i>
+                No categories found.
+                <button type="button" @click="show" class="ml-1 font-semibold text-indigo-600 hover:text-indigo-500 cursor-pointer">Add one!</button>
+            </div>
+        @endforelse
+    </div>
 
-{{-- Add Category Modal --}}
-<div class="modal fade" id="addCategoryModal" tabindex="-1">
-    <div class="modal-dialog modal-sm">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">New Category</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+    {{-- New Category Modal --}}
+    <div id="addCategoryModal" x-show="open" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true">
+        <div @click="hide" class="fixed inset-0 bg-slate-950/70 backdrop-blur-xs"></div>
+        <div class="relative z-10 w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl dark:border-slate-700 dark:bg-[#131a29]">
+            <div class="mb-4 flex items-center justify-between">
+                <h3 class="text-sm font-bold text-slate-900 dark:text-white">New Category</h3>
+                <button type="button" @click="hide" aria-label="Close" class="rounded-lg p-1 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
+                    <i class="bi bi-x-lg text-xs"></i>
+                </button>
             </div>
-            <form action="{{ route('categories.store') }}" method="POST">
+            <form action="{{ route('categories.store') }}" method="POST" class="space-y-4">
                 @csrf
-                <div class="modal-body">
-                    <div class="mb-3">
-                        <label for="new_category_name" class="form-label fw-semibold">Name <span class="text-danger">*</span></label>
-                        <input type="text" name="name" id="new_category_name" class="form-control @error('name') is-invalid @enderror"
-                               value="{{ old('name') }}" placeholder="e.g. Health & Fitness" required>
-                        @error('name')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                    </div>
-                    <div class="mb-3">
-                        <label for="new_category_color" class="form-label fw-semibold">Color <span class="text-danger">*</span></label>
-                        <input type="color" name="color" id="new_category_color" class="form-control form-control-color w-100"
-                               value="{{ old('color', '#6366f1') }}" required>
-                    </div>
+                <div>
+                    <label for="new_category_name" class="ss-label">Name <span class="text-rose-500">*</span></label>
+                    <input type="text" name="name" id="new_category_name" value="{{ old('name') }}" placeholder="e.g. Health & Fitness" required
+                           class="ss-input @error('name') ss-input-invalid @enderror">
+                    @error('name')<p class="mt-1 text-xs font-medium text-rose-500">{{ $message }}</p>@enderror
                 </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-primary btn-sm">Create</button>
+                <div>
+                    <label for="new_category_color" class="ss-label">Color <span class="text-rose-500">*</span></label>
+                    <input type="color" name="color" id="new_category_color" value="{{ old('color', '#6366f1') }}" required
+                           class="h-10 w-full cursor-pointer rounded-xl border border-slate-300 bg-white p-1 dark:border-slate-700 dark:bg-slate-900">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" @click="hide" class="ss-btn-sm ss-btn-secondary">Cancel</button>
+                    <button type="submit" class="ss-btn-sm ss-btn-primary px-4">Create</button>
                 </div>
             </form>
         </div>
     </div>
 </div>
-
-@push('scripts')
-<script nonce="{{ Vite::cspNonce() }}">
-    // Re-open add modal if there were validation errors
-    @if($errors->any())
-        document.addEventListener('DOMContentLoaded', function() {
-            new bootstrap.Modal(document.getElementById('addCategoryModal')).show();
-        });
-    @endif
-</script>
-@endpush
 @endsection

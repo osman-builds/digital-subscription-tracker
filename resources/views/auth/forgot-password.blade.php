@@ -5,29 +5,29 @@
 @section('subheading', 'Enter your email and we will send you a password reset link.')
 
 @section('content')
-    <form method="POST" action="{{ route('password.email') }}">
-        @csrf
+<form method="POST" action="{{ route('password.email') }}" class="space-y-4">
+    @csrf
 
-        <div class="mb-3">
-            <label for="email" class="form-label fw-semibold">Email</label>
-            <div class="input-group">
-                <span class="input-group-text"><i class="bi bi-envelope"></i></span>
-                <input id="email" type="email" name="email" value="{{ old('email') }}"
-                       class="form-control @error('email') is-invalid @enderror"
-                       required autocomplete="email" placeholder="you@example.com">
-            </div>
+    <div>
+        <label for="email" class="ss-label">Email</label>
+        <div class="relative">
+            <i class="bi bi-envelope pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-slate-400"></i>
+            <input id="email" type="email" name="email" value="{{ old('email') }}" required autocomplete="email"
+                   placeholder="you@example.com"
+                   class="ss-input pl-10 @error('email') ss-input-invalid @enderror">
         </div>
+    </div>
 
-        <x-bot-protection action="forgot-password" />
+    <x-bot-protection action="forgot-password" />
 
-        <button type="submit" class="btn btn-indigo w-100 fw-semibold py-2">
-            <i class="bi bi-send me-1"></i>Email Password Reset Link
-        </button>
+    <button type="submit" class="ss-btn ss-btn-primary w-full py-2.5">
+        <i class="bi bi-send"></i><span>Email Password Reset Link</span>
+    </button>
 
-        <div class="text-center mt-3">
-            <a href="{{ route('login') }}" class="text-decoration-none small text-muted">
-                <i class="bi bi-arrow-left me-1"></i>Back to Sign In
-            </a>
-        </div>
-    </form>
+    <div class="pt-1 text-center">
+        <a href="{{ route('login') }}" class="text-xs font-medium text-slate-500 hover:text-slate-800">
+            <i class="bi bi-arrow-left mr-1"></i>Back to Sign In
+        </a>
+    </div>
+</form>
 @endsection

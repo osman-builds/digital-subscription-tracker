@@ -5,45 +5,41 @@
 @section('subheading', 'Choose a strong new password for your SubShield account.')
 
 @section('content')
-    <form method="POST" action="{{ route('password.store') }}">
-        @csrf
+<form method="POST" action="{{ route('password.store') }}" class="space-y-4">
+    @csrf
+    <input type="hidden" name="token" value="{{ $request->route('token') }}">
 
-        <input type="hidden" name="token" value="{{ $request->route('token') }}">
-
-        <div class="mb-3">
-            <label for="email" class="form-label fw-semibold">Email</label>
-            <div class="input-group">
-                <span class="input-group-text"><i class="bi bi-envelope"></i></span>
-                <input id="email" type="email" name="email" value="{{ old('email', $request->email) }}"
-                       class="form-control @error('email') is-invalid @enderror"
-                       required autocomplete="username">
-            </div>
+    <div>
+        <label for="email" class="ss-label">Email</label>
+        <div class="relative">
+            <i class="bi bi-envelope pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-slate-400"></i>
+            <input id="email" type="email" name="email" value="{{ old('email', $request->email) }}" required autocomplete="username"
+                   class="ss-input pl-10 @error('email') ss-input-invalid @enderror">
         </div>
+    </div>
 
-        <div class="mb-3">
-            <label for="password" class="form-label fw-semibold">New Password</label>
-            <div class="input-group">
-                <span class="input-group-text"><i class="bi bi-lock"></i></span>
-                <input id="password" type="password" name="password"
-                       class="form-control @error('password') is-invalid @enderror"
-                       required autocomplete="new-password">
-            </div>
+    <div>
+        <label for="password" class="ss-label">New Password</label>
+        <div class="relative">
+            <i class="bi bi-lock pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-slate-400"></i>
+            <input id="password" type="password" name="password" required autocomplete="new-password"
+                   class="ss-input pl-10 @error('password') ss-input-invalid @enderror">
         </div>
+    </div>
 
-        <div class="mb-4">
-            <label for="password_confirmation" class="form-label fw-semibold">Confirm Password</label>
-            <div class="input-group">
-                <span class="input-group-text"><i class="bi bi-lock-fill"></i></span>
-                <input id="password_confirmation" type="password" name="password_confirmation"
-                       class="form-control @error('password_confirmation') is-invalid @enderror"
-                       required autocomplete="new-password">
-            </div>
+    <div>
+        <label for="password_confirmation" class="ss-label">Confirm Password</label>
+        <div class="relative">
+            <i class="bi bi-lock-fill pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-slate-400"></i>
+            <input id="password_confirmation" type="password" name="password_confirmation" required autocomplete="new-password"
+                   class="ss-input pl-10 @error('password_confirmation') ss-input-invalid @enderror">
         </div>
+    </div>
 
-        <x-bot-protection action="reset-password" />
+    <x-bot-protection action="reset-password" />
 
-        <button type="submit" class="btn btn-indigo w-100 fw-semibold py-2">
-            <i class="bi bi-check-circle me-1"></i>Reset Password
-        </button>
-    </form>
+    <button type="submit" class="ss-btn ss-btn-primary w-full py-2.5">
+        <i class="bi bi-check-circle"></i><span>Reset Password</span>
+    </button>
+</form>
 @endsection

@@ -3,29 +3,25 @@
 @section('title', 'Edit Subscription – SubShield')
 
 @section('content')
-<div class="d-flex align-items-center gap-2 mb-4">
-    <a href="{{ route('subscriptions.index') }}" class="btn btn-sm btn-outline-secondary flex-shrink-0">
+<div class="mb-5 flex items-center gap-2.5 min-w-0">
+    <a href="{{ route('subscriptions.index') }}" class="ss-btn-sm ss-btn-secondary shrink-0 px-2.5 py-2" aria-label="Back">
         <i class="bi bi-arrow-left"></i>
     </a>
-    <h4 class="mb-0 fw-bold text-truncate">Edit — {{ $subscription->name }}</h4>
+    <h1 class="truncate text-xl font-bold tracking-tight text-slate-900 dark:text-white">Edit — {{ $subscription->name }}</h1>
 </div>
 
-<div class="row justify-content-center">
-    <div class="col-12 col-lg-8">
-        <div class="card border-0 shadow-sm">
-            <div class="card-body p-3 p-sm-4">
-                <form action="{{ route('subscriptions.update', $subscription) }}" method="POST">
-                    @csrf @method('PUT')
-                    @include('subscriptions._form')
-                    <div class="d-flex flex-wrap gap-2 mt-4">
-                        <button type="submit" class="btn btn-primary px-4">
-                            <i class="bi bi-check-lg me-1"></i>Update Subscription
-                        </button>
-                        <a href="{{ route('subscriptions.show', $subscription) }}" class="btn btn-outline-secondary">Cancel</a>
-                    </div>
-                </form>
+<div class="mx-auto max-w-4xl">
+    <div class="ss-card p-5 sm:p-6">
+        <form action="{{ route('subscriptions.update', $subscription) }}" method="POST">
+            @csrf @method('PUT')
+            @include('subscriptions._form')
+            <div class="mt-6 flex flex-wrap gap-2.5 border-t border-slate-100 pt-5 dark:border-slate-800">
+                <button type="submit" class="ss-btn ss-btn-primary px-5">
+                    <i class="bi bi-check-lg"></i><span>Update Subscription</span>
+                </button>
+                <a href="{{ route('subscriptions.show', $subscription) }}" class="ss-btn ss-btn-secondary">Cancel</a>
             </div>
-        </div>
+        </form>
     </div>
 </div>
 @endsection

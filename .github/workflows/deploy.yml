@@ -39,6 +39,11 @@ jobs:
       - name: Install Composer Dependencies
         run: composer install -q --no-ansi --no-interaction --no-scripts --no-progress --prefer-dist
 
+      - name: Build Frontend Assets (Vite + Tailwind v4)
+        run: |
+          npm ci --ignore-scripts
+          npm run build
+
       - name: Setup Environment
         run: |
           cp .env.example .env
@@ -85,6 +90,11 @@ jobs:
       - name: Install Composer Dependencies
         run: composer install -q --no-ansi --no-interaction --no-scripts --no-progress --prefer-dist
 
+      - name: Build Frontend Assets (Vite + Tailwind v4)
+        run: |
+          npm ci --ignore-scripts
+          npm run build
+
       - name: Setup E2E Environment & Database
         run: |
           cp .env.example .env
@@ -118,6 +128,27 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      - name: Checkout Code
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Build Frontend Assets (Vite + Tailwind v4)
+        run: |
+          npm ci --ignore-scripts
+          npm run build
+          tar -czf /tmp/subshield-build.tar.gz -C public build
+
+      - name: Upload Compiled Vite Assets to Azure VM
+        env:
+          SSH_KEY: ${{ secrets.AZURE_SSH_KEY }}
+          VM_HOST: ${{ secrets.AZURE_VM_HOST }}
+          VM_USER: ${{ secrets.AZURE_VM_USER }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          scp -i ~/.ssh/deploy_key -o StrictHostKeyChecking=accept-new /tmp/subshield-build.tar.gz "${VM_USER}@${VM_HOST}:/tmp/subshield-build.tar.gz"
+          rm -f ~/.ssh/deploy_key /tmp/subshield-build.tar.gz
+
       - name: Execute Remote Deployment via SSH
         uses: appleboy/ssh-action@029f5b4aeeeb58fdfe1410a5d17f967dacf36262 # v1.0.3
         with:
@@ -135,6 +166,8 @@ jobs:
             git fetch origin main
             git reset --hard origin/main
             rm -rf /var/www/subscription-tracker/public/build
+            tar -xzf /tmp/subshield-build.tar.gz -C /var/www/subscription-tracker/public
+            rm -f /tmp/subshield-build.tar.gz
             composer install --no-interaction --prefer-dist --optimize-autoloader --no-dev
             php artisan migrate --force
             php artisan fx:refresh --force

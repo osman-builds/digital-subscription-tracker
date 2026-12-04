@@ -1,171 +1,151 @@
 @extends('settings.layout')
 
 @section('settings_content')
-<div class="d-flex flex-column gap-4">
+<div x-data="{{ $errors->userDeletion->isNotEmpty() ? 'openDisclosure' : 'disclosure' }}" class="space-y-5">
 
-    {{-- 1. PROFILE & IDENTITY --}}
-    <div class="card border-0 shadow-sm">
-        <div class="card-header bg-white border-0 pt-4 pb-0 px-4">
-            <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
-                <div class="d-flex align-items-center gap-2">
-                    <span class="p-2 rounded-2 bg-info bg-opacity-10 text-info">
-                        <i class="bi bi-person-circle fs-5"></i>
-                    </span>
-                    <div>
-                        <h5 class="fw-bold mb-0">Profile &amp; Identity</h5>
-                        <small class="text-muted">Manage your personal credentials and contact email</small>
-                    </div>
+    {{-- 1. Profile & Identity --}}
+    <div class="ss-card overflow-hidden">
+        <div class="ss-card-header">
+            <div class="flex items-center gap-3">
+                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-500/12 text-sky-600 dark:text-sky-400">
+                    <i class="bi bi-person-circle text-lg"></i>
+                </span>
+                <div>
+                    <h2 class="text-base font-bold text-slate-900 dark:text-white">Profile &amp; Identity</h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Manage your personal credentials and contact email</p>
                 </div>
-                @if($user->hasVerifiedEmail())
-                    <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-3 py-2">
-                        <i class="bi bi-patch-check-fill me-1"></i>Email Verified
-                    </span>
-                @else
-                    <span class="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25 px-3 py-2">
-                        <i class="bi bi-exclamation-triangle-fill me-1"></i>Verification Pending
-                    </span>
-                @endif
             </div>
+            @if($user->hasVerifiedEmail())
+                <span class="ss-badge border border-emerald-500/30 bg-emerald-500/12 px-3 py-1 text-emerald-700 dark:text-emerald-300">
+                    <i class="bi bi-patch-check-fill"></i>Email Verified
+                </span>
+            @else
+                <span class="ss-badge border border-amber-500/30 bg-amber-500/12 px-3 py-1 text-amber-700 dark:text-amber-300">
+                    <i class="bi bi-exclamation-triangle-fill"></i>Verification Pending
+                </span>
+            @endif
         </div>
-        <div class="card-body p-4">
-            <form action="{{ route('settings.account') }}" method="POST">
+        <div class="p-5">
+            <form action="{{ route('settings.account') }}" method="POST" class="space-y-5">
                 @csrf @method('PATCH')
-                <div class="row g-4">
-                    <div class="col-12 col-md-6">
-                        <label for="account_name" class="form-label fw-semibold">Full Name</label>
-                        <input type="text" id="account_name" name="name" class="form-control form-control-lg fs-6 @error('name') is-invalid @enderror"
-                               value="{{ old('name', $user->name) }}" required>
-                        @error('name')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                <div class="grid gap-4 md:grid-cols-2">
+                    <div>
+                        <label for="account_name" class="ss-label">Full Name</label>
+                        <input type="text" id="account_name" name="name" value="{{ old('name', $user->name) }}" required
+                               class="ss-input @error('name') ss-input-invalid @enderror">
+                        @error('name')<p class="mt-1 text-xs font-medium text-rose-500">{{ $message }}</p>@enderror
                     </div>
-                    <div class="col-12 col-md-6">
-                        <label for="account_email" class="form-label fw-semibold">Email Address</label>
-                        <input type="email" id="account_email" name="email" class="form-control form-control-lg fs-6 @error('email') is-invalid @enderror"
-                               value="{{ old('email', $user->email) }}" required>
-                        @error('email')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                        <div class="form-text">Changing your email will require completing an email verification check.</div>
+                    <div>
+                        <label for="account_email" class="ss-label">Email Address</label>
+                        <input type="email" id="account_email" name="email" value="{{ old('email', $user->email) }}" required
+                               class="ss-input @error('email') ss-input-invalid @enderror">
+                        @error('email')<p class="mt-1 text-xs font-medium text-rose-500">{{ $message }}</p>@enderror
+                        <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Changing your email will require completing an email verification check.</p>
                     </div>
                 </div>
-                <div class="mt-4 pt-2">
-                    <button type="submit" class="btn btn-info text-white px-4 py-2 fw-semibold">
-                        <i class="bi bi-save me-1"></i>Update Profile
-                    </button>
-                </div>
+                <button type="submit" class="ss-btn ss-btn-primary px-5">
+                    <i class="bi bi-save"></i><span>Update Profile</span>
+                </button>
             </form>
         </div>
     </div>
 
-    {{-- 2. ACCOUNT MEMBERSHIP DETAILS --}}
-    <div class="card border-0 shadow-sm">
-        <div class="card-header bg-white border-0 pt-4 pb-0 px-4">
-            <h6 class="fw-bold mb-0">
-                <i class="bi bi-card-checklist text-primary me-2"></i>Account Overview
-            </h6>
+    {{-- 2. Account Overview --}}
+    <div class="ss-card overflow-hidden">
+        <div class="ss-card-header">
+            <h2 class="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
+                <i class="bi bi-card-checklist text-indigo-500"></i><span>Account Overview</span>
+            </h2>
         </div>
-        <div class="card-body p-4">
-            <div class="row g-3">
-                <div class="col-12 col-sm-4">
-                    <div class="p-3 rounded-3 bg-body-tertiary">
-                        <small class="text-muted d-block">Member Since</small>
-                        <span class="fw-bold fs-6">{{ $user->created_at?->format('F Y') ?? 'Recently' }}</span>
-                    </div>
-                </div>
-                <div class="col-12 col-sm-4">
-                    <div class="p-3 rounded-3 bg-body-tertiary">
-                        <small class="text-muted d-block">Active Subscriptions</small>
-                        @php
-                            $subCount = $user->isSandbox()
-                                ? app(\App\Services\SandboxSubscriptionStore::class)->all($user->id)->count()
-                                : $user->subscriptions()->count();
-                            $catCount = $user->isSandbox()
-                                ? app(\App\Services\SandboxCategoryStore::class)->all($user->id)->whereNotNull('user_id')->count()
-                                : $user->categories()->count();
-                        @endphp
-                        <span class="fw-bold fs-6">{{ $subCount }} tracked</span>
-                    </div>
-                </div>
-                <div class="col-12 col-sm-4">
-                    <div class="p-3 rounded-3 bg-body-tertiary">
-                        <small class="text-muted d-block">Custom Categories</small>
-                        <span class="fw-bold fs-6">{{ $catCount }} configured</span>
-                    </div>
-                </div>
+        <div class="grid gap-3 p-5 sm:grid-cols-3">
+            @php
+                $subCount = $user->isSandbox()
+                    ? app(\App\Services\SandboxSubscriptionStore::class)->all($user->id)->count()
+                    : $user->subscriptions()->count();
+                $catCount = $user->isSandbox()
+                    ? app(\App\Services\SandboxCategoryStore::class)->all($user->id)->whereNotNull('user_id')->count()
+                    : $user->categories()->count();
+            @endphp
+            <div class="rounded-xl bg-slate-50 p-3.5 dark:bg-slate-900/60">
+                <div class="text-xs text-slate-500 dark:text-slate-400">Member Since</div>
+                <div class="mt-0.5 text-sm font-bold text-slate-900 dark:text-white">{{ $user->created_at?->format('F Y') ?? 'Recently' }}</div>
+            </div>
+            <div class="rounded-xl bg-slate-50 p-3.5 dark:bg-slate-900/60">
+                <div class="text-xs text-slate-500 dark:text-slate-400">Active Subscriptions</div>
+                <div class="mt-0.5 text-sm font-bold text-slate-900 dark:text-white">{{ $subCount }} tracked</div>
+            </div>
+            <div class="rounded-xl bg-slate-50 p-3.5 dark:bg-slate-900/60">
+                <div class="text-xs text-slate-500 dark:text-slate-400">Custom Categories</div>
+                <div class="mt-0.5 text-sm font-bold text-slate-900 dark:text-white">{{ $catCount }} configured</div>
             </div>
         </div>
     </div>
 
-    {{-- 3. DANGER ZONE: DELETE ACCOUNT --}}
-    <div class="card border border-danger border-opacity-25 shadow-sm">
-        <div class="card-header bg-danger bg-opacity-10 border-0 pt-4 pb-2 px-4">
-            <h6 class="fw-bold text-danger mb-0">
-                <i class="bi bi-exclamation-octagon-fill me-2"></i>Danger Zone
-            </h6>
-            <small class="text-danger-emphasis">Irreversible data purge and account termination</small>
+    {{-- 3. Danger Zone --}}
+    <div class="overflow-hidden rounded-2xl border border-rose-500/30 bg-white shadow-xs dark:bg-[#131a29]">
+        <div class="border-b border-rose-500/20 bg-rose-500/10 px-5 py-3.5">
+            <h2 class="flex items-center gap-2 text-sm font-bold text-rose-600 dark:text-rose-400">
+                <i class="bi bi-exclamation-octagon-fill"></i><span>Danger Zone</span>
+            </h2>
+            <p class="text-xs text-rose-700/80 dark:text-rose-300/80">Irreversible data purge and account termination</p>
         </div>
-        <div class="card-body p-4">
-            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
-                <div style="max-width: 600px;">
-                    <h6 class="fw-semibold mb-1">Permanently Delete Account</h6>
-                    <p class="text-muted small mb-0">
-                        Once your account is deleted, all associated data — including your active subscriptions, spend history, custom categories, and personal preferences — will be permanently wiped from our database. This action cannot be reversed.
-                    </p>
+        <div class="flex flex-wrap items-center justify-between gap-4 p-5">
+            <div class="max-w-xl">
+                <h3 class="text-sm font-semibold text-slate-900 dark:text-white">Permanently Delete Account</h3>
+                <p class="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+                    Once your account is deleted, all associated data — including your active subscriptions, spend history, custom categories, and personal preferences — will be permanently wiped from our database. This action cannot be reversed.
+                </p>
+            </div>
+            <div>
+                @if($user->isSandbox())
+                    <button type="button" disabled title="The demo account cannot be deleted" class="ss-btn ss-btn-outline-danger">
+                        <i class="bi bi-lock"></i><span>Protected Demo Account</span>
+                    </button>
+                @else
+                    <button type="button" @click="show" class="ss-btn ss-btn-outline-danger">
+                        <i class="bi bi-trash3"></i><span>Delete Account</span>
+                    </button>
+                @endif
+            </div>
+        </div>
+    </div>
+
+    {{-- Delete Account Confirmation Modal --}}
+    <div id="deleteAccountModal" x-show="open" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="deleteAccountModalLabel">
+        <div @click="hide" class="fixed inset-0 bg-slate-950/75 backdrop-blur-xs"></div>
+        <div class="relative z-10 w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-700 dark:bg-[#131a29]">
+            <div class="mb-4 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <span class="flex h-10 w-10 items-center justify-center rounded-full bg-rose-500/15 text-rose-600 dark:text-rose-400">
+                        <i class="bi bi-exclamation-triangle-fill"></i>
+                    </span>
+                    <h3 id="deleteAccountModalLabel" class="text-base font-bold text-rose-600 dark:text-rose-400">Delete Account</h3>
+                </div>
+                <button type="button" @click="hide" aria-label="Close" class="rounded-lg p-1 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
+                    <i class="bi bi-x-lg text-xs"></i>
+                </button>
+            </div>
+
+            <form action="{{ route('settings.delete_account') }}" method="POST" class="space-y-4">
+                @csrf @method('DELETE')
+                <p class="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                    Are you sure you want to delete your account? This will <strong class="text-slate-900 dark:text-white">immediately and permanently erase all your data</strong>, including your subscriptions, expenditure history, custom categories, and settings from our database.
+                </p>
+                <div class="rounded-xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-2.5 text-xs text-amber-800 dark:text-amber-200">
+                    <i class="bi bi-info-circle mr-1"></i><strong>This action cannot be undone.</strong> Please enter your password to confirm.
                 </div>
                 <div>
-                    @if($user->isSandbox())
-                        <button type="button" class="btn btn-outline-danger px-4 py-2" disabled title="The demo account cannot be deleted">
-                            <i class="bi bi-lock me-1"></i>Protected Demo Account
-                        </button>
-                    @else
-                        <button type="button" class="btn btn-outline-danger px-4 py-2" data-bs-toggle="modal" data-bs-target="#deleteAccountModal">
-                            <i class="bi bi-trash3 me-1"></i>Delete Account
-                        </button>
-                    @endif
+                    <label for="delete_account_password" class="ss-label">Confirm Password <span class="text-rose-500">*</span></label>
+                    <input type="password" id="delete_account_password" name="password" placeholder="Enter your current password" required
+                           class="ss-input @error('password', 'userDeletion') ss-input-invalid @enderror">
+                    @error('password', 'userDeletion')
+                        <p class="mt-1 text-xs font-medium text-rose-500">{{ $message }}</p>
+                    @enderror
                 </div>
-            </div>
-        </div>
-    </div>
-
-</div>
-
-{{-- Delete Account Confirmation Modal --}}
-<div class="modal fade" id="deleteAccountModal" tabindex="-1" aria-labelledby="deleteAccountModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content border-0 shadow">
-            <div class="modal-header border-0 pb-0">
-                <div class="d-flex align-items-center gap-2">
-                    <span class="rounded-circle bg-danger bg-opacity-10 text-danger p-2 d-flex align-items-center justify-content-center" style="width:40px;height:40px;">
-                        <i class="bi bi-exclamation-triangle-fill fs-5"></i>
-                    </span>
-                    <h5 class="modal-title fw-bold text-danger" id="deleteAccountModalLabel">Delete Account</h5>
-                </div>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <form action="{{ route('settings.delete_account') }}" method="POST">
-                @csrf
-                @method('DELETE')
-                <div class="modal-body py-3">
-                    <p class="text-muted mb-3">
-                        Are you sure you want to delete your account? This will <strong>immediately and permanently erase all your data</strong>, including your subscriptions, expenditure history, custom categories, and settings from our database.
-                    </p>
-                    <div class="alert alert-warning py-2 mb-3 small">
-                        <i class="bi bi-info-circle me-1"></i><strong>This action cannot be undone.</strong> Please enter your password to confirm.
-                    </div>
-                    <div class="mb-2">
-                        <label for="delete_account_password" class="form-label fw-semibold">Confirm Password <span class="text-danger">*</span></label>
-                        <input type="password"
-                               id="delete_account_password"
-                               name="password"
-                               class="form-control @error('password', 'userDeletion') is-invalid @enderror"
-                               placeholder="Enter your current password"
-                               required>
-                        @error('password', 'userDeletion')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
-                    </div>
-                </div>
-                <div class="modal-footer border-0 pt-0">
-                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-danger">
-                        <i class="bi bi-trash3 me-1"></i>Permanently Delete Account
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" @click="hide" class="ss-btn ss-btn-secondary py-2 text-xs">Cancel</button>
+                    <button type="submit" class="ss-btn ss-btn-danger py-2 text-xs">
+                        <i class="bi bi-trash3"></i><span>Permanently Delete Account</span>
                     </button>
                 </div>
             </form>
@@ -173,14 +153,3 @@
     </div>
 </div>
 @endsection
-
-@push('scripts')
-@if($errors->userDeletion->isNotEmpty())
-<script nonce="{{ Vite::cspNonce() }}">
-    document.addEventListener('DOMContentLoaded', function () {
-        var modal = new bootstrap.Modal(document.getElementById('deleteAccountModal'));
-        modal.show();
-    });
-</script>
-@endif
-@endpush

@@ -37,7 +37,7 @@
     <div id="ssAiWindow" class="ss-ai-window" style="display: none;" aria-label="{{ $title }}">
         {{-- Header --}}
         <div class="ss-ai-header">
-            <div class="d-flex align-items-center gap-2">
+            <div class="flex items-center gap-2">
                 <div class="ss-ai-avatar">
                     <img src="/favicon.svg?v=2" width="22" height="22" alt="SubShield AI">
                     <span class="ss-ai-status-dot"></span>
@@ -47,7 +47,7 @@
                     <div class="ss-ai-header-sub">{{ $subtitle }}</div>
                 </div>
             </div>
-            <div class="d-flex align-items-center gap-1">
+            <div class="flex items-center gap-1">
                 <button type="button" class="ss-ai-header-btn" id="ssAiResetBtn" title="Reset Conversation" aria-label="Reset chat">
                     <i class="bi bi-arrow-clockwise"></i>
                 </button>
@@ -93,14 +93,14 @@
         <div class="ss-ai-footer">
             <form id="ssAiForm" class="ss-ai-input-form">
                 <div class="ss-ai-input-wrap">
-                    <label for="ssAiInput" class="visually-hidden">Ask SubShield AI</label>
+                    <label for="ssAiInput" class="sr-only">Ask SubShield AI</label>
                     <input type="text" id="ssAiInput" class="ss-ai-input" placeholder="Ask about subscriptions or privacy..." maxlength="250" autocomplete="off" aria-label="Ask SubShield AI">
                     <button type="submit" id="ssAiSendBtn" class="ss-ai-send-btn" aria-label="Send message" disabled>
                         <i class="bi bi-arrow-up-circle-fill"></i>
                     </button>
                 </div>
-                <div class="d-flex justify-content-between align-items-center px-1 mt-1">
-                    <span class="ss-ai-disclaimer"><i class="bi bi-shield-check text-success me-1"></i>Privacy-guaranteed &bull; Zero bank scraping</span>
+                <div class="mt-1 flex items-center justify-between px-1">
+                    <span class="ss-ai-disclaimer"><i class="bi bi-shield-check mr-1 text-emerald-400"></i>Privacy-guaranteed &bull; Zero bank scraping</span>
                     <span class="ss-ai-char-counter" id="ssAiCounter">0/250</span>
                 </div>
             </form>

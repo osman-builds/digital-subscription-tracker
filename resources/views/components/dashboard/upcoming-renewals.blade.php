@@ -4,47 +4,52 @@
     'baseCurrency' => 'MYR',
 ])
 
-<div class="card stat-card h-100">
-    <div class="card-header bg-white border-0 pt-3 pb-0">
-        <h2 class="h6 fw-bold mb-0"><i class="bi bi-alarm text-warning me-2"></i>Upcoming Renewals (next 7 days)</h2>
+<div class="ss-card flex h-full flex-col overflow-hidden">
+    <div class="ss-card-header">
+        <h2 class="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
+            <i class="bi bi-alarm text-amber-500"></i><span>Upcoming Renewals (next 7 days)</span>
+        </h2>
     </div>
-    <div class="card-body p-0">
+    <div class="divide-y divide-slate-100 dark:divide-slate-800/80">
         @forelse($dueSoon as $sub)
-            <div class="d-flex align-items-center flex-wrap flex-sm-nowrap gap-2 px-3 py-3 border-bottom">
-                <div class="flex-shrink-0 me-1">
-                    <x-brand-logo :subscription="$sub" :size="38" rounded="rounded-2" />
-                </div>
-                <div class="flex-grow-1 min-w-0">
-                    <div class="fw-semibold text-truncate">
-                        {{ $sub->name }}
+            @php $days = $sub->daysUntilRenewal(); @endphp
+            <div class="flex items-center gap-3 px-4 py-3.5">
+                <x-brand-logo :subscription="$sub" :size="38" rounded="rounded-xl" />
+                <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-1.5 min-w-0">
+                        <span class="truncate text-sm font-semibold text-slate-900 dark:text-white">{{ $sub->name }}</span>
                         @if($sub->is_trial)
-                            <span class="badge bg-warning text-dark ms-1" style="font-size: 0.7rem;"><i class="bi bi-gift me-1"></i>Trial</span>
+                            <span class="ss-badge shrink-0 bg-amber-400 text-slate-950"><i class="bi bi-gift"></i>Trial</span>
                         @endif
                     </div>
-                    <small class="text-muted">{{ $sub->next_billing_date->format('M d, Y') }}</small>
+                    <div class="text-xs text-slate-500 dark:text-slate-400">{{ $sub->next_billing_date->format('M d, Y') }}</div>
                 </div>
-                <div class="d-flex align-items-center gap-2 ms-auto flex-shrink-0">
-                    <div class="text-end">
-                        <div class="fw-semibold text-success text-nowrap">{{ $currencySymbol }} {{ number_format($sub->effectiveAmountIn($baseCurrency), 2) }}</div>
+                <div class="flex shrink-0 items-center gap-2.5">
+                    <div class="text-right">
+                        <div class="text-sm font-bold whitespace-nowrap text-emerald-600 dark:text-emerald-400">
+                            {{ $currencySymbol }} {{ number_format($sub->effectiveAmountIn($baseCurrency), 2) }}
+                        </div>
                         @if($sub->currency !== $baseCurrency)
-                            <small class="text-muted text-nowrap">{{ $sub->currency }} {{ number_format($sub->amount, 2) }}</small>
+                            <div class="text-[11px] whitespace-nowrap text-slate-500 dark:text-slate-400">
+                                {{ $sub->currency }} {{ number_format($sub->amount, 2) }}
+                            </div>
                         @endif
-                        @php $days = $sub->daysUntilRenewal(); @endphp
-                        <div><small class="{{ $days <= 1 ? 'text-danger fw-semibold' : 'text-muted' }} text-nowrap">
+                        <div class="text-[11px] whitespace-nowrap {{ $days <= 1 ? 'font-semibold text-rose-500' : 'text-slate-500 dark:text-slate-400' }}">
                             {{ $days === 0 ? 'Today!' : ($days === 1 ? 'Tomorrow' : "in {$days} days") }}
-                        </small></div>
+                        </div>
                     </div>
-                    <form action="{{ route('subscriptions.renew', $sub) }}" method="POST" class="m-0">
+                    <form action="{{ route('subscriptions.renew', $sub) }}" method="POST">
                         @csrf
-                        <button type="submit" class="btn btn-sm btn-outline-success py-1 px-2 text-nowrap" title="Mark as Paid & Advance Cycle">
-                            <i class="bi bi-check2"></i> <span class="d-none d-sm-inline">Paid</span>
+                        <button type="submit" title="Mark as Paid & Advance Cycle" class="ss-btn-sm ss-btn-success whitespace-nowrap">
+                            <i class="bi bi-check2"></i><span class="hidden sm:inline">Paid</span>
                         </button>
                     </form>
                 </div>
             </div>
         @empty
-            <div class="text-center py-5 text-muted">
-                <i class="bi bi-check-all fs-2 d-block mb-2"></i>No renewals in the next 7 days
+            <div class="px-4 py-12 text-center text-xs text-slate-500 dark:text-slate-400">
+                <i class="bi bi-check-all mb-1.5 block text-3xl text-emerald-500"></i>
+                No renewals in the next 7 days
             </div>
         @endforelse
     </div>

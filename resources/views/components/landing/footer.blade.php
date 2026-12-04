@@ -1,35 +1,25 @@
-{{-- ── Clean Footer ────────────────────────────────────────────────────── --}}
-<footer class="saas-footer">
-    <div class="container">
-        <div class="row align-items-center g-3">
-            <div class="col-12 col-md-6">
-                <div class="d-flex align-items-center gap-2 mb-2">
+<footer class="border-t border-white/10 bg-[#080c14] py-12">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col justify-between gap-6 md:flex-row md:items-center">
+            <div>
+                <div class="mb-2 flex items-center gap-2">
                     <img src="/favicon.svg?v=2" width="24" height="24" alt="SubShield">
-                    <span class="text-white fw-bold fs-5">SubShield</span>
+                    <span class="text-lg font-bold text-white">SubShield</span>
                 </div>
-                <p class="text-white-50 small mb-0">
+                <p class="max-w-md text-xs leading-relaxed text-slate-400">
                     A privacy-first digital subscription tracker and intelligence engine built for individuals with global recurring services.
                 </p>
             </div>
-            <div class="col-12 col-md-6 text-md-end">
-                <div class="d-flex flex-column align-items-md-end gap-1">
-                    <span class="text-white-50 small">
-                        Support: <a href="mailto:support@mysubshield.me" class="text-white text-decoration-none">support@mysubshield.me</a>
-                    </span>
-                </div>
+            <div class="text-xs text-slate-400 md:text-right">
+                Support: <a href="mailto:support@mysubshield.me" class="font-medium text-white hover:text-indigo-300">support@mysubshield.me</a>
             </div>
         </div>
-        <hr style="border-color: var(--border-subtle);" class="my-4">
-        <div class="d-flex flex-wrap justify-content-between align-items-center small text-white-50 gap-2">
-            <div>
-                &copy; {{ date('Y') }} SubShield. All rights reserved.
-            </div>
-            <div class="d-flex flex-wrap gap-3 align-items-center">
-                <a href="{{ route('demo.show') }}" class="text-white-50 text-decoration-none">Interactive Sandbox</a>
-                <span class="opacity-25">&bull;</span>
-                <a href="{{ route('login') }}" class="text-white-50 text-decoration-none">Sign In</a>
-                <span class="opacity-25">&bull;</span>
-                <a href="{{ route('register') }}" class="text-white-50 text-decoration-none">Create Account</a>
+        <div class="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-6 text-xs text-slate-400">
+            <div>&copy; {{ date('Y') }} SubShield. All rights reserved.</div>
+            <div class="flex flex-wrap items-center gap-4">
+                <a href="{{ route('demo.show') }}" class="hover:text-white">Interactive Sandbox</a>
+                <a href="{{ route('login') }}" class="hover:text-white">Sign In</a>
+                <a href="{{ route('register') }}" class="hover:text-white">Create Account</a>
             </div>
         </div>
     </div>

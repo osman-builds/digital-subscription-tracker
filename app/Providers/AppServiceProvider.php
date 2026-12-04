@@ -47,7 +47,7 @@ class AppServiceProvider extends ServiceProvider
             return new SandboxUserProvider($app['hash'], $config['model']);
         });
 
-        Paginator::useBootstrapFive();
+        Paginator::useTailwind();
 
         Password::defaults(function () {
             return $this->app->isProduction()

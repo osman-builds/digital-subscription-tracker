@@ -167,7 +167,7 @@ test.describe('SubShield Browser E2E Flows', () => {
       ]);
 
       await expect(page).toHaveURL(/\/subscriptions$/);
-      await expect(page.locator('.alert-success')).toContainText('added');
+      await expect(page.getByRole('alert')).toContainText('added');
       expect(pageErrors).toEqual([]);
     });
 
@@ -246,7 +246,7 @@ test.describe('SubShield Browser E2E Flows', () => {
           if (card.scrollWidth > card.clientWidth + 1) {
             issues.push(`card[${idx}] scrollWidth=${card.scrollWidth} > clientWidth=${card.clientWidth}`);
           }
-          card.querySelectorAll('.text-end, .text-nowrap, .fw-bold').forEach((el) => {
+          card.querySelectorAll('.text-right, .whitespace-nowrap, .font-bold').forEach((el) => {
             const rect = el.getBoundingClientRect();
             if (rect.width > 0 && rect.right > cardRect.right + 1) {
               issues.push(`card[${idx}] child "${el.textContent.trim()}" right=${Math.round(rect.right)} > cardRight=${Math.round(cardRect.right)}`);

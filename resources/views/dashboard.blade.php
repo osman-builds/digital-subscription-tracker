@@ -3,69 +3,67 @@
 @section('title', 'Dashboard – SubShield')
 
 @section('content')
-<div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-3 mb-md-4 gap-2">
-    <div class="d-flex justify-content-between align-items-center w-100 w-md-auto gap-2">
+<div class="mb-5 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+    <div class="flex items-center justify-between gap-2">
         <div>
-            <h1 class="h4 mb-0 fw-bold">Dashboard</h1>
-            <small class="text-muted">{{ now()->format('l, M j, Y') }}</small>
+            <h1 class="text-xl font-bold tracking-tight text-slate-900 dark:text-white">Dashboard</h1>
+            <p class="text-xs text-slate-500 dark:text-slate-400">{{ now()->format('l, M j, Y') }}</p>
         </div>
-        <div class="d-md-none flex-shrink-0">
+        <div class="shrink-0 md:hidden">
             @if($fxUpdatedAt)
-                <span class="badge bg-light text-muted border" style="font-size: 0.7rem;">
-                    <i class="bi bi-currency-exchange me-1"></i>FX {{ \Carbon\Carbon::parse($fxUpdatedAt)->diffForHumans(null, true) }}
+                <span class="ss-badge border border-slate-200 bg-white text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                    <i class="bi bi-currency-exchange"></i>FX {{ \Carbon\Carbon::parse($fxUpdatedAt)->diffForHumans(null, true) }}
                 </span>
             @else
-                <span class="badge bg-warning bg-opacity-25 text-warning border border-warning border-opacity-25" style="font-size: 0.7rem;">
-                    <i class="bi bi-exclamation-triangle me-1"></i>Fallback FX
+                <span class="ss-badge border border-amber-500/30 bg-amber-500/15 text-amber-700 dark:text-amber-300">
+                    <i class="bi bi-exclamation-triangle"></i>Fallback FX
                 </span>
             @endif
         </div>
     </div>
-    <div class="d-flex align-items-center gap-2 w-100 w-md-auto">
+
+    <div class="flex items-center gap-2">
         @if($fxUpdatedAt)
-            <span class="badge bg-light text-muted border d-none d-md-inline-flex align-items-center">
-                <i class="bi bi-currency-exchange me-1"></i>FX updated {{ \Carbon\Carbon::parse($fxUpdatedAt)->diffForHumans() }}
+            <span class="ss-badge hidden border border-slate-200 bg-white py-1 text-slate-600 md:inline-flex dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-300">
+                <i class="bi bi-currency-exchange"></i>FX updated {{ \Carbon\Carbon::parse($fxUpdatedAt)->diffForHumans() }}
             </span>
         @else
-            <span class="badge bg-warning text-dark border d-none d-md-inline-flex align-items-center">
-                <i class="bi bi-exclamation-triangle me-1"></i>Using fallback FX rates
+            <span class="ss-badge hidden border border-amber-500/30 bg-amber-500/15 py-1 text-amber-700 md:inline-flex dark:text-amber-300">
+                <i class="bi bi-exclamation-triangle"></i>Using fallback FX rates
             </span>
         @endif
-        <a href="{{ route('subscriptions.create') }}#receiptScanner" class="btn btn-outline-primary btn-sm flex-grow-1 flex-md-grow-0 py-2 py-md-1 text-nowrap">
-            <i class="bi bi-file-earmark-medical me-1"></i>Scan Receipt
+        <a href="{{ route('subscriptions.create') }}#receiptScanner" class="ss-btn ss-btn-outline-primary flex-1 py-2 text-xs whitespace-nowrap md:flex-none">
+            <i class="bi bi-file-earmark-medical"></i><span>Scan Receipt</span>
         </a>
-        <a href="{{ route('subscriptions.create') }}" class="btn btn-primary btn-sm flex-grow-1 flex-md-grow-0 py-2 py-md-1 text-nowrap">
-            <i class="bi bi-plus-lg me-1"></i>Add Subscription
+        <a href="{{ route('subscriptions.create') }}" class="ss-btn ss-btn-primary flex-1 py-2 text-xs whitespace-nowrap md:flex-none">
+            <i class="bi bi-plus-lg"></i><span>Add Subscription</span>
         </a>
     </div>
 </div>
 
 @if($totalActive === 0)
-    {{-- Compact New User Welcome Strip --}}
-    <div class="card border-0 shadow-sm mb-3" style="background: linear-gradient(135deg, #1e1b4b 0%, #0f172a 100%); color: #fff; border-radius: 12px;">
-        <div class="card-body py-3 px-3 px-md-4 d-flex flex-column flex-lg-row align-items-start align-items-lg-center justify-content-between gap-3">
+    <div class="mb-5 rounded-2xl border border-indigo-500/30 bg-gradient-to-br from-[#1e1b4b] to-[#0f172a] p-5 text-white shadow-sm">
+        <div class="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
             <div class="min-w-0">
-                <h2 class="h6 fw-bold text-white mb-1">Welcome to SubShield, {{ auth()->user()->name }}!</h2>
-                <p class="text-white-50 small mb-0">
-                    Scan a receipt, add your first subscription, or set a monthly budget to get started.
-                </p>
+                <h2 class="text-base font-bold text-white">Welcome to SubShield, {{ auth()->user()->name }}!</h2>
+                <p class="mt-1 text-xs text-slate-300">Scan a receipt, add your first subscription, or set a monthly budget to get started.</p>
             </div>
-            <div class="d-flex flex-wrap gap-2 flex-shrink-0">
-                <a href="{{ route('subscriptions.create') }}#receiptScanner" class="btn btn-primary btn-sm px-3 fw-semibold">
-                    <i class="bi bi-file-earmark-medical me-1"></i>Scan Receipt
+            <div class="flex shrink-0 flex-wrap gap-2">
+                <a href="{{ route('subscriptions.create') }}#receiptScanner" class="ss-btn ss-btn-primary py-2 text-xs">
+                    <i class="bi bi-file-earmark-medical"></i><span>Scan Receipt</span>
                 </a>
-                <a href="{{ route('subscriptions.create') }}" class="btn btn-outline-light btn-sm px-3 fw-semibold">
-                    <i class="bi bi-plus-circle me-1"></i>Add Manually
+                <a href="{{ route('subscriptions.create') }}" class="ss-btn border border-white/20 bg-white/10 py-2 text-xs text-white hover:bg-white/15">
+                    <i class="bi bi-plus-circle"></i><span>Add Manually</span>
                 </a>
-                <a href="{{ route('settings.index') }}" class="btn btn-outline-light btn-sm px-3 fw-semibold">
-                    <i class="bi bi-sliders me-1"></i>Set Budget
+                <a href="{{ route('settings.index') }}" class="ss-btn border border-white/20 bg-white/10 py-2 text-xs text-white hover:bg-white/15">
+                    <i class="bi bi-sliders"></i><span>Set Budget</span>
                 </a>
             </div>
         </div>
     </div>
 @endif
 
-{{-- Stats --}}
+{{-- KPI Stats --}}
 <x-dashboard.stat-cards
     :currency-symbol="$currencySymbol ?? 'RM'"
     :base-currency="$baseCurrency ?? 'MYR'"
@@ -76,30 +74,30 @@
     :budget-info="$intelligence['budget'] ?? null"
 />
 
-{{-- SubShield Financial Intelligence & Health Score --}}
+{{-- Financial Intelligence & Health Score --}}
 <x-dashboard.health-panel :intelligence="$intelligence ?? []" />
 
-<div class="row g-3 mb-3">
-    {{-- Category breakdown doughnut --}}
-    <div class="col-12 col-lg-4">
-        <div class="card stat-card h-100">
-            <div class="card-header bg-white border-0 pt-3 pb-0">
-                <h2 class="h6 fw-bold mb-0"><i class="bi bi-pie-chart text-primary me-2"></i>Monthly by Category</h2>
-            </div>
-            <div class="card-body d-flex align-items-center justify-content-center">
-                @if($categoryBreakdown->isNotEmpty())
-                    <div style="position: relative; width: 100%; max-width: 260px; margin: 0 auto;">
-                        <canvas id="categoryChart" style="max-height:230px;"></canvas>
-                    </div>
-                @else
-                    <p class="text-muted text-center py-4">No data yet</p>
-                @endif
-            </div>
+<div class="mb-5 grid gap-4 lg:grid-cols-12">
+    {{-- Category Doughnut --}}
+    <div class="ss-card flex flex-col lg:col-span-4">
+        <div class="ss-card-header">
+            <h2 class="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
+                <i class="bi bi-pie-chart text-indigo-500"></i><span>Monthly by Category</span>
+            </h2>
+        </div>
+        <div class="flex flex-1 items-center justify-center p-5">
+            @if($categoryBreakdown->isNotEmpty())
+                <div class="relative mx-auto w-full max-w-[260px]">
+                    <canvas id="categoryChart" class="max-h-[230px]"></canvas>
+                </div>
+            @else
+                <p class="py-6 text-center text-xs text-slate-400">No data yet</p>
+            @endif
         </div>
     </div>
 
-    {{-- Due Soon --}}
-    <div class="col-12 col-lg-8">
+    {{-- Upcoming Renewals --}}
+    <div class="lg:col-span-8">
         <x-dashboard.upcoming-renewals
             :due-soon="$dueSoon"
             :currency-symbol="$currencySymbol ?? 'RM'"
@@ -108,111 +106,114 @@
     </div>
 </div>
 
-{{-- Active subscriptions: Mobile Cards + Desktop Table --}}
-<div class="card stat-card">
-    <div class="card-header bg-white border-0 pt-3 pb-2 d-flex justify-content-between align-items-center flex-wrap gap-2">
+{{-- Active Subscriptions --}}
+<div class="ss-card overflow-hidden">
+    <div class="ss-card-header">
         <div>
-            <h2 class="h6 fw-bold mb-0"><i class="bi bi-list-check text-primary me-2"></i>Active Subscriptions</h2>
-            <small class="text-muted">All amounts normalised to {{ $baseCurrency ?? 'MYR' }}</small>
+            <h2 class="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
+                <i class="bi bi-list-check text-indigo-500"></i><span>Active Subscriptions</span>
+            </h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">All amounts normalised to {{ $baseCurrency ?? 'MYR' }}</p>
         </div>
-        <a href="{{ route('subscriptions.index') }}" class="btn btn-sm btn-outline-primary">View All</a>
+        <a href="{{ route('subscriptions.index') }}" class="ss-btn-sm ss-btn-outline-primary">View All</a>
     </div>
-    <div class="card-body p-0">
-        {{-- Mobile Native Card Rows --}}
-        <div class="d-md-none">
-            @forelse($subscriptions->take(8) as $sub)
-                <a href="{{ route('subscriptions.show', $sub) }}"
-                   class="d-flex align-items-center gap-3 px-3 py-3 border-top text-decoration-none text-body">
-                    <div class="flex-shrink-0">
-                        <x-brand-logo :subscription="$sub" :size="36" rounded="rounded-2" />
-                    </div>
-                    <div class="flex-grow-1 min-w-0">
-                        <div class="fw-semibold text-truncate">{{ $sub->name }}</div>
-                        <div class="d-flex align-items-center flex-wrap gap-1 mt-1">
-                            @if($sub->category)
-                                <span class="badge rounded-pill" style="background: {{ $sub->category->color }}20; color: {{ $sub->category->color }}; border: 1px solid {{ $sub->category->color }}45; font-size: 0.68rem;">
-                                    {{ $sub->category->name }}
-                                </span>
-                            @endif
-                            <small class="text-muted" style="font-size: 0.75rem;">Due {{ $sub->next_billing_date->format('M d') }}</small>
-                        </div>
-                    </div>
-                    <div class="text-end flex-shrink-0">
-                        <div class="fw-bold text-success text-nowrap">{{ $currencySymbol ?? 'RM' }} {{ number_format($sub->effectiveAmountIn($baseCurrency ?? 'MYR'), 2) }}</div>
-                        @if($sub->currency !== ($baseCurrency ?? 'MYR'))
-                            <small class="text-muted d-block text-nowrap" style="font-size: 0.72rem;">{{ $sub->currency }} {{ number_format($sub->amount, 2) }}</small>
+
+    {{-- Mobile Rows --}}
+    <div class="divide-y divide-slate-100 md:hidden dark:divide-slate-800/80">
+        @forelse($subscriptions->take(8) as $sub)
+            <a href="{{ route('subscriptions.show', $sub) }}"
+               class="flex items-center gap-3 px-4 py-3.5 transition hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                <x-brand-logo :subscription="$sub" :size="36" rounded="rounded-xl" />
+                <div class="min-w-0 flex-1">
+                    <div class="truncate text-sm font-semibold text-slate-900 dark:text-white">{{ $sub->name }}</div>
+                    <div class="mt-1 flex flex-wrap items-center gap-1.5">
+                        @if($sub->category)
+                            <span class="ss-badge" style="background: {{ $sub->category->color }}20; color: {{ $sub->category->color }}; border: 1px solid {{ $sub->category->color }}45;">
+                                {{ $sub->category->name }}
+                            </span>
                         @endif
-                    </div>
-                </a>
-            @empty
-                <div class="text-center py-5 px-3">
-                    <i class="bi bi-inbox text-muted display-6 d-block mb-2"></i>
-                    <div class="fw-semibold text-secondary mb-1">No active subscriptions registered yet</div>
-                    <p class="text-muted small mb-3">Add recurring services manually or drop an invoice for automated AI extraction.</p>
-                    <div class="d-flex justify-content-center flex-wrap gap-2">
-                        <a href="{{ route('subscriptions.create') }}#receiptScanner" class="btn btn-sm btn-outline-primary">
-                            <i class="bi bi-file-earmark-medical me-1"></i>Scan Receipt with AI
-                        </a>
-                        <a href="{{ route('subscriptions.create') }}" class="btn btn-sm btn-primary">
-                            <i class="bi bi-plus-lg me-1"></i>Add Manually
-                        </a>
+                        <span class="text-xs text-slate-500 dark:text-slate-400">Due {{ $sub->next_billing_date->format('M d') }}</span>
                     </div>
                 </div>
-            @endforelse
-        </div>
+                <div class="shrink-0 text-right">
+                    <div class="text-sm font-bold whitespace-nowrap text-emerald-600 dark:text-emerald-400">
+                        {{ $currencySymbol ?? 'RM' }} {{ number_format($sub->effectiveAmountIn($baseCurrency ?? 'MYR'), 2) }}
+                    </div>
+                    @if($sub->currency !== ($baseCurrency ?? 'MYR'))
+                        <div class="text-[11px] whitespace-nowrap text-slate-500 dark:text-slate-400">
+                            {{ $sub->currency }} {{ number_format($sub->amount, 2) }}
+                        </div>
+                    @endif
+                </div>
+            </a>
+        @empty
+            <div class="px-4 py-10 text-center">
+                <i class="bi bi-inbox mb-2 block text-3xl text-slate-400"></i>
+                <div class="text-sm font-semibold text-slate-700 dark:text-slate-200">No active subscriptions registered yet</div>
+                <p class="mt-1 mb-4 text-xs text-slate-500 dark:text-slate-400">Add recurring services manually or drop an invoice for automated AI extraction.</p>
+                <div class="flex flex-wrap justify-center gap-2">
+                    <a href="{{ route('subscriptions.create') }}#receiptScanner" class="ss-btn-sm ss-btn-outline-primary">
+                        <i class="bi bi-file-earmark-medical"></i>Scan Receipt with AI
+                    </a>
+                    <a href="{{ route('subscriptions.create') }}" class="ss-btn-sm ss-btn-primary">
+                        <i class="bi bi-plus-lg"></i>Add Manually
+                    </a>
+                </div>
+            </div>
+        @endforelse
+    </div>
 
-        {{-- Desktop Table --}}
-        <div class="table-responsive d-none d-md-block">
-            <table class="table table-hover mb-0">
-                <thead><tr>
-                    <th class="ps-3">Name</th>
+    {{-- Desktop Table --}}
+    <div class="hidden overflow-x-auto md:block">
+        <table class="ss-table">
+            <thead>
+                <tr>
+                    <th>Name</th>
                     <th>Category</th>
                     <th>Original</th>
                     <th>{{ $baseCurrency ?? 'MYR' }}</th>
-                    <th class="pe-3">Next Bill</th>
-                </tr></thead>
-                <tbody>
-                    @forelse($subscriptions->take(8) as $sub)
-                        <tr>
-                            <td class="ps-3">
-                                <div class="d-flex align-items-center gap-2">
-                                    <x-brand-logo :subscription="$sub" :size="30" rounded="rounded-2" />
-                                    <a href="{{ route('subscriptions.show', $sub) }}" class="fw-semibold text-decoration-none text-body">{{ $sub->name }}</a>
-                                </div>
-                            </td>
-                            <td>
-                                @if($sub->category)
-                                    <span class="badge rounded-pill" style="background: {{ $sub->category->color }}20; color: {{ $sub->category->color }}; border: 1px solid {{ $sub->category->color }}50; font-weight: 600;">{{ $sub->category->name }}</span>
-                                @else
-                                    <span class="text-muted">—</span>
-                                @endif
-                            </td>
-                            <td>{{ $sub->currency }} {{ number_format($sub->amount, 2) }}</td>
-                            <td class="fw-semibold text-success">{{ $currencySymbol ?? 'RM' }} {{ number_format($sub->effectiveAmountIn($baseCurrency ?? 'MYR'), 2) }}</td>
-                            <td class="pe-3">{{ $sub->next_billing_date->format('M d') }}</td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="5" class="text-center py-5">
-                                <div class="py-2">
-                                    <i class="bi bi-inbox text-muted display-6 d-block mb-2"></i>
-                                    <div class="fw-semibold text-secondary mb-1">No active subscriptions registered yet</div>
-                                    <p class="text-muted small mb-3">Add recurring services manually or drop an invoice for automated AI extraction.</p>
-                                    <div class="d-flex justify-content-center gap-2">
-                                        <a href="{{ route('subscriptions.create') }}#receiptScanner" class="btn btn-sm btn-outline-primary">
-                                            <i class="bi bi-file-earmark-medical me-1"></i>Scan Receipt with AI
-                                        </a>
-                                        <a href="{{ route('subscriptions.create') }}" class="btn btn-sm btn-primary">
-                                            <i class="bi bi-plus-lg me-1"></i>Add Manually
-                                        </a>
-                                    </div>
-                                </div>
-                            </td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
+                    <th>Next Bill</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse($subscriptions->take(8) as $sub)
+                    <tr>
+                        <td>
+                            <div class="flex items-center gap-2.5">
+                                <x-brand-logo :subscription="$sub" :size="30" rounded="rounded-lg" />
+                                <a href="{{ route('subscriptions.show', $sub) }}" class="font-semibold text-slate-900 hover:text-indigo-600 dark:text-white dark:hover:text-indigo-400">{{ $sub->name }}</a>
+                            </div>
+                        </td>
+                        <td>
+                            @if($sub->category)
+                                <span class="ss-badge" style="background: {{ $sub->category->color }}20; color: {{ $sub->category->color }}; border: 1px solid {{ $sub->category->color }}50;">{{ $sub->category->name }}</span>
+                            @else
+                                <span class="text-slate-400">—</span>
+                            @endif
+                        </td>
+                        <td class="text-slate-600 dark:text-slate-300">{{ $sub->currency }} {{ number_format($sub->amount, 2) }}</td>
+                        <td class="font-semibold text-emerald-600 dark:text-emerald-400">{{ $currencySymbol ?? 'RM' }} {{ number_format($sub->effectiveAmountIn($baseCurrency ?? 'MYR'), 2) }}</td>
+                        <td class="text-slate-600 dark:text-slate-300">{{ $sub->next_billing_date->format('M d') }}</td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="5" class="py-10 text-center">
+                            <i class="bi bi-inbox mb-2 block text-3xl text-slate-400"></i>
+                            <div class="text-sm font-semibold text-slate-700 dark:text-slate-200">No active subscriptions registered yet</div>
+                            <p class="mt-1 mb-4 text-xs text-slate-500 dark:text-slate-400">Add recurring services manually or drop an invoice for automated AI extraction.</p>
+                            <div class="flex justify-center gap-2">
+                                <a href="{{ route('subscriptions.create') }}#receiptScanner" class="ss-btn-sm ss-btn-outline-primary">
+                                    <i class="bi bi-file-earmark-medical"></i>Scan Receipt with AI
+                                </a>
+                                <a href="{{ route('subscriptions.create') }}" class="ss-btn-sm ss-btn-primary">
+                                    <i class="bi bi-plus-lg"></i>Add Manually
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
     </div>
 </div>
 @endsection
@@ -230,8 +231,8 @@
 
     function chartColors() {
         return {
-            text:    isDark() ? '#8b949e' : '#6c757d',
-            border:  isDark() ? '#161b22' : '#ffffff',
+            text: isDark() ? '#94a3b8' : '#64748b',
+            border: isDark() ? '#131a29' : '#ffffff',
         };
     }
 
@@ -271,7 +272,6 @@
 
     buildDonut();
 
-    // Rebuild chart when theme switches
     var observer = new MutationObserver(function(mutations) {
         mutations.forEach(function(m) {
             if (m.attributeName === 'data-bs-theme') buildDonut();

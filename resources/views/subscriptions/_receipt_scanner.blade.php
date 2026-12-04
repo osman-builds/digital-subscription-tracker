@@ -1,105 +1,105 @@
 {{-- Ephemeral In-Memory Multimodal Vision AI Receipt & PDF Scanner (Zero Disk / Zero DB Blob) --}}
-<div id="receiptScanner" class="card border-0 shadow-sm mb-4" style="border-left: 4px solid #6366f1 !important;">
-    <div class="card-body p-3 p-sm-4">
-        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
-            <div>
-                <h5 class="fw-bold mb-1">
-                    <i class="bi bi-file-earmark-medical text-primary me-2"></i>AI Receipt &amp; PDF Auto-Scanner
-                </h5>
-                <p class="text-muted small mb-0">
-                    Upload a billing screenshot, photo, or PDF invoice to auto-fill your subscription details and check for price changes. Files are never stored.
-                </p>
-            </div>
-            <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25">
-                <i class="bi bi-shield-check me-1"></i>Private · Not Stored
-            </span>
+<div id="receiptScanner" class="ss-card mb-5 border-l-4 border-l-indigo-500 p-5">
+    <div class="mb-3 flex flex-wrap items-start justify-between gap-2">
+        <div>
+            <h2 class="flex items-center gap-2 text-base font-bold text-slate-900 dark:text-white">
+                <i class="bi bi-file-earmark-medical text-indigo-500"></i><span>AI Receipt &amp; PDF Auto-Scanner</span>
+            </h2>
+            <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                Upload a billing screenshot, photo, or PDF invoice to auto-fill your subscription details and check for price changes. Files are never stored.
+            </p>
         </div>
+        <span class="ss-badge border border-emerald-500/30 bg-emerald-500/12 text-emerald-700 dark:text-emerald-300">
+            <i class="bi bi-shield-check"></i>Private · Not Stored
+        </span>
+    </div>
 
-        <div class="d-flex flex-wrap align-items-center gap-2">
-            <input type="file" id="receiptFileInput" class="form-control form-control-sm" style="max-width: 340px; width: 100%;"
-                   accept="image/jpeg,image/png,image/webp,application/pdf"
-                   aria-label="Upload subscription receipt image or PDF">
-            <button type="button" id="btnScanReceipt" class="btn btn-primary btn-sm px-3">
-                <i class="bi bi-stars me-1"></i>Scan &amp; Pre-Fill
+    <div class="flex flex-wrap items-center gap-2.5">
+        <input type="file" id="receiptFileInput"
+               class="block w-full max-w-xs cursor-pointer rounded-xl border border-slate-300 bg-white text-xs text-slate-600 file:mr-3 file:border-0 file:bg-indigo-50 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-indigo-700 hover:file:bg-indigo-100 dark:border-slate-700 dark:bg-[#0d1320] dark:text-slate-300 dark:file:bg-indigo-500/20 dark:file:text-indigo-300"
+               accept="image/jpeg,image/png,image/webp,application/pdf"
+               aria-label="Upload subscription receipt image or PDF">
+        <button type="button" id="btnScanReceipt" class="ss-btn ss-btn-primary py-2 text-xs">
+            <i class="bi bi-stars"></i><span>Scan &amp; Pre-Fill</span>
+        </button>
+        @if(auth()->user()?->isSandbox())
+            <button type="button" id="btnSandboxDemoScan" class="ss-btn ss-btn-outline-primary py-2 text-xs">
+                <i class="bi bi-play-circle"></i><span>Try Sample Receipt</span>
             </button>
-            @if(auth()->user()?->isSandbox())
-                <button type="button" id="btnSandboxDemoScan" class="btn btn-outline-primary btn-sm px-3">
-                    <i class="bi bi-play-circle me-1"></i>Try Sample Receipt
-                </button>
-            @endif
-            <span id="scannerSpinner" class="small text-primary d-none">
-                <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>Analyzing receipt...
+        @endif
+        <span id="scannerSpinner" class="hidden inline-flex items-center gap-1.5 text-xs font-medium text-indigo-600 dark:text-indigo-400">
+            <span class="h-3.5 w-3.5 animate-spin rounded-full border-2 border-indigo-500 border-t-transparent" aria-hidden="true"></span>
+            <span>Analyzing receipt...</span>
+        </span>
+    </div>
+    <p class="mt-2 text-xs text-slate-500 dark:text-slate-400">Allowed: JPG, PNG, WebP, or PDF up to 4 MB. Personal card numbers and addresses are automatically excluded.</p>
+
+    {{-- Error Alert --}}
+    <div id="scanErrorAlert" class="mt-3 hidden rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-xs font-medium text-rose-700 dark:text-rose-300" role="alert"></div>
+
+    {{-- Duplicate Receipt Guard Alert --}}
+    <div id="scanDuplicateAlert" class="mt-3 hidden rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-800 dark:text-amber-200" role="alert">
+        <i class="bi bi-exclamation-triangle-fill mr-1 text-amber-500"></i>
+        <strong>Duplicate Receipt Detected:</strong>
+        <span id="scanDuplicateText"></span>
+    </div>
+
+    {{-- Verified HITL Result Banner --}}
+    <div id="scanSuccessBanner" class="mt-3 hidden rounded-2xl border border-emerald-500/35 bg-emerald-500/10 p-4 text-xs text-emerald-900 dark:text-emerald-100" aria-live="polite">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1.5">
+                <i class="bi bi-check-circle-fill text-emerald-500"></i>
+                <strong>Receipt Extracted — Review &amp; Accept to Save</strong>
+                <span id="scanModelBadge" class="ss-badge bg-slate-900/15 text-slate-700 dark:bg-white/15 dark:text-slate-200"></span>
+            </div>
+            <span id="scanConfidenceBadge" class="ss-badge bg-emerald-600 text-white">Confidence: --%</span>
+        </div>
+
+        <div id="scanExtractedSummary" class="mt-2.5 flex flex-wrap gap-x-4 gap-y-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-slate-800 dark:border-slate-700 dark:bg-[#0d1320] dark:text-slate-200"></div>
+        <div id="scanFieldBadges" class="mt-2 flex flex-wrap gap-1.5"></div>
+
+        <div class="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-emerald-500/25 pt-3">
+            <span class="text-slate-600 dark:text-slate-300">
+                <i class="bi bi-shield-check mr-1 text-emerald-500"></i>Form auto-filled below. Nothing is saved until you accept.
             </span>
-        </div>
-        <div class="form-text mt-1">Allowed: JPG, PNG, WebP, or PDF up to 4 MB. Personal card numbers and addresses are automatically excluded.</div>
-
-        {{-- Error Alert --}}
-        <div id="scanErrorAlert" class="alert alert-danger py-2 px-3 mt-3 mb-0 small d-none" role="alert"></div>
-
-        {{-- Duplicate Receipt Guard Alert --}}
-        <div id="scanDuplicateAlert" class="alert alert-warning py-2 px-3 mt-3 mb-0 small d-none" role="alert">
-            <i class="bi bi-exclamation-triangle-fill me-1"></i>
-            <strong>Duplicate Receipt Detected:</strong>
-            <span id="scanDuplicateText"></span>
-        </div>
-
-        {{-- Verified HITL Result Banner --}}
-        <div id="scanSuccessBanner" class="alert alert-success py-3 px-3 mt-3 mb-0 small d-none" aria-live="polite">
-            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-                <div>
-                    <i class="bi bi-check-circle-fill me-1"></i>
-                    <strong>Receipt Extracted — Review &amp; Accept to Save</strong>
-                    <span id="scanModelBadge" class="badge bg-dark bg-opacity-25 ms-1"></span>
-                </div>
-                <span id="scanConfidenceBadge" class="badge bg-success">Confidence: --%</span>
+            <div class="flex flex-wrap items-center gap-2">
+                <button type="button" id="btnAcceptAndSaveScan" class="ss-btn-sm bg-emerald-600 px-3 py-1.5 text-white hover:bg-emerald-500">
+                    <i class="bi bi-check2-circle"></i><span>Accept &amp; Save Subscription</span>
+                </button>
+                <button type="button" id="btnReviewScanForm" class="ss-btn-sm ss-btn-secondary py-1.5">
+                    <i class="bi bi-pencil-square"></i><span>Edit Details Below</span>
+                </button>
+                <button type="button" id="btnDiscardScan" class="px-1.5 py-1 text-xs font-semibold text-rose-600 hover:text-rose-500 dark:text-rose-400 cursor-pointer">
+                    Discard
+                </button>
             </div>
-            <div id="scanExtractedSummary" class="mt-2 p-2 rounded bg-body-tertiary border d-flex flex-wrap gap-3 text-body"></div>
-            <div id="scanFieldBadges" class="d-flex flex-wrap gap-2 mt-2"></div>
-            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-3 pt-2 border-top border-success border-opacity-25">
-                <span class="text-muted">
-                    <i class="bi bi-shield-check me-1"></i>Form auto-filled below. Nothing is saved until you accept.
+        </div>
+    </div>
+
+    {{-- Matched Existing Subscription Action Card --}}
+    <div id="scanMatchedCard" class="mt-3 hidden rounded-2xl border border-amber-500/40 bg-amber-500/8 p-4">
+        <div class="mb-2 flex flex-wrap items-start justify-between gap-3">
+            <div>
+                <span class="ss-badge mb-1 bg-amber-400 text-slate-950">
+                    <i class="bi bi-arrow-left-right"></i>Existing Subscription Match
                 </span>
-                <div class="d-flex flex-wrap align-items-center gap-2">
-                    <button type="button" id="btnAcceptAndSaveScan" class="btn btn-success btn-sm fw-semibold px-3">
-                        <i class="bi bi-check2-circle me-1"></i>Accept &amp; Save Subscription
-                    </button>
-                    <button type="button" id="btnReviewScanForm" class="btn btn-outline-secondary btn-sm">
-                        <i class="bi bi-pencil-square me-1"></i>Edit Details Below
-                    </button>
-                    <button type="button" id="btnDiscardScan" class="btn btn-link btn-sm text-danger text-decoration-none px-1">
-                        Discard
-                    </button>
-                </div>
+                <h3 class="text-sm font-bold text-slate-900 dark:text-white" id="scanMatchedTitle">Matched Subscription</h3>
+                <p class="text-xs text-slate-600 dark:text-slate-300" id="scanMatchedSubtitle"></p>
             </div>
+            <form id="scanApplyExistingForm" method="POST" action="#">
+                @csrf
+                <input type="hidden" name="amount" id="applyAmount">
+                <input type="hidden" name="currency" id="applyCurrency">
+                <input type="hidden" name="billing_cycle" id="applyCycle">
+                <input type="hidden" name="next_billing_date" id="applyNextDate">
+                <input type="hidden" name="ai_audit_id" id="applyAuditId">
+                <input type="hidden" name="input_source" id="applyInputSource" value="ai_pdf">
+                <button type="submit" class="ss-btn-sm bg-amber-400 px-3 py-2 text-slate-950 hover:bg-amber-300">
+                    <i class="bi bi-check2-all"></i><span>Accept &amp; Update Existing Subscription</span>
+                </button>
+            </form>
         </div>
-
-        {{-- Matched Existing Subscription Action Card (Price Hike / Renewal Update) --}}
-        <div id="scanMatchedCard" class="card bg-body-tertiary border border-warning border-opacity-50 mt-3 d-none">
-            <div class="card-body p-3">
-                <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
-                    <div>
-                        <span class="badge bg-warning text-dark mb-1">
-                            <i class="bi bi-arrow-left-right me-1"></i>Existing Subscription Match
-                        </span>
-                        <h6 class="fw-bold mb-0" id="scanMatchedTitle">Matched Subscription</h6>
-                        <small class="text-muted" id="scanMatchedSubtitle"></small>
-                    </div>
-                    <form id="scanApplyExistingForm" method="POST" action="#">
-                        @csrf
-                        <input type="hidden" name="amount" id="applyAmount">
-                        <input type="hidden" name="currency" id="applyCurrency">
-                        <input type="hidden" name="billing_cycle" id="applyCycle">
-                        <input type="hidden" name="next_billing_date" id="applyNextDate">
-                        <input type="hidden" name="ai_audit_id" id="applyAuditId">
-                        <input type="hidden" name="input_source" id="applyInputSource" value="ai_pdf">
-                        <button type="submit" class="btn btn-warning btn-sm fw-semibold text-dark">
-                            <i class="bi bi-check2-all me-1"></i>Accept &amp; Update Existing Subscription
-                        </button>
-                    </form>
-                </div>
-                <small class="text-muted">Or click <strong>Accept &amp; Save Subscription</strong> above / edit below to save as a separate subscription.</small>
-            </div>
-        </div>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Or click <strong>Accept &amp; Save Subscription</strong> above / edit below to save as a separate subscription.</p>
     </div>
 </div>
 
@@ -131,35 +131,31 @@ document.addEventListener('DOMContentLoaded', function () {
     const csrfToken = @json(csrf_token());
 
     function resetAlerts() {
-        errorAlert.classList.add('d-none');
-        duplicateAlert.classList.add('d-none');
-        successBanner.classList.add('d-none');
-        matchedCard.classList.add('d-none');
+        errorAlert.classList.add('hidden');
+        duplicateAlert.classList.add('hidden');
+        successBanner.classList.add('hidden');
+        matchedCard.classList.add('hidden');
         fieldBadges.innerHTML = '';
-        if (extractedSummary) {
-            extractedSummary.innerHTML = '';
-        }
+        if (extractedSummary) extractedSummary.innerHTML = '';
     }
 
     function setLoading(loading) {
         btnScan.disabled = loading;
-        if (btnSandboxDemo) {
-            btnSandboxDemo.disabled = loading;
-        }
-        spinner.classList.toggle('d-none', !loading);
+        if (btnSandboxDemo) btnSandboxDemo.disabled = loading;
+        spinner.classList.toggle('hidden', !loading);
     }
 
     function highlightField(el) {
         if (!el) return;
-        el.classList.add('border-primary');
-        setTimeout(() => el.classList.remove('border-primary'), 4000);
+        el.classList.add('ring-2', 'ring-indigo-500');
+        setTimeout(() => el.classList.remove('ring-2', 'ring-indigo-500'), 4000);
     }
 
     function appendSummaryItem(label, value) {
         if (!extractedSummary || !value) return;
         const item = document.createElement('div');
         const lbl = document.createElement('span');
-        lbl.className = 'text-muted me-1';
+        lbl.className = 'mr-1 text-slate-500 dark:text-slate-400';
         lbl.textContent = label + ':';
         const val = document.createElement('strong');
         val.textContent = value;
@@ -215,7 +211,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (descEl) { descEl.value = ex.description || ''; }
         if (trialEl) {
             trialEl.checked = Boolean(ex.is_trial);
-            if (trialWrap) trialWrap.classList.toggle('d-none', !trialEl.checked);
+            if (trialWrap) trialWrap.classList.toggle('hidden', !trialEl.checked);
         }
         if (trialDateEl) { trialDateEl.value = ex.trial_ends_at || ''; }
         if (sourceEl && data.input_source) { sourceEl.value = data.input_source; }
@@ -234,12 +230,8 @@ document.addEventListener('DOMContentLoaded', function () {
             appendSummaryItem('Amount', (ex.currency || '') + ' ' + (ex.amount || '0.00'));
             appendSummaryItem('Cycle', cycleLabels[ex.billing_cycle] || ex.billing_cycle || 'Monthly');
             appendSummaryItem('Next Renewal', ex.next_billing_date || '—');
-            if (ex.category_name) {
-                appendSummaryItem('Category', ex.category_name);
-            }
-            if (ex.is_trial) {
-                appendSummaryItem('Trial Ends', ex.trial_ends_at || 'Yes');
-            }
+            if (ex.category_name) appendSummaryItem('Category', ex.category_name);
+            if (ex.is_trial) appendSummaryItem('Trial Ends', ex.trial_ends_at || 'Yes');
         }
 
         modelBadge.textContent = data.sandbox_simulated ? 'Demo Sample' : (data.model_used || 'SubShield AI');
@@ -248,11 +240,11 @@ document.addEventListener('DOMContentLoaded', function () {
         const fieldConf = ex.field_confidence || {};
         Object.keys(fieldConf).forEach(function (fieldKey) {
             const pill = document.createElement('span');
-            pill.className = 'badge bg-light text-dark border';
+            pill.className = 'ss-badge border border-slate-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200';
             pill.textContent = fieldKey.replace(/_/g, ' ') + ': ' + fieldConf[fieldKey] + '%';
             fieldBadges.appendChild(pill);
         });
-        successBanner.classList.remove('d-none');
+        successBanner.classList.remove('hidden');
 
         if (data.matched_subscription) {
             const m = data.matched_subscription;
@@ -272,7 +264,7 @@ document.addEventListener('DOMContentLoaded', function () {
             document.getElementById('applyNextDate').value = ex.next_billing_date;
             document.getElementById('applyAuditId').value = data.audit_id ? String(data.audit_id) : '';
             document.getElementById('applyInputSource').value = data.input_source || 'ai_pdf';
-            matchedCard.classList.remove('d-none');
+            matchedCard.classList.remove('hidden');
         }
     }
 
@@ -283,7 +275,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 return;
             }
             btnAcceptAndSave.disabled = true;
-            btnAcceptAndSave.innerHTML = '<span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>Saving...';
+            btnAcceptAndSave.innerHTML = '<span class="inline-block h-3.5 w-3.5 animate-spin rounded-full border-2 border-white border-t-transparent" aria-hidden="true"></span><span>Saving...</span>';
             createForm.submit();
         });
     }
@@ -292,9 +284,7 @@ document.addEventListener('DOMContentLoaded', function () {
         btnReviewForm.addEventListener('click', function () {
             createForm.scrollIntoView({ behavior: 'smooth', block: 'start' });
             const nameEl = document.getElementById('sub_name');
-            if (nameEl) {
-                setTimeout(() => nameEl.focus(), 300);
-            }
+            if (nameEl) setTimeout(() => nameEl.focus(), 300);
         });
     }
 
@@ -344,7 +334,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         if (!file && !allowEmptyForSandbox) {
             errorAlert.textContent = 'Please select a receipt image (JPG/PNG/WebP) or PDF invoice first.';
-            errorAlert.classList.remove('d-none');
+            errorAlert.classList.remove('hidden');
             return;
         }
 
@@ -373,7 +363,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     || data.message
                     || 'Receipt scan failed.';
                 errorAlert.textContent = msg;
-                errorAlert.classList.remove('d-none');
+                errorAlert.classList.remove('hidden');
                 return;
             }
 
@@ -382,25 +372,21 @@ document.addEventListener('DOMContentLoaded', function () {
                     ? ' This exact receipt was already verified for "' + data.existing_subscription_name + '".'
                     : ' This exact receipt was already verified earlier.';
                 duplicateText.textContent = target + ' AI scan was skipped to protect your quota.';
-                duplicateAlert.classList.remove('d-none');
+                duplicateAlert.classList.remove('hidden');
                 return;
             }
 
             applyExtractedToForm(data);
         } catch (err) {
             errorAlert.textContent = 'Network or server error while analyzing receipt. Please enter fields manually.';
-            errorAlert.classList.remove('d-none');
+            errorAlert.classList.remove('hidden');
         } finally {
             setLoading(false);
         }
     }
 
-    if (btnScan) {
-        btnScan.addEventListener('click', () => runScan(false));
-    }
-    if (btnSandboxDemo) {
-        btnSandboxDemo.addEventListener('click', () => runScan(true));
-    }
+    if (btnScan) btnScan.addEventListener('click', () => runScan(false));
+    if (btnSandboxDemo) btnSandboxDemo.addEventListener('click', () => runScan(true));
 });
 </script>
 @endpush

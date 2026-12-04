@@ -3,297 +3,277 @@
 @section('title', 'Subscriptions – SubShield')
 
 @section('content')
-<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
-    <h1 class="h4 mb-0 fw-bold">Subscriptions</h1>
-    <div class="d-flex align-items-center flex-wrap gap-2">
-        <div class="dropdown">
-            <button class="btn btn-outline-secondary dropdown-toggle d-flex align-items-center gap-1 shadow-sm" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Export subscriptions data">
-                <i class="bi bi-download"></i>Export
+<div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+    <h1 class="text-xl font-bold tracking-tight text-slate-900 dark:text-white">Subscriptions</h1>
+    <div class="flex flex-wrap items-center gap-2">
+        {{-- CSP-Safe Alpine Export Dropdown --}}
+        <div x-data="disclosure" @click.outside="hide" class="relative">
+            <button type="button" @click="toggle" title="Export subscriptions data" class="ss-btn ss-btn-secondary py-2 text-xs">
+                <i class="bi bi-download"></i><span>Export</span><i class="bi bi-chevron-down text-[10px]"></i>
             </button>
-            <ul class="dropdown-menu dropdown-menu-end shadow-sm">
-                <li>
-                    <a class="dropdown-item d-flex align-items-center gap-2" href="{{ route('subscriptions.export') }}">
-                        <i class="bi bi-filetype-csv text-success fs-6"></i>
-                        <div>
-                            <div class="fw-semibold small">Export CSV</div>
-                            <div class="text-muted" style="font-size: 0.72rem;">Arranged spreadsheet table</div>
-                        </div>
-                    </a>
-                </li>
-                <li><hr class="dropdown-divider my-1"></li>
-                <li>
-                    <a class="dropdown-item d-flex align-items-center gap-2" href="{{ route('subscriptions.export_pdf') }}" target="_blank">
-                        <i class="bi bi-file-earmark-pdf text-danger fs-6"></i>
-                        <div>
-                            <div class="fw-semibold small">Export PDF / Print</div>
-                            <div class="text-muted" style="font-size: 0.72rem;">Printable A4 landscape audit</div>
-                        </div>
-                    </a>
-                </li>
-            </ul>
+            <div x-show="open" x-cloak
+                 class="absolute right-0 z-30 mt-1.5 w-60 overflow-hidden rounded-xl border border-slate-200 bg-white py-1 shadow-xl dark:border-slate-700 dark:bg-[#131a29]">
+                <a href="{{ route('subscriptions.export') }}"
+                   class="flex items-center gap-3 px-3.5 py-2.5 transition hover:bg-slate-50 dark:hover:bg-slate-800/70">
+                    <i class="bi bi-filetype-csv text-lg text-emerald-500"></i>
+                    <div>
+                        <div class="text-xs font-semibold text-slate-900 dark:text-white">Export CSV</div>
+                        <div class="text-[11px] text-slate-500 dark:text-slate-400">Arranged spreadsheet table</div>
+                    </div>
+                </a>
+                <div class="my-1 border-t border-slate-100 dark:border-slate-800"></div>
+                <a href="{{ route('subscriptions.export_pdf') }}" target="_blank"
+                   class="flex items-center gap-3 px-3.5 py-2.5 transition hover:bg-slate-50 dark:hover:bg-slate-800/70">
+                    <i class="bi bi-file-earmark-pdf text-lg text-rose-500"></i>
+                    <div>
+                        <div class="text-xs font-semibold text-slate-900 dark:text-white">Export PDF / Print</div>
+                        <div class="text-[11px] text-slate-500 dark:text-slate-400">Printable A4 landscape audit</div>
+                    </div>
+                </a>
+            </div>
         </div>
-        <a href="{{ route('subscriptions.create') }}" class="btn btn-primary d-flex align-items-center gap-1 shadow-sm">
-            <i class="bi bi-plus-lg"></i>Add Subscription
+
+        <a href="{{ route('subscriptions.create') }}" class="ss-btn ss-btn-primary py-2 text-xs">
+            <i class="bi bi-plus-lg"></i><span>Add Subscription</span>
         </a>
     </div>
 </div>
 
 {{-- Filters --}}
-<div class="card border-0 shadow-sm mb-4">
-    <div class="card-body py-3">
-        <form method="GET" action="{{ route('subscriptions.index') }}" class="row g-2 align-items-end">
-            <div class="col-12 col-md-4">
-                <label for="filter_search" class="visually-hidden">Search Subscriptions</label>
-                <input type="text" id="filter_search" name="search" class="form-control" placeholder="Search by name…"
-                       value="{{ request('search') }}">
-            </div>
-            <div class="col-6 col-md-3">
-                <label for="filter_status" class="visually-hidden">Filter by Status</label>
-                <select id="filter_status" name="status" class="form-select">
-                    <option value="">All Statuses</option>
-                    <option value="active"    {{ request('status') === 'active'    ? 'selected' : '' }}>Active</option>
-                    <option value="inactive"  {{ request('status') === 'inactive'  ? 'selected' : '' }}>Inactive</option>
-                    <option value="cancelled" {{ request('status') === 'cancelled' ? 'selected' : '' }}>Cancelled</option>
-                </select>
-            </div>
-            <div class="col-6 col-md-3">
-                <label for="filter_category_id" class="visually-hidden">Filter by Category</label>
-                <select id="filter_category_id" name="category_id" class="form-select">
-                    <option value="">All Categories</option>
-                    @foreach($categories as $cat)
-                        <option value="{{ $cat->id }}" {{ request('category_id') == $cat->id ? 'selected' : '' }}>
-                            {{ $cat->name }}
-                        </option>
-                    @endforeach
-                </select>
-            </div>
-            <div class="col-12 col-md-2 d-flex gap-2">
-                <button type="submit" class="btn btn-primary flex-grow-1"><i class="bi bi-search me-1"></i>Filter</button>
-                <a href="{{ route('subscriptions.index') }}" class="btn btn-outline-secondary" aria-label="Reset filters" title="Reset filters"><i class="bi bi-x-lg"></i></a>
-            </div>
-        </form>
-    </div>
+<div class="ss-card mb-5 p-4">
+    <form method="GET" action="{{ route('subscriptions.index') }}" class="grid gap-2.5 sm:grid-cols-2 md:grid-cols-12">
+        <div class="sm:col-span-2 md:col-span-4">
+            <label for="filter_search" class="sr-only">Search Subscriptions</label>
+            <input type="text" id="filter_search" name="search" placeholder="Search by name…"
+                   value="{{ request('search') }}" class="ss-input py-2">
+        </div>
+        <div class="md:col-span-3">
+            <label for="filter_status" class="sr-only">Filter by Status</label>
+            <select id="filter_status" name="status" class="ss-select py-2">
+                <option value="">All Statuses</option>
+                <option value="active"    {{ request('status') === 'active'    ? 'selected' : '' }}>Active</option>
+                <option value="inactive"  {{ request('status') === 'inactive'  ? 'selected' : '' }}>Inactive</option>
+                <option value="cancelled" {{ request('status') === 'cancelled' ? 'selected' : '' }}>Cancelled</option>
+            </select>
+        </div>
+        <div class="md:col-span-3">
+            <label for="filter_category_id" class="sr-only">Filter by Category</label>
+            <select id="filter_category_id" name="category_id" class="ss-select py-2">
+                <option value="">All Categories</option>
+                @foreach($categories as $cat)
+                    <option value="{{ $cat->id }}" {{ request('category_id') == $cat->id ? 'selected' : '' }}>
+                        {{ $cat->name }}
+                    </option>
+                @endforeach
+            </select>
+        </div>
+        <div class="flex gap-2 sm:col-span-2 md:col-span-2">
+            <button type="submit" class="ss-btn ss-btn-primary flex-1 py-2 text-xs">
+                <i class="bi bi-search"></i><span>Filter</span>
+            </button>
+            <a href="{{ route('subscriptions.index') }}" class="ss-btn ss-btn-secondary px-3 py-2 text-xs" aria-label="Reset filters" title="Reset filters">
+                <i class="bi bi-x-lg"></i>
+            </a>
+        </div>
+    </form>
 </div>
 
-{{-- Subscriptions list: Native Mobile Cards + Desktop Table --}}
-<div class="d-md-none d-flex flex-column gap-2 mb-3">
+{{-- Mobile Native Cards --}}
+<div class="mb-4 flex flex-col gap-3 md:hidden">
     @forelse($subscriptions as $sub)
         @php $days = $sub->daysUntilRenewal(); @endphp
-        <div class="mobile-sub-card p-3 shadow-sm">
-            <div class="d-flex align-items-start gap-2 mb-2">
-                <div class="flex-shrink-0 pt-1">
-                    <x-brand-logo :subscription="$sub" :size="38" rounded="rounded-2" />
+        <div class="mobile-sub-card p-3.5">
+            <div class="mb-2.5 flex items-start gap-2.5">
+                <div class="shrink-0 pt-0.5">
+                    <x-brand-logo :subscription="$sub" :size="38" rounded="rounded-xl" />
                 </div>
-                <div class="flex-grow-1 min-w-0">
-                    <div class="d-flex align-items-center gap-1 min-w-0">
-                        <a href="{{ route('subscriptions.show', $sub) }}" class="fw-bold text-body text-decoration-none text-truncate">{{ $sub->name }}</a>
+                <div class="min-w-0 flex-1">
+                    <div class="flex min-w-0 items-center gap-1.5">
+                        <a href="{{ route('subscriptions.show', $sub) }}" class="truncate text-sm font-bold text-slate-900 dark:text-white">{{ $sub->name }}</a>
                         @if($sub->is_trial)
-                            <span class="badge bg-warning text-dark flex-shrink-0" style="font-size: 0.66rem;"><i class="bi bi-gift me-1"></i>Trial</span>
+                            <span class="ss-badge shrink-0 bg-amber-400 text-slate-950"><i class="bi bi-gift"></i>Trial</span>
                         @endif
                     </div>
                     @if($sub->description)
-                        <div class="text-muted small text-truncate">{{ $sub->description }}</div>
+                        <div class="mt-0.5 truncate text-xs text-slate-500 dark:text-slate-400">{{ $sub->description }}</div>
                     @endif
                 </div>
-                <div class="text-end flex-shrink-0 ms-1">
-                    <div class="fw-bold text-nowrap" style="font-size: 0.92rem;">{{ $sub->currency }} {{ number_format($sub->amount, 2) }}</div>
+                <div class="ml-1 shrink-0 text-right">
+                    <div class="text-sm font-bold whitespace-nowrap text-slate-900 dark:text-white">{{ $sub->currency }} {{ number_format($sub->amount, 2) }}</div>
                     @if($sub->currency !== ($baseCurrency ?? 'MYR'))
-                        <small class="text-success d-block text-nowrap" style="font-size: 0.72rem;">≈ {{ $currencySymbol ?? 'RM' }} {{ number_format($sub->effectiveAmountIn($baseCurrency ?? 'MYR'), 2) }}</small>
+                        <div class="text-[11px] font-medium whitespace-nowrap text-emerald-600 dark:text-emerald-400">
+                            ≈ {{ $currencySymbol ?? 'RM' }} {{ number_format($sub->effectiveAmountIn($baseCurrency ?? 'MYR'), 2) }}
+                        </div>
                     @endif
                 </div>
             </div>
 
-            <div class="d-flex align-items-center flex-wrap gap-1 mb-2 pb-2 border-bottom">
+            <div class="mb-2.5 flex flex-wrap items-center gap-1.5 border-b border-slate-100 pb-2.5 dark:border-slate-800/80">
                 @if($sub->category)
-                    <span class="badge rounded-pill" style="background: {{ $sub->category->color }}20; color: {{ $sub->category->color }}; border: 1px solid {{ $sub->category->color }}45; font-size: 0.7rem;">
+                    <span class="ss-badge" style="background: {{ $sub->category->color }}20; color: {{ $sub->category->color }}; border: 1px solid {{ $sub->category->color }}45;">
                         {{ $sub->category->name }}
                     </span>
                 @endif
-                <span class="badge bg-light text-dark border" style="font-size: 0.7rem;">{{ $sub->billingCycleLabel() }}</span>
+                <span class="ss-badge border border-slate-200 bg-slate-100 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">{{ $sub->billingCycleLabel() }}</span>
                 @if($sub->status === 'active')
-                    <span class="badge bg-success" style="font-size: 0.7rem;">Active</span>
+                    <span class="ss-badge bg-emerald-600 text-white">Active</span>
                 @elseif($sub->status === 'inactive')
-                    <span class="badge bg-secondary" style="font-size: 0.7rem;">Inactive</span>
+                    <span class="ss-badge bg-slate-500 text-white">Inactive</span>
                 @else
-                    <span class="badge bg-danger" style="font-size: 0.7rem;">Cancelled</span>
+                    <span class="ss-badge bg-rose-600 text-white">Cancelled</span>
                 @endif
-                <span class="ms-auto small text-muted text-nowrap" style="font-size: 0.74rem;">
-                    <i class="bi bi-calendar-event me-1"></i>{{ $sub->next_billing_date->format('M d') }}
+                <span class="ml-auto flex items-center gap-1 text-xs whitespace-nowrap text-slate-500 dark:text-slate-400">
+                    <i class="bi bi-calendar-event"></i>{{ $sub->next_billing_date->format('M d') }}
                     @if($days >= 0 && $days <= 7 && $sub->status === 'active')
-                        <span class="badge bg-warning text-dark ms-1">{{ $days === 0 ? 'Today' : ($days === 1 ? '1d' : "{$days}d") }}</span>
+                        <span class="ss-badge ml-0.5 bg-amber-400 text-slate-950">{{ $days === 0 ? 'Today' : ($days === 1 ? '1d' : "{$days}d") }}</span>
                     @endif
                 </span>
             </div>
 
-            <div class="d-flex align-items-center gap-2">
+            <div class="flex items-center gap-2">
                 @if($sub->status === 'active')
-                    <form action="{{ route('subscriptions.renew', $sub) }}" method="POST" class="flex-grow-1 m-0">
+                    <form action="{{ route('subscriptions.renew', $sub) }}" method="POST" class="flex-1">
                         @csrf
-                        <button type="submit" class="btn btn-sm btn-outline-success w-100 py-1">
-                            <i class="bi bi-arrow-repeat me-1"></i>Paid
+                        <button type="submit" class="ss-btn-sm ss-btn-success w-full py-1.5">
+                            <i class="bi bi-arrow-repeat"></i><span>Paid</span>
                         </button>
                     </form>
                 @endif
-                <a href="{{ route('subscriptions.show', $sub) }}" class="btn btn-sm btn-outline-secondary flex-grow-1 py-1">
-                    <i class="bi bi-eye me-1"></i>View
+                <a href="{{ route('subscriptions.show', $sub) }}" class="ss-btn-sm ss-btn-secondary flex-1 py-1.5">
+                    <i class="bi bi-eye"></i><span>View</span>
                 </a>
-                <a href="{{ route('subscriptions.edit', $sub) }}" class="btn btn-sm btn-outline-primary flex-grow-1 py-1">
-                    <i class="bi bi-pencil me-1"></i>Edit
+                <a href="{{ route('subscriptions.edit', $sub) }}" class="ss-btn-sm ss-btn-outline-primary flex-1 py-1.5">
+                    <i class="bi bi-pencil"></i><span>Edit</span>
                 </a>
                 @if($sub->cancellation_url)
                     <a href="{{ $sub->cancellation_url }}" target="_blank" rel="noopener noreferrer"
-                       class="btn btn-sm btn-outline-warning py-1 px-2" title="Direct Cancellation Page" aria-label="Cancel subscription">
+                       class="ss-btn-sm ss-btn-outline-warning px-2.5 py-1.5" title="Direct Cancellation Page" aria-label="Cancel subscription">
                         <i class="bi bi-box-arrow-up-right"></i>
                     </a>
                 @endif
-                <form action="{{ route('subscriptions.destroy', $sub) }}" method="POST" class="m-0"
-                      data-confirm="Delete {{ $sub->name }}?">
+                <form action="{{ route('subscriptions.destroy', $sub) }}" method="POST" data-confirm="Delete {{ $sub->name }}?">
                     @csrf @method('DELETE')
-                    <button type="submit" class="btn btn-sm btn-outline-danger py-1 px-2" title="Delete" aria-label="Delete {{ $sub->name }}">
+                    <button type="submit" class="ss-btn-sm ss-btn-outline-danger px-2.5 py-1.5" title="Delete" aria-label="Delete {{ $sub->name }}">
                         <i class="bi bi-trash"></i>
                     </button>
                 </form>
             </div>
         </div>
     @empty
-        <div class="card border-0 shadow-sm">
-            <div class="card-body text-center py-5 text-muted">
-                <i class="bi bi-inbox fs-1 d-block mb-2"></i>
-                No subscriptions found.
-                <a href="{{ route('subscriptions.create') }}" class="d-block mt-2">Add your first subscription</a>
-            </div>
+        <div class="ss-card py-12 text-center text-xs text-slate-500 dark:text-slate-400">
+            <i class="bi bi-inbox mb-2 block text-3xl text-slate-400"></i>
+            No subscriptions found.
+            <a href="{{ route('subscriptions.create') }}" class="mt-2 block font-semibold text-indigo-600 hover:text-indigo-500">Add your first subscription</a>
         </div>
     @endforelse
 
     @if($subscriptions->hasPages())
-        <div class="mt-2 d-flex justify-content-center">
-            {{ $subscriptions->links() }}
-        </div>
+        <div class="mt-2">{{ $subscriptions->links() }}</div>
     @endif
 </div>
 
-<div class="card border-0 shadow-sm d-none d-md-block">
-    <div class="card-body p-0">
-        <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-                <thead class="table-light">
+{{-- Desktop Table --}}
+<div class="ss-card hidden overflow-hidden md:block">
+    <div class="overflow-x-auto">
+        <table class="ss-table">
+            <thead>
+                <tr>
+                    <th>Subscription</th>
+                    <th>Category</th>
+                    <th>Amount</th>
+                    <th>Cycle</th>
+                    <th>Next Billing</th>
+                    <th>Status</th>
+                    <th class="text-right">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse($subscriptions as $sub)
+                    @php $days = $sub->daysUntilRenewal(); @endphp
                     <tr>
-                        <th class="ps-4">Subscription</th>
-                        <th>Category</th>
-                        <th>Amount</th>
-                        <th>Cycle</th>
-                        <th>Next Billing</th>
-                        <th>Status</th>
-                        <th class="pe-4 text-end">Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @forelse($subscriptions as $sub)
-                        <tr>
-                            <td class="ps-4">
-                                <div class="d-flex align-items-center gap-2">
-                                    <div class="flex-shrink-0">
-                                        <x-brand-logo :subscription="$sub" :size="34" rounded="rounded-2" />
-                                    </div>
-                                    <div class="min-w-0">
-                                        <div class="fw-semibold">
-                                            {{ $sub->name }}
-                                            @if($sub->is_trial)
-                                                <span class="badge bg-warning text-dark ms-1" style="font-size: 0.72rem;">
-                                                    <i class="bi bi-gift me-1"></i>Trial
-                                                </span>
-                                            @endif
-                                        </div>
-                                        @if($sub->description)
-                                            <small class="text-muted">{{ Str::limit($sub->description, 40) }}</small>
+                        <td>
+                            <div class="flex items-center gap-3">
+                                <x-brand-logo :subscription="$sub" :size="34" rounded="rounded-lg" />
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-1.5 font-semibold text-slate-900 dark:text-white">
+                                        <span>{{ $sub->name }}</span>
+                                        @if($sub->is_trial)
+                                            <span class="ss-badge bg-amber-400 text-slate-950"><i class="bi bi-gift"></i>Trial</span>
                                         @endif
                                     </div>
+                                    @if($sub->description)
+                                        <div class="text-xs text-slate-500 dark:text-slate-400">{{ Str::limit($sub->description, 42) }}</div>
+                                    @endif
                                 </div>
-                            </td>
-                            <td>
-                                @if($sub->category)
-                                    <span class="badge rounded-pill" style="background: {{ $sub->category->color }}20; color: {{ $sub->category->color }}; border: 1px solid {{ $sub->category->color }}50; font-weight: 600;">
-                                        {{ $sub->category->name }}
-                                    </span>
-                                @else
-                                    <span class="text-muted small">—</span>
-                                @endif
-                            </td>
-                            <td>
-                                <div class="fw-semibold">{{ $sub->currency }} {{ number_format($sub->amount, 2) }}</div>
-                                @if($sub->currency !== ($baseCurrency ?? 'MYR'))
-                                    <small class="text-success">≈ {{ $currencySymbol ?? 'RM' }} {{ number_format($sub->effectiveAmountIn($baseCurrency ?? 'MYR'), 2) }}</small>
-                                @endif
-                            </td>
-                            <td><span class="badge bg-light text-dark border">{{ $sub->billingCycleLabel() }}</span></td>
-                            <td>
-                                {{ $sub->next_billing_date->format('M d, Y') }}
-                                @php $days = $sub->daysUntilRenewal(); @endphp
-                                @if($days >= 0 && $days <= 7 && $sub->status === 'active')
-                                    <span class="badge bg-warning text-dark ms-1">
-                                        {{ $days === 0 ? 'Today' : ($days === 1 ? 'Tomorrow' : "{$days}d") }}
-                                    </span>
-                                @endif
-                            </td>
-                            <td>
+                            </div>
+                        </td>
+                        <td>
+                            @if($sub->category)
+                                <span class="ss-badge" style="background: {{ $sub->category->color }}20; color: {{ $sub->category->color }}; border: 1px solid {{ $sub->category->color }}50;">
+                                    {{ $sub->category->name }}
+                                </span>
+                            @else
+                                <span class="text-slate-400">—</span>
+                            @endif
+                        </td>
+                        <td>
+                            <div class="font-semibold text-slate-900 dark:text-white">{{ $sub->currency }} {{ number_format($sub->amount, 2) }}</div>
+                            @if($sub->currency !== ($baseCurrency ?? 'MYR'))
+                                <div class="text-xs text-emerald-600 dark:text-emerald-400">≈ {{ $currencySymbol ?? 'RM' }} {{ number_format($sub->effectiveAmountIn($baseCurrency ?? 'MYR'), 2) }}</div>
+                            @endif
+                        </td>
+                        <td><span class="ss-badge border border-slate-200 bg-slate-100 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">{{ $sub->billingCycleLabel() }}</span></td>
+                        <td class="text-slate-600 dark:text-slate-300">
+                            {{ $sub->next_billing_date->format('M d, Y') }}
+                            @if($days >= 0 && $days <= 7 && $sub->status === 'active')
+                                <span class="ss-badge ml-1 bg-amber-400 text-slate-950">
+                                    {{ $days === 0 ? 'Today' : ($days === 1 ? 'Tomorrow' : "{$days}d") }}
+                                </span>
+                            @endif
+                        </td>
+                        <td>
+                            @if($sub->status === 'active')
+                                <span class="ss-badge bg-emerald-600 text-white">Active</span>
+                            @elseif($sub->status === 'inactive')
+                                <span class="ss-badge bg-slate-500 text-white">Inactive</span>
+                            @else
+                                <span class="ss-badge bg-rose-600 text-white">Cancelled</span>
+                            @endif
+                        </td>
+                        <td class="text-right">
+                            <div class="inline-flex items-center gap-1">
                                 @if($sub->status === 'active')
-                                    <span class="badge bg-success">Active</span>
-                                @elseif($sub->status === 'inactive')
-                                    <span class="badge bg-secondary">Inactive</span>
-                                @else
-                                    <span class="badge bg-danger">Cancelled</span>
-                                @endif
-                            </td>
-                            <td class="pe-4 text-end">
-                                @if($sub->status === 'active')
-                                    <form action="{{ route('subscriptions.renew', $sub) }}" method="POST" class="d-inline">
+                                    <form action="{{ route('subscriptions.renew', $sub) }}" method="POST" class="inline">
                                         @csrf
-                                        <button type="submit" class="btn btn-sm btn-outline-success me-1" title="Mark as Paid & Advance Cycle">
-                                            <i class="bi bi-arrow-repeat"></i>
-                                        </button>
+                                        <button type="submit" class="ss-btn-sm ss-btn-success px-2" title="Mark as Paid & Advance Cycle"><i class="bi bi-arrow-repeat"></i></button>
                                     </form>
                                 @endif
                                 @if($sub->cancellation_url)
-                                    <a href="{{ $sub->cancellation_url }}" target="_blank" rel="noopener noreferrer"
-                                       class="btn btn-sm btn-outline-warning me-1" title="Direct Cancellation Page">
-                                        <i class="bi bi-box-arrow-up-right"></i>
-                                    </a>
+                                    <a href="{{ $sub->cancellation_url }}" target="_blank" rel="noopener noreferrer" class="ss-btn-sm ss-btn-outline-warning px-2" title="Direct Cancellation Page"><i class="bi bi-box-arrow-up-right"></i></a>
                                 @endif
-                                <a href="{{ route('subscriptions.show', $sub) }}"
-                                   class="btn btn-sm btn-outline-secondary me-1" title="View">
-                                    <i class="bi bi-eye"></i>
-                                </a>
-                                <a href="{{ route('subscriptions.edit', $sub) }}"
-                                   class="btn btn-sm btn-outline-primary me-1" title="Edit">
-                                    <i class="bi bi-pencil"></i>
-                                </a>
-                                <form action="{{ route('subscriptions.destroy', $sub) }}" method="POST"
-                                      class="d-inline"
-                                      data-confirm="Delete {{ $sub->name }}?">
+                                <a href="{{ route('subscriptions.show', $sub) }}" class="ss-btn-sm ss-btn-secondary px-2" title="View"><i class="bi bi-eye"></i></a>
+                                <a href="{{ route('subscriptions.edit', $sub) }}" class="ss-btn-sm ss-btn-outline-primary px-2" title="Edit"><i class="bi bi-pencil"></i></a>
+                                <form action="{{ route('subscriptions.destroy', $sub) }}" method="POST" class="inline" data-confirm="Delete {{ $sub->name }}?">
                                     @csrf @method('DELETE')
-                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete">
-                                        <i class="bi bi-trash"></i>
-                                    </button>
+                                    <button type="submit" class="ss-btn-sm ss-btn-outline-danger px-2" title="Delete"><i class="bi bi-trash"></i></button>
                                 </form>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="7" class="text-center py-5 text-muted">
-                                <i class="bi bi-inbox fs-1 d-block mb-2"></i>
-                                No subscriptions found.
-                                <a href="{{ route('subscriptions.create') }}" class="d-block mt-2">Add your first subscription</a>
-                            </td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
+                            </div>
+                        </td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="7" class="py-12 text-center text-xs text-slate-500 dark:text-slate-400">
+                            <i class="bi bi-inbox mb-2 block text-3xl text-slate-400"></i>
+                            No subscriptions found.
+                            <a href="{{ route('subscriptions.create') }}" class="mt-2 block font-semibold text-indigo-600 hover:text-indigo-500">Add your first subscription</a>
+                        </td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
     </div>
     @if($subscriptions->hasPages())
-        <div class="card-footer border-0 py-3">
-            {{ $subscriptions->links() }}
-        </div>
+        <div class="border-t border-slate-100 px-5 py-3.5 dark:border-slate-800">{{ $subscriptions->links() }}</div>
     @endif
 </div>
 @endsection
