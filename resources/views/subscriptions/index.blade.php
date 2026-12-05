@@ -5,10 +5,10 @@
 @section('content')
 <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
     <h1 class="text-xl font-bold tracking-tight text-slate-900 dark:text-white">Subscriptions</h1>
-    <div class="flex flex-wrap items-center gap-2">
+    <div class="mx-auto flex w-full max-w-sm items-center justify-center gap-2 sm:mx-0 sm:w-auto sm:max-w-none sm:justify-end">
         {{-- Native Accessible Export Dropdown --}}
-        <details data-ss-dropdown class="relative">
-            <summary title="Export subscriptions data" class="ss-btn ss-btn-secondary list-none py-2 text-xs">
+        <details data-ss-dropdown class="relative flex-1 sm:flex-none">
+            <summary title="Export subscriptions data" class="ss-btn ss-btn-secondary w-full list-none py-2 text-xs sm:w-auto">
                 <i class="bi bi-download"></i><span>Export</span><i class="bi bi-chevron-down text-[10px]"></i>
             </summary>
             <div class="absolute left-0 z-30 mt-1.5 w-56 max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border border-slate-200 bg-white py-1 shadow-xl sm:left-auto sm:right-0 sm:w-60 dark:border-slate-700 dark:bg-[#131a29]">
@@ -32,7 +32,7 @@
             </div>
         </details>
 
-        <a href="{{ route('subscriptions.create') }}" class="ss-btn ss-btn-primary py-2 text-xs">
+        <a href="{{ route('subscriptions.create') }}" class="ss-btn ss-btn-primary flex-1 py-2 text-xs whitespace-nowrap sm:flex-none">
             <i class="bi bi-plus-lg"></i><span>Add Subscription</span>
         </a>
     </div>
@@ -129,7 +129,7 @@
                 </span>
             </div>
 
-            <div class="flex items-center gap-2">
+            <div class="mx-auto flex w-full max-w-sm items-center justify-center gap-1.5">
                 @if($sub->status === 'active')
                     <form action="{{ route('subscriptions.renew', $sub) }}" method="POST" class="flex-1">
                         @csrf

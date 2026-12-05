@@ -16,15 +16,18 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/App-Installable_PWA-6366F1?style=flat-square" alt="Installable PWA">
+  <img src="https://img.shields.io/badge/UI-Tailwind_CSS_v4-38BDF8?style=flat-square" alt="Tailwind CSS v4">
   <img src="https://img.shields.io/badge/Privacy-Zero_Bank_Logins-10B981?style=flat-square" alt="Zero Bank Logins">
   <img src="https://img.shields.io/badge/Receipts-Not_Stored-0EA5E9?style=flat-square" alt="Receipts Not Stored">
-  <img src="https://img.shields.io/badge/Tests-177_Passed-success?style=flat-square" alt="Test Suite">
+  <img src="https://img.shields.io/badge/Tests-187_Passed-success?style=flat-square" alt="Test Suite">
   <img src="https://img.shields.io/badge/Lighthouse-100%2F100-success?style=flat-square" alt="Lighthouse 100/100">
 </p>
 
 <p align="center">
-  <img src="docs/subshield-preview.gif" alt="SubShield Interactive Product Walkthrough — Desktop & Mobile PWA" width="900">
+  <img src="docs/subshield-preview.gif" alt="SubShield walkthrough — live FX landing page, accessibility widget, dark-mode dashboard, subscriptions, expenditure analytics, AI receipt scanner, AI Copilot, and native mobile PWA" width="900">
 </p>
+
+<p align="center"><sub>Recorded automatically with Playwright against the 1-hour demo sandbox.</sub></p>
 
 ---
 
@@ -69,6 +72,16 @@ flowchart LR
 
 ---
 
+## Modern Interface
+
+* **Rebuilt on Tailwind CSS v4 + CSP-safe Alpine.js:** The entire UI moved off Bootstrap to a lightweight utility-first design system (~17 kB CSS gzipped) with no inline-script exceptions to the Content Security Policy.
+* **Dark-First Design:** Glassy sidebar, floating 3D hero preview with auto-cycling live FX currencies, hover-lift cards, and a one-tap light/dark toggle that syncs across devices.
+* **Native Mobile PWA Shell:** Slim frosted top bar, 5-tab bottom navigation with a centre quick-add button, 2×2 KPI grids, and touch-friendly subscription cards tested at 360px and 390px widths.
+* **Floating Accessibility Widget:** A bottom-left control panel with text size, high contrast, dyslexia-friendly spacing, link highlighting, monochrome, and pause-motion options — saved per browser and applied before first paint.
+* **AI Copilot & Concierge Popups:** Compact chat panels with suggested questions that never collide with the navigation bars, drawers, or modals.
+
+---
+
 ## Key Capabilities
 
 * **Installable Mobile PWA:** Works as a standalone mobile app on iOS & Android with a native 5-tab bottom navigation bar, 2×2 KPI grids, touch-friendly subscription cards, dark/light theming, and offline fallback handling.
@@ -88,12 +101,13 @@ flowchart LR
 * **User-Owned Data:** Subscriptions are strictly isolated per account with permanent self-serve account deletion.
 * **Ephemeral Document Processing:** Receipt images and PDFs are analyzed in memory and discarded immediately after extraction.
 * **Human-in-the-Loop Saving:** AI-extracted subscription details always require explicit user review and confirmation before being saved.
+* **Abuse-Resistant by Default:** Rate limits, automated-script blocking, sandbox storage caps, port-scan-safe URL validation, and escalating cooldowns on repeated AI prompt-injection attempts protect the platform — even from signed-in accounts.
 
 ---
 
 ## Quality &amp; Verification
 
-* **Automated Test Suite:** 177 automated PHPUnit tests (966 assertions) + Playwright browser E2E checks across desktop and mobile viewports.
+* **Automated Test Suite:** 187 automated PHPUnit tests (1,051 assertions) + Playwright browser E2E checks across desktop and mobile viewports (360px, 390px), including popup and dropdown bounds.
 * **Static Analysis &amp; Formatting:** Continuously verified via automated CI pipelines.
 * **Lighthouse Scores:** Accessibility **100/100**, Best Practices **100/100**, SEO **100/100**, CLS **0.00**.
 

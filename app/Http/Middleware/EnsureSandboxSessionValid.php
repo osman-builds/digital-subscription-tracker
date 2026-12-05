@@ -19,29 +19,32 @@ class EnsureSandboxSessionValid
     {
         $user = auth()->user();
 
-        if ($user === null || ! $user->isSandbox()) {
-            return $next($request);
-        }
-
-        if ($this->sandbox->isExpired()) {
-            $this->sandbox->clearSession();
-            Auth::guard('web')->logout();
-            $request->session()->invalidate();
-            $request->session()->regenerateToken();
-
-            if ($request->expectsJson()) {
-                return response()->json([
-                    'ok' => false,
-                    'message' => 'Your 1-hour sandbox session has expired. Start a fresh sandbox or create a free account.',
-                ], 401);
+        if ($user !== null && $user->isSandbox()) {
+            if ($this->sandbox->isExpired()) {
+                return $this->expiredResponse($request);
             }
 
-            return redirect()->route('demo.show')
-                ->with('status', 'Your 1-hour sandbox session has expired. Start a fresh sandbox anytime or create a free account.');
+            $this->sandbox->ensureInitialized($user->id);
         }
 
-        $this->sandbox->ensureInitialized($user->id);
-
         return $next($request);
+    }
+
+    private function expiredResponse(Request $request): Response
+    {
+        $this->sandbox->clearSession();
+        Auth::guard('web')->logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'ok' => false,
+                'message' => 'Your 1-hour sandbox session has expired. Start a fresh sandbox or create a free account.',
+            ], 401);
+        }
+
+        return redirect()->route('demo.show')
+            ->with('status', 'Your 1-hour sandbox session has expired. Start a fresh sandbox anytime or create a free account.');
     }
 }

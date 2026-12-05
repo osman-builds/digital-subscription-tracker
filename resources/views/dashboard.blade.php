@@ -22,7 +22,7 @@
         </div>
     </div>
 
-    <div class="flex items-center gap-2">
+    <div class="mx-auto flex w-full max-w-sm items-center justify-center gap-2.5 md:mx-0 md:w-auto md:max-w-none md:justify-end">
         @if($fxUpdatedAt)
             <span class="ss-badge hidden border border-slate-200 bg-white py-1 text-slate-600 md:inline-flex dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-300">
                 <i class="bi bi-currency-exchange"></i>FX updated {{ \Carbon\Carbon::parse($fxUpdatedAt)->diffForHumans() }}

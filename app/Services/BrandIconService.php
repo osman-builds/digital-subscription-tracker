@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Support\HostnameSyntax;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Throwable;
@@ -39,6 +40,20 @@ class BrandIconService
     private const CYCLE_MONTHLY = 'monthly';
 
     private const CYCLE_ANNUAL = 'annual';
+
+    /**
+     * Hostname suffixes that always resolve to local or reserved networks.
+     *
+     * @var array<int, string>
+     */
+    private const DISALLOWED_SUFFIXES = ['.local', '.internal', '.localhost', '.test', '.invalid', '.arpa', '.lan'];
+
+    /**
+     * Ports permitted in user-supplied icon lookups; anything else could be used to probe services.
+     *
+     * @var array<int, int>
+     */
+    private const ALLOWED_PORTS = [80, 443];
 
     /**
      * Multi-part country/public suffixes so subdomains collapse to the true registrable root.
@@ -243,38 +258,35 @@ class BrandIconService
     public function cleanHost(string $input): string
     {
         $trimmed = strtolower(trim($input));
+        $withScheme = preg_match('~^https?://~', $trimmed) === 1 ? $trimmed : "https://{$trimmed}";
+        $parsed = $trimmed !== '' ? parse_url($withScheme) : false;
+        $components = is_array($parsed) ? $parsed : [];
+        $clean = (string) preg_replace('/^www\./', '', (string) ($components['host'] ?? ''));
 
-        if ($trimmed === '') {
-            return '';
+        return $this->isSafePublicHost($clean, $components) ? $clean : '';
+    }
+
+    /**
+     * Reject empty, IP, credential-bearing, custom-port, or internal hosts.
+     *
+     * @param  array{host?: string, port?: int, user?: string, pass?: string}  $components
+     */
+    private function isSafePublicHost(string $host, array $components): bool
+    {
+        $port = $components['port'] ?? null;
+        $hasCredentials = isset($components['user']) || isset($components['pass']);
+        $hasDisallowedSuffix = false;
+
+        foreach (self::DISALLOWED_SUFFIXES as $suffix) {
+            $hasDisallowedSuffix = $hasDisallowedSuffix || str_ends_with($host, $suffix);
         }
 
-        $withScheme = preg_match('~^https?://~i', $trimmed) ? $trimmed : "https://{$trimmed}";
-        $port = parse_url($withScheme, PHP_URL_PORT);
-        $user = parse_url($withScheme, PHP_URL_USER);
-        $pass = parse_url($withScheme, PHP_URL_PASS);
-
-        if ($user !== null || $pass !== null) {
-            return '';
-        }
-
-        if ($port !== null && ! in_array((int) $port, [80, 443], true)) {
-            return '';
-        }
-
-        $host = parse_url($withScheme, PHP_URL_HOST) ?? '';
-        $clean = (string) preg_replace('/^www\./i', '', $host);
-
-        if ($clean === '' || filter_var($clean, FILTER_VALIDATE_IP) !== false) {
-            return '';
-        }
-
-        foreach (['.local', '.internal', '.localhost', '.test', '.invalid', '.arpa', '.lan'] as $disallowedSuffix) {
-            if (str_ends_with($clean, $disallowedSuffix)) {
-                return '';
-            }
-        }
-
-        return preg_match('/^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*\.(?:[a-z]{2,}|xn--[a-z0-9-]{2,})$/', $clean) ? $clean : '';
+        return $host !== ''
+            && ! $hasCredentials
+            && ($port === null || in_array((int) $port, self::ALLOWED_PORTS, true))
+            && filter_var($host, FILTER_VALIDATE_IP) === false
+            && ! $hasDisallowedSuffix
+            && HostnameSyntax::isValid($host);
     }
 
     /**

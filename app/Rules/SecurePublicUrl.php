@@ -2,6 +2,7 @@
 
 namespace App\Rules;
 
+use App\Support\HostnameSyntax;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Translation\PotentiallyTranslatedString;
@@ -106,7 +107,7 @@ class SecurePublicUrl implements ValidationRule
             && str_contains($host, '.')
             && ! filter_var($host, FILTER_VALIDATE_IP)
             && ! $hasDisallowedSuffix
-            && (bool) preg_match('/^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*\.(?:[a-z]{2,}|xn--[a-z0-9-]{2,})$/', $host);
+            && HostnameSyntax::isValid($host);
     }
 
     private function extractRootDomain(string $host): string

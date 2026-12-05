@@ -23,31 +23,16 @@ class AiChatController extends Controller
         AiChatService $aiChatService,
         BotDefenseService $botDefense
     ): JsonResponse {
-        $ip = (string) $request->ip();
+        $actorKey = 'concierge:'.(string) $request->ip();
+        $blocked = $this->guardAiEndpoint(
+            $request,
+            $botDefense,
+            $actorKey,
+            'AI assistant temporarily paused due to repeated policy violations. Please try again later.'
+        );
 
-        if ($botDefense->isIpJailed($ip)) {
-            return response()->json([
-                'ok' => false,
-                'reply' => 'Access temporarily restricted due to suspicious automated activity.',
-            ], 429);
-        }
-
-        if ($botDefense->isSuspiciousScript($request)) {
-            $botDefense->recordViolation($ip);
-
-            return response()->json([
-                'ok' => false,
-                'reply' => 'Automated script traffic is not permitted on this endpoint.',
-            ], 403);
-        }
-
-        $actorKey = 'concierge:'.$ip;
-        if ($botDefense->isAiAbuseCooledDown($actorKey)) {
-            return response()->json([
-                'ok' => false,
-                'reply' => 'AI assistant temporarily paused due to repeated policy violations. Please try again later.',
-                'flagged' => true,
-            ], 429);
+        if ($blocked !== null) {
+            return $blocked;
         }
 
         $validated = $request->validate([
@@ -78,37 +63,23 @@ class AiChatController extends Controller
         SandboxSubscriptionStore $sandboxSubscriptions,
         FinancialIntelligenceService $intelligenceService
     ): JsonResponse {
-        $ip = (string) $request->ip();
-
-        if ($botDefense->isIpJailed($ip)) {
-            return response()->json([
-                'ok' => false,
-                'reply' => 'Access temporarily restricted due to suspicious automated activity.',
-            ], 429);
-        }
-
-        if ($botDefense->isSuspiciousScript($request)) {
-            $botDefense->recordViolation($ip);
-
-            return response()->json([
-                'ok' => false,
-                'reply' => 'Automated script traffic is not permitted on this endpoint.',
-            ], 403);
-        }
-
         /** @var User $user */
         $user = $request->user();
         $userId = $user->id;
+        $ip = (string) $request->ip();
         $actorKey = $user->isSandbox()
             ? 'copilot:sandbox:'.$ip
             : 'copilot:user:'.$userId.'|'.$ip;
 
-        if ($botDefense->isAiAbuseCooledDown($actorKey)) {
-            return response()->json([
-                'ok' => false,
-                'reply' => 'AI Copilot temporarily paused due to repeated policy violations. Please try again later.',
-                'flagged' => true,
-            ], 429);
+        $blocked = $this->guardAiEndpoint(
+            $request,
+            $botDefense,
+            $actorKey,
+            'AI Copilot temporarily paused due to repeated policy violations. Please try again later.'
+        );
+
+        if ($blocked !== null) {
+            return $blocked;
         }
 
         $validated = $request->validate([
@@ -145,5 +116,24 @@ class AiChatController extends Controller
             'reply' => $result['reply'],
             'flagged' => $result['flagged'],
         ]);
+    }
+
+    private function guardAiEndpoint(
+        Request $request,
+        BotDefenseService $botDefense,
+        string $actorKey,
+        string $cooldownMessage
+    ): ?JsonResponse {
+        $blocked = $botDefense->guardJsonRequest($request, 'reply', true);
+
+        if ($blocked === null && $botDefense->isAiAbuseCooledDown($actorKey)) {
+            $blocked = response()->json([
+                'ok' => false,
+                'reply' => $cooldownMessage,
+                'flagged' => true,
+            ], 429);
+        }
+
+        return $blocked;
     }
 }

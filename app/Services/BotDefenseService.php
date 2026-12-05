@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
@@ -79,6 +80,32 @@ class BotDefenseService
         }
 
         return (bool) preg_match(self::SCRIPT_USER_AGENTS_REGEX, $userAgent);
+    }
+
+    /**
+     * Return a blocking JSON response when an IP is jailed or uses an automated script User-Agent.
+     */
+    public function guardJsonRequest(Request $request, string $messageKey = 'message', bool $includeOkFlag = false): ?JsonResponse
+    {
+        $ip = (string) $request->ip();
+        $blocked = null;
+
+        if ($this->isIpJailed($ip)) {
+            $payload = [$messageKey => 'Access temporarily restricted due to suspicious automated activity.'];
+            if ($includeOkFlag) {
+                $payload = ['ok' => false] + $payload;
+            }
+            $blocked = response()->json($payload, 429);
+        } elseif ($this->isSuspiciousScript($request)) {
+            $this->recordViolation($ip);
+            $payload = [$messageKey => 'Automated script traffic is not permitted on this endpoint.'];
+            if ($includeOkFlag) {
+                $payload = ['ok' => false] + $payload;
+            }
+            $blocked = response()->json($payload, 403);
+        }
+
+        return $blocked;
     }
 
     public function isDeviceTokenTampered(?string $rawToken): bool

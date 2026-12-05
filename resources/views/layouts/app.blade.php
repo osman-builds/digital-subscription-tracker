@@ -94,9 +94,9 @@
         </div>
     </aside>
 
-    {{-- ── Mobile Frosted Top Bar ───────────────────────────────────── --}}
+    {{-- ── Mobile Frosted Top Bar (Native PWA — no redundant hamburger menu) ── --}}
     <header class="mobile-topbar fixed inset-x-0 top-0 z-30 border-b border-white/10 md:hidden">
-        <div class="flex h-13 items-center justify-between px-3.5">
+        <div class="mx-auto flex h-13 max-w-lg items-center justify-between px-3.5">
             <a href="{{ route('dashboard') }}" class="flex items-center gap-2 text-base font-bold tracking-tight text-white">
                 <img src="/favicon.svg?v=2" width="24" height="24" alt="SubShield">
                 <span>SubShield</span>
@@ -106,59 +106,24 @@
                         class="hidden items-center gap-1 rounded-lg bg-indigo-600 px-2.5 py-1.5 text-xs font-semibold text-white shadow-xs hover:bg-indigo-500 cursor-pointer">
                     <i class="bi bi-download"></i><span>Install</span>
                 </button>
+                <a href="{{ route('categories.index') }}" title="Categories" aria-label="Categories"
+                   class="flex h-8.5 w-8.5 items-center justify-center rounded-xl border transition {{ request()->routeIs('categories.*') ? 'border-indigo-400/60 bg-indigo-500/25 text-white' : 'border-white/15 bg-white/8 text-slate-100 hover:bg-white/15' }}">
+                    <i class="bi bi-tags text-sm"></i>
+                </a>
                 <button id="mobileDarkToggle" type="button" title="Toggle dark/light mode" aria-label="Toggle dark/light mode"
                         class="flex h-8.5 w-8.5 items-center justify-center rounded-xl border border-white/15 bg-white/8 text-slate-100 transition hover:bg-white/15 cursor-pointer">
                     <i class="bi bi-moon-stars-fill text-sm" id="mobileDarkIcon"></i>
                 </button>
-                <button type="button" @click="openDrawer" aria-label="Open menu"
-                        class="flex h-8.5 w-8.5 items-center justify-center rounded-xl border border-white/15 bg-white/8 text-slate-100 transition hover:bg-white/15 cursor-pointer">
-                    <i class="bi bi-list text-lg"></i>
-                </button>
-            </div>
-        </div>
-    </header>
-
-    {{-- ── Mobile Slide-Over Drawer (Semantic <dialog> + CSP-Safe Alpine) ── --}}
-    <dialog x-show="drawerOpen" x-cloak open aria-modal="true" aria-label="Navigation menu"
-            class="fixed inset-0 z-50 m-0 flex h-dvh max-h-none w-screen max-w-none border-0 bg-transparent p-0 md:hidden">
-        <button type="button" @click="closeDrawer" aria-label="Close navigation menu"
-                class="fixed inset-0 h-full w-full cursor-default border-0 bg-slate-950/70 backdrop-blur-xs"></button>
-        <div class="relative z-10 flex h-full w-72 max-w-[82vw] flex-col border-r border-slate-800 bg-[#0f172a] text-white shadow-2xl">
-            <div class="flex items-center justify-between border-b border-white/10 px-4 py-4">
-                <div class="flex items-center gap-2 font-bold">
-                    <img src="/favicon.svg?v=2" width="24" height="24" alt="SubShield">
-                    <span>SubShield</span>
-                </div>
-                <button type="button" @click="closeDrawer" aria-label="Close menu"
-                        class="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-white/10 hover:text-white cursor-pointer">
-                    <i class="bi bi-x-lg"></i>
-                </button>
-            </div>
-            <nav class="flex-1 space-y-1 overflow-y-auto p-3" aria-label="Mobile drawer links">
-                <a href="{{ route('dashboard') }}" class="sidebar-nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}"><i class="bi bi-speedometer2"></i><span>Dashboard</span></a>
-                <a href="{{ route('subscriptions.index') }}" class="sidebar-nav-link {{ request()->routeIs('subscriptions.*') ? 'active' : '' }}"><i class="bi bi-collection"></i><span>Subscriptions</span></a>
-                <a href="{{ route('expenditure.index') }}" class="sidebar-nav-link {{ request()->routeIs('expenditure.*') ? 'active' : '' }}"><i class="bi bi-bar-chart-line"></i><span>Expenditure</span></a>
-                <a href="{{ route('categories.index') }}" class="sidebar-nav-link {{ request()->routeIs('categories.*') ? 'active' : '' }}"><i class="bi bi-tags"></i><span>Categories</span></a>
-                <a href="{{ route('settings.index') }}" class="sidebar-nav-link {{ request()->routeIs('settings.*') ? 'active' : '' }}"><i class="bi bi-gear"></i><span>Settings</span></a>
-                <div class="pt-3">
-                    <a href="{{ route('subscriptions.create') }}" class="ss-btn ss-btn-primary w-full py-2.5">
-                        <i class="bi bi-plus-lg"></i><span>Add Subscription</span>
-                    </a>
-                </div>
-            </nav>
-            <div class="space-y-2 border-t border-white/10 p-4">
-                <div class="flex items-center gap-1.5 truncate text-xs text-slate-400">
-                    <i class="bi bi-person-circle"></i><span class="truncate">{{ auth()->user()->name }}</span>
-                </div>
-                <form method="POST" action="{{ route('logout') }}">
+                <form method="POST" action="{{ route('logout') }}" class="m-0">
                     @csrf
-                    <button type="submit" class="flex w-full items-center justify-center gap-1.5 rounded-xl border border-white/15 px-3 py-2 text-xs font-semibold text-white hover:bg-white/10 cursor-pointer">
-                        <i class="bi bi-box-arrow-right"></i><span>{{ auth()->user()->isSandbox() ? 'Exit Demo' : 'Logout' }}</span>
+                    <button type="submit" title="{{ auth()->user()->isSandbox() ? 'Exit Demo' : 'Logout' }}" aria-label="{{ auth()->user()->isSandbox() ? 'Exit Demo' : 'Logout' }}"
+                            class="flex h-8.5 w-8.5 items-center justify-center rounded-xl border border-white/15 bg-white/8 text-slate-100 transition hover:bg-white/15 cursor-pointer">
+                        <i class="bi bi-box-arrow-right text-sm"></i>
                     </button>
                 </form>
             </div>
         </div>
-    </dialog>
+    </header>
 
     {{-- ── Main Content Workspace ───────────────────────────────────── --}}
     <main class="min-w-0 flex-1 px-3.5 pt-3 pb-24 md:ml-60 md:px-7 md:py-7">
@@ -261,29 +226,31 @@
     </div>
 </dialog>
 
-{{-- ── Native Mobile Bottom Tab Bar ─────────────────────────────────── --}}
-<nav class="mobile-bottom-nav fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 items-center border-t border-slate-200/80 bg-white/95 shadow-[0_-4px_20px_rgba(15,23,42,0.08)] md:hidden dark:border-white/10 dark:bg-[#0d1117]/95 dark:shadow-[0_-6px_24px_rgba(0,0,0,0.45)]" aria-label="Bottom app navigation">
-    <a href="{{ route('dashboard') }}" class="flex min-h-[44px] flex-col items-center justify-center gap-0.5 rounded-xl py-1 text-[10px] font-semibold transition active:scale-95 {{ request()->routeIs('dashboard') ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-500 dark:text-slate-400' }}">
-        <i class="bi bi-speedometer2 text-[17px] leading-none"></i>
-        <span>Home</span>
-    </a>
-    <a href="{{ route('subscriptions.index') }}" class="flex min-h-[44px] flex-col items-center justify-center gap-0.5 rounded-xl py-1 text-[10px] font-semibold transition active:scale-95 {{ request()->routeIs('subscriptions.index', 'subscriptions.show', 'subscriptions.edit') ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-500 dark:text-slate-400' }}">
-        <i class="bi bi-collection text-[17px] leading-none"></i>
-        <span>Subs</span>
-    </a>
-    <a href="{{ route('subscriptions.create') }}" class="flex min-h-[44px] items-center justify-center" aria-label="Add Subscription">
-        <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-indigo-600 text-lg text-white shadow-md shadow-indigo-500/35 transition active:scale-90">
-            <i class="bi bi-plus-lg"></i>
-        </span>
-    </a>
-    <a href="{{ route('expenditure.index') }}" class="flex min-h-[44px] flex-col items-center justify-center gap-0.5 rounded-xl py-1 text-[10px] font-semibold transition active:scale-95 {{ request()->routeIs('expenditure.*') ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-500 dark:text-slate-400' }}">
-        <i class="bi bi-bar-chart-line text-[17px] leading-none"></i>
-        <span>Spend</span>
-    </a>
-    <a href="{{ route('settings.index') }}" class="flex min-h-[44px] flex-col items-center justify-center gap-0.5 rounded-xl py-1 text-[10px] font-semibold transition active:scale-95 {{ request()->routeIs('settings.*') ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-500 dark:text-slate-400' }}">
-        <i class="bi bi-gear text-[17px] leading-none"></i>
-        <span>Settings</span>
-    </a>
+{{-- ── Native Mobile Bottom Tab Bar (Centered & Evenly Proportioned) ── --}}
+<nav class="mobile-bottom-nav fixed inset-x-0 bottom-0 z-30 border-t border-slate-200/80 bg-white/95 shadow-[0_-4px_20px_rgba(15,23,42,0.08)] md:hidden dark:border-white/10 dark:bg-[#0d1117]/95 dark:shadow-[0_-6px_24px_rgba(0,0,0,0.45)]" aria-label="Bottom app navigation">
+    <div class="mx-auto flex w-full max-w-sm items-center justify-evenly gap-1 px-2">
+        <a href="{{ route('dashboard') }}" class="flex min-h-[44px] w-16 flex-col items-center justify-center gap-0.5 rounded-xl py-1 text-[10px] font-semibold transition active:scale-95 {{ request()->routeIs('dashboard') ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-500 dark:text-slate-400' }}">
+            <i class="bi bi-speedometer2 text-[17px] leading-none"></i>
+            <span>Home</span>
+        </a>
+        <a href="{{ route('subscriptions.index') }}" class="flex min-h-[44px] w-16 flex-col items-center justify-center gap-0.5 rounded-xl py-1 text-[10px] font-semibold transition active:scale-95 {{ request()->routeIs('subscriptions.index', 'subscriptions.show', 'subscriptions.edit') ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-500 dark:text-slate-400' }}">
+            <i class="bi bi-collection text-[17px] leading-none"></i>
+            <span>Subs</span>
+        </a>
+        <a href="{{ route('subscriptions.create') }}" class="flex min-h-[44px] w-16 items-center justify-center" aria-label="Add Subscription">
+            <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-indigo-600 text-lg text-white shadow-md shadow-indigo-500/35 transition active:scale-90">
+                <i class="bi bi-plus-lg"></i>
+            </span>
+        </a>
+        <a href="{{ route('expenditure.index') }}" class="flex min-h-[44px] w-16 flex-col items-center justify-center gap-0.5 rounded-xl py-1 text-[10px] font-semibold transition active:scale-95 {{ request()->routeIs('expenditure.*') ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-500 dark:text-slate-400' }}">
+            <i class="bi bi-bar-chart-line text-[17px] leading-none"></i>
+            <span>Spend</span>
+        </a>
+        <a href="{{ route('settings.index') }}" class="flex min-h-[44px] w-16 flex-col items-center justify-center gap-0.5 rounded-xl py-1 text-[10px] font-semibold transition active:scale-95 {{ request()->routeIs('settings.*') ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-500 dark:text-slate-400' }}">
+            <i class="bi bi-gear text-[17px] leading-none"></i>
+            <span>Settings</span>
+        </a>
+    </div>
 </nav>
 
 <script nonce="{{ Vite::cspNonce() }}">

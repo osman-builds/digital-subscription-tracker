@@ -229,6 +229,7 @@ test.describe('SubShield Browser E2E Flows', () => {
       for (const route of routesToCheck) {
         await page.goto(route);
         await expect(page.locator('.mobile-bottom-nav')).toBeVisible();
+        await expect(page.locator('button[aria-label="Open menu"]')).toHaveCount(0);
 
         const hasHorizontalOverflow = await page.evaluate(() => {
           return document.documentElement.scrollWidth > window.innerWidth + 1;

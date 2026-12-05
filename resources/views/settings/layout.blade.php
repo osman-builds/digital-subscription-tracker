@@ -73,6 +73,17 @@
                     </span>
                 @endif
             </div>
+            <div class="mt-3 grid grid-cols-2 gap-2 border-t border-slate-200/70 pt-3 md:hidden dark:border-slate-800">
+                <a href="{{ route('categories.index') }}" class="ss-btn-sm ss-btn-secondary justify-center py-1.5">
+                    <i class="bi bi-tags"></i><span>Categories</span>
+                </a>
+                <form method="POST" action="{{ route('logout') }}" class="m-0">
+                    @csrf
+                    <button type="submit" class="ss-btn-sm ss-btn-outline-danger w-full justify-center py-1.5">
+                        <i class="bi bi-box-arrow-right"></i><span>{{ auth()->user()->isSandbox() ? 'Exit Demo' : 'Logout' }}</span>
+                    </button>
+                </form>
+            </div>
         </div>
     </div>
 

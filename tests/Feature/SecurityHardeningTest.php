@@ -23,6 +23,8 @@ class SecurityHardeningTest extends TestCase
 {
     use RefreshDatabase;
 
+    private const SANDBOX_TEST_IP = '203.0.113.55';
+
     public function test_public_concierge_blocks_automated_script_user_agents_and_jailed_ips(): void
     {
         $this->withHeaders(['User-Agent' => 'curl/8.5.0'])
@@ -279,19 +281,19 @@ class SecurityHardeningTest extends TestCase
 
         $browserUa = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126.0.0.0 Safari/537.36';
 
-        $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.55'])
+        $this->withServerVariables(['REMOTE_ADDR' => self::SANDBOX_TEST_IP])
             ->withHeaders(['User-Agent' => $browserUa])
             ->post(route('demo.start'))
             ->assertRedirect(route('dashboard'));
 
         for ($i = 0; $i < 6; $i++) {
-            $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.55'])
+            $this->withServerVariables(['REMOTE_ADDR' => self::SANDBOX_TEST_IP])
                 ->withHeaders(['User-Agent' => $browserUa])
                 ->postJson(route('ai.copilot'), ['query' => "Question {$i} about my subscriptions"])
                 ->assertOk();
         }
 
-        $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.55'])
+        $this->withServerVariables(['REMOTE_ADDR' => self::SANDBOX_TEST_IP])
             ->withHeaders(['User-Agent' => $browserUa])
             ->postJson(route('ai.copilot'), ['query' => 'Seventh question should throttle'])
             ->assertStatus(429);

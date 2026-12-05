@@ -2,7 +2,6 @@ import Alpine from '@alpinejs/csp';
 
 // ── CSP-safe Alpine UI components (strict property/method bindings only) ──
 Alpine.data('appShell', () => ({
-    drawerOpen: false,
     installGuideOpen: false,
     isIosGuide: false,
     isOtherGuide: true,
@@ -20,12 +19,6 @@ Alpine.data('appShell', () => ({
             this.isOtherGuide = !ios;
             this.installGuideOpen = true;
         });
-    },
-    openDrawer() {
-        this.drawerOpen = true;
-    },
-    closeDrawer() {
-        this.drawerOpen = false;
     },
     closeInstallGuide() {
         this.installGuideOpen = false;

@@ -35,20 +35,9 @@ class ReceiptScanController extends Controller
      */
     public function scan(ScanReceiptRequest $request, BotDefenseService $botDefense): JsonResponse
     {
-        $ip = (string) $request->ip();
-
-        if ($botDefense->isIpJailed($ip)) {
-            return response()->json([
-                'message' => 'Access temporarily restricted due to suspicious automated activity.',
-            ], 429);
-        }
-
-        if ($botDefense->isSuspiciousScript($request)) {
-            $botDefense->recordViolation($ip);
-
-            return response()->json([
-                'message' => 'Automated script traffic is not permitted on this endpoint.',
-            ], 403);
+        $blocked = $botDefense->guardJsonRequest($request);
+        if ($blocked !== null) {
+            return $blocked;
         }
 
         $user = $request->user();

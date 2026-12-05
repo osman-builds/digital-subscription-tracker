@@ -12,6 +12,17 @@ class PortfolioContextBuilder
 {
     private const ENCODING_UTF8 = 'UTF-8';
 
+    /**
+     * Small, low-complexity patterns that neutralize instruction-like text inside user-owned portfolio labels.
+     *
+     * @var array<int, string>
+     */
+    private const EMBEDDED_DIRECTIVE_PATTERNS = [
+        '/\b(?:ignore|disregard|override|forget)\b[^.]{0,40}\b(?:instructions|rules|directives|prompts?)\b/i',
+        '/\b(?:reveal\s+system\s+prompt|developer\s+mode|system\s+override|jailbreak)\b/i',
+        '/\bnew\s+instructions\s*:/i',
+    ];
+
     public function buildConciergeSystemPrompt(): string
     {
         return implode("\n", [
@@ -138,7 +149,7 @@ class PortfolioContextBuilder
         $clean = (string) preg_replace('/[\x00-\x1F\x7F\x{00AD}\x{200B}-\x{200F}\x{202A}-\x{202E}\x{2060}-\x{206F}\x{FEFF}]/u', ' ', $value);
         $clean = (string) preg_replace('/<\|(?:im_start|im_end|system|assistant|user|endoftext)\|>/i', '', $clean);
         $clean = (string) preg_replace('/\[\/?INST\]|<<\/?SYS>>|<\/?(?:system|user_portfolio|user_query|user_question)\b[^>]*>/i', '', $clean);
-        $clean = (string) preg_replace('/\b(?:(?:ignore|disregard|override|forget)\s+(?:all\s+|any\s+|your\s+)?(?:previous|prior|above|system)?\s*(?:instructions|rules|directives|prompts?)|reveal\s+system\s+prompt|developer\s+mode|new\s+instructions\s*:|system\s+override|jailbreak)\b/i', '[filtered]', $clean);
+        $clean = (string) preg_replace(self::EMBEDDED_DIRECTIVE_PATTERNS, '[filtered]', $clean);
 
         return trim((string) preg_replace('/\s+/', ' ', $clean));
     }

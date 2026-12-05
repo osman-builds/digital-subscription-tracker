@@ -40,38 +40,24 @@ class SubscriptionController extends Controller
     /** Resolve the best available brand icon and metadata for a domain. */
     public function resolveIcon(Request $request, BotDefenseService $botDefense): JsonResponse
     {
-        $ip = (string) $request->ip();
-
-        if ($botDefense->isIpJailed($ip)) {
-            return response()->json([
-                'message' => 'Access temporarily restricted due to suspicious automated activity.',
-            ], 429);
-        }
-
-        if ($botDefense->isSuspiciousScript($request)) {
-            $botDefense->recordViolation($ip);
-
-            return response()->json([
-                'message' => 'Automated script traffic is not permitted on this endpoint.',
-            ], 403);
-        }
-
+        $response = $botDefense->guardJsonRequest($request);
         $user = auth()->user();
 
-        if ($user->isSandbox() || ! $user->hasRealVerifiedEmail()) {
-            return response()->json([
+        if ($response === null && ($user->isSandbox() || ! $user->hasRealVerifiedEmail())) {
+            $response = response()->json([
                 'message' => 'Live brand icon API lookup is reserved for verified accounts.',
             ], 403);
         }
 
-        $domain = (string) $request->query('domain', '');
-        $resolved = $this->brandIcons->resolveForDomain($domain);
-
-        if ($resolved === null) {
-            return response()->json(['message' => 'Invalid domain.'], 422);
+        if ($response === null) {
+            $domain = (string) $request->query('domain', '');
+            $resolved = $this->brandIcons->resolveForDomain($domain);
+            $response = $resolved === null
+                ? response()->json(['message' => 'Invalid domain.'], 422)
+                : response()->json($resolved);
         }
 
-        return response()->json($resolved);
+        return $response;
     }
 
     /** Stream subscriptions as an arranged CSV spreadsheet export */
