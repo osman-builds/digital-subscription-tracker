@@ -28,6 +28,8 @@ class EnforceRequestLimits
 
     private const STATELESS_PWA_PATHS = ['manifest.webmanifest', 'pwa-sw', 'offline'];
 
+    private const MSG_PERMANENTLY_RESTRICTED = 'Access permanently restricted due to repeated malicious or automated activity.';
+
     public function __construct(
         private readonly BotDefenseService $botDefense,
         private readonly SecurityBanService $bans
@@ -73,11 +75,7 @@ class EnforceRequestLimits
             return null;
         }
 
-        return $this->reject(
-            $request,
-            'Access permanently restricted due to repeated malicious or automated activity.',
-            403
-        );
+        return $this->reject($request, self::MSG_PERMANENTLY_RESTRICTED, 403);
     }
 
     private function checkSizeLimits(Request $request): ?Response
@@ -123,7 +121,7 @@ class EnforceRequestLimits
             $escalated = $this->recordJailedContinuation($request);
 
             return $escalated
-                ? $this->reject($request, 'Access permanently restricted due to repeated malicious or automated activity.', 403)
+                ? $this->reject($request, self::MSG_PERMANENTLY_RESTRICTED, 403)
                 : $this->reject($request, 'Access temporarily restricted due to suspicious automated activity.', 429);
         }
 
@@ -134,7 +132,7 @@ class EnforceRequestLimits
             return $this->reject(
                 $request,
                 $banned
-                    ? 'Access permanently restricted due to repeated malicious or automated activity.'
+                    ? self::MSG_PERMANENTLY_RESTRICTED
                     : 'Forbidden: Automated scanner or load-testing traffic is not permitted.',
                 403
             );

@@ -7,6 +7,7 @@ namespace App\Services;
 use App\Models\SecurityBan;
 use App\Models\User;
 use App\Support\SessionRevoker;
+use App\Support\SignedDeviceCookie;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -19,9 +20,7 @@ use Symfony\Component\HttpFoundation\Cookie;
  */
 class SecurityBanService
 {
-    public const DEVICE_COOKIE_NAME = 'subshield_did';
-
-    public const DEVICE_COOKIE_MINUTES = 525600;
+    public const DEVICE_COOKIE_NAME = SignedDeviceCookie::COOKIE_NAME;
 
     public const CACHE_TTL_SECONDS = 300;
 
@@ -37,58 +36,18 @@ class SecurityBanService
 
     private const CACHE_PREFIX = 'sec_ban:v1:';
 
-    private const OFFENSE_PREFIX = 'sec_offense:v1:';
+    public function __construct(
+        private readonly SecurityOffenseTracker $tracker
+    ) {}
 
-    private const OFFENSE_USER_PREFIX = 'sec_offense_uid:v1:';
-
-    private const FLOOD_PREFIX = 'sec_flood:v1:';
-
-    public function hashIdentifier(string $type, string $rawIdentifier): string
-    {
-        $normalized = strtolower(trim($rawIdentifier));
-
-        return hash_hmac('sha256', "{$type}:{$normalized}", (string) config('app.key'));
-    }
-
-    /**
-     * Validate and extract the HMAC-signed device identifier cookie from the request.
-     */
     public function resolveVerifiedDeviceId(Request $request): ?string
     {
-        $rawCookie = $request->cookies->get(self::DEVICE_COOKIE_NAME);
-        if (! is_string($rawCookie) || ! str_contains($rawCookie, '.')) {
-            return null;
-        }
-
-        [$deviceId, $signature] = explode('.', $rawCookie, 2);
-        $isValidFormat = strlen($deviceId) === 32 && ctype_xdigit($deviceId) && strlen($signature) === 32 && ctype_xdigit($signature);
-
-        if (! $isValidFormat || ! hash_equals($this->signDeviceId($deviceId), $signature)) {
-            return null;
-        }
-
-        return $deviceId;
+        return SignedDeviceCookie::resolve($request);
     }
 
-    /**
-     * Issue a new long-lived, HttpOnly HMAC-signed device cookie for cross-IP tracking.
-     */
     public function issueSignedDeviceCookie(Request $request): Cookie
     {
-        $deviceId = bin2hex(random_bytes(16));
-        $value = $deviceId.'.'.$this->signDeviceId($deviceId);
-
-        return new Cookie(
-            name: self::DEVICE_COOKIE_NAME,
-            value: $value,
-            expire: now()->addMinutes(self::DEVICE_COOKIE_MINUTES),
-            path: '/',
-            domain: config('session.domain'),
-            secure: (bool) config('session.secure', $request->isSecure()),
-            httpOnly: true,
-            raw: false,
-            sameSite: Cookie::SAMESITE_LAX
-        );
+        return SignedDeviceCookie::issue($request);
     }
 
     public function isIpBanned(string $ip): bool
@@ -117,7 +76,7 @@ class SecurityBanService
     public function findActiveRequestBan(Request $request): ?string
     {
         $ip = (string) $request->ip();
-        $deviceId = $this->resolveVerifiedDeviceId($request);
+        $deviceId = SignedDeviceCookie::resolve($request);
         $banType = null;
 
         if ($this->isIpBanned($ip)) {
@@ -143,16 +102,14 @@ class SecurityBanService
         ?int $durationSeconds = null,
         array $metadata = []
     ): ?SecurityBan {
-        return $this->upsertBan(
-            type: SecurityBan::TYPE_IP,
-            rawIdentifier: $ip,
-            label: mb_substr(trim($ip), 0, 120),
-            reason: $reason,
-            userId: $this->bannableUserId($user),
-            lastSeenIp: $ip,
-            durationSeconds: $durationSeconds,
-            metadata: $metadata
-        );
+        return $this->upsertBan(SecurityBan::TYPE_IP, $ip, [
+            'label' => mb_substr(trim($ip), 0, 120),
+            'reason' => $reason,
+            'user_id' => $this->bannableUserId($user),
+            'last_seen_ip' => $ip,
+            'duration_seconds' => $durationSeconds,
+            'metadata' => $metadata,
+        ]);
     }
 
     /**
@@ -166,16 +123,14 @@ class SecurityBanService
         ?int $durationSeconds = null,
         array $metadata = []
     ): ?SecurityBan {
-        return $this->upsertBan(
-            type: SecurityBan::TYPE_DEVICE,
-            rawIdentifier: $deviceId,
-            label: 'dev:'.substr($deviceId, 0, 12),
-            reason: $reason,
-            userId: $this->bannableUserId($user),
-            lastSeenIp: $ip,
-            durationSeconds: $durationSeconds,
-            metadata: $metadata
-        );
+        return $this->upsertBan(SecurityBan::TYPE_DEVICE, $deviceId, [
+            'label' => 'dev:'.substr($deviceId, 0, 12),
+            'reason' => $reason,
+            'user_id' => $this->bannableUserId($user),
+            'last_seen_ip' => $ip,
+            'duration_seconds' => $durationSeconds,
+            'metadata' => $metadata,
+        ]);
     }
 
     /**
@@ -195,16 +150,14 @@ class SecurityBanService
             return null;
         }
 
-        $ban = $this->upsertBan(
-            type: SecurityBan::TYPE_USER,
-            rawIdentifier: (string) $user->id,
-            label: mb_substr("user#{$user->id} ({$user->email})", 0, 120),
-            reason: $reason,
-            userId: (int) $user->id,
-            lastSeenIp: $ip,
-            durationSeconds: $durationSeconds,
-            metadata: $metadata
-        );
+        $ban = $this->upsertBan(SecurityBan::TYPE_USER, (string) $user->id, [
+            'label' => mb_substr("user#{$user->id} ({$user->email})", 0, 120),
+            'reason' => $reason,
+            'user_id' => (int) $user->id,
+            'last_seen_ip' => $ip,
+            'duration_seconds' => $durationSeconds,
+            'metadata' => $metadata,
+        ]);
 
         SessionRevoker::revokeAllSessions($user);
 
@@ -223,14 +176,19 @@ class SecurityBanService
         array $metadata = []
     ): void {
         $ip = (string) $request->ip();
-        $deviceId = $this->resolveVerifiedDeviceId($request);
-        $verifiedUser = $this->resolveOffendingUser($request, $ip, $deviceId);
+        $deviceId = SignedDeviceCookie::resolve($request);
+        $verifiedUser = $this->tracker->resolveOffendingUser($request, $ip, $deviceId);
+        $actorType = match (true) {
+            $verifiedUser === null => 'guest',
+            $verifiedUser->isSandbox() => 'sandbox',
+            default => 'verified_user',
+        };
 
         $context = array_merge($metadata, [
             'path' => mb_substr($request->path(), 0, 160),
             'method' => $request->getMethod(),
             'user_agent' => mb_substr((string) $request->userAgent(), 0, 180),
-            'actor_type' => $this->resolveActorType($verifiedUser),
+            'actor_type' => $actorType,
         ]);
 
         if ($ip !== '') {
@@ -249,7 +207,7 @@ class SecurityBanService
             'ip' => $ip,
             'device_present' => $deviceId !== null,
             'user_id' => $this->bannableUserId($verifiedUser),
-            'actor_type' => $context['actor_type'],
+            'actor_type' => $actorType,
             'reason' => $reason,
         ]);
     }
@@ -264,7 +222,7 @@ class SecurityBanService
         int $weight = 1,
         int $threshold = self::PERMANENT_BAN_VIOLATION_THRESHOLD
     ): bool {
-        $score = $this->incrementOffenseCounters($request, self::OFFENSE_PREFIX, max(1, $weight), self::OFFENSE_WINDOW_SECONDS);
+        $score = $this->tracker->incrementOffenseScore($request, $weight, self::OFFENSE_WINDOW_SECONDS);
 
         if ($score < $threshold) {
             return false;
@@ -284,7 +242,7 @@ class SecurityBanService
      */
     public function recordThrottleFloodHit(Request $request): bool
     {
-        $hits = $this->incrementOffenseCounters($request, self::FLOOD_PREFIX, 1, self::FLOOD_WINDOW_SECONDS);
+        $hits = $this->tracker->incrementFloodHits($request, self::FLOOD_WINDOW_SECONDS);
 
         if ($hits < self::PERMANENT_BAN_FLOOD_THRESHOLD) {
             return false;
@@ -302,12 +260,12 @@ class SecurityBanService
 
     public function unban(string $type, string $rawIdentifier): bool
     {
-        $hash = $this->hashIdentifier($type, $rawIdentifier);
+        $hash = $this->tracker->hashIdentifier($type, $rawIdentifier);
         $deleted = SecurityBan::where('type', $type)
             ->where('identifier_hash', $hash)
             ->delete();
 
-        Cache::forget($this->cacheKey($type, $hash));
+        Cache::forget(self::CACHE_PREFIX."{$type}:{$hash}");
 
         return $deleted > 0;
     }
@@ -319,7 +277,7 @@ class SecurityBanService
             return false;
         }
 
-        $cacheKey = $this->cacheKey($ban->type, $ban->identifier_hash);
+        $cacheKey = self::CACHE_PREFIX."{$ban->type}:{$ban->identifier_hash}";
         $ban->delete();
         Cache::forget($cacheKey);
 
@@ -328,8 +286,8 @@ class SecurityBanService
 
     private function isIdentifierBanned(string $type, string $rawIdentifier): bool
     {
-        $hash = $this->hashIdentifier($type, $rawIdentifier);
-        $cacheKey = $this->cacheKey($type, $hash);
+        $hash = $this->tracker->hashIdentifier($type, $rawIdentifier);
+        $cacheKey = self::CACHE_PREFIX."{$type}:{$hash}";
 
         try {
             return (bool) Cache::remember($cacheKey, self::CACHE_TTL_SECONDS, function () use ($type, $hash): bool {
@@ -347,19 +305,19 @@ class SecurityBanService
     }
 
     /**
-     * @param  array<string, mixed>  $metadata
+     * @param  array{
+     *     label: string,
+     *     reason: string,
+     *     user_id?: ?int,
+     *     last_seen_ip?: ?string,
+     *     duration_seconds?: ?int,
+     *     metadata?: array<string, mixed>
+     * }  $details
      */
-    private function upsertBan(
-        string $type,
-        string $rawIdentifier,
-        string $label,
-        string $reason,
-        ?int $userId,
-        ?string $lastSeenIp,
-        ?int $durationSeconds,
-        array $metadata
-    ): ?SecurityBan {
-        $hash = $this->hashIdentifier($type, $rawIdentifier);
+    private function upsertBan(string $type, string $rawIdentifier, array $details): ?SecurityBan
+    {
+        $hash = $this->tracker->hashIdentifier($type, $rawIdentifier);
+        $durationSeconds = $details['duration_seconds'] ?? null;
         $isPermanent = $durationSeconds === null || $durationSeconds <= 0;
         $bannedUntil = $isPermanent ? null : now()->addSeconds($durationSeconds);
 
@@ -374,18 +332,18 @@ class SecurityBanService
                     'identifier_hash' => $hash,
                 ],
                 [
-                    'identifier_label' => $label,
-                    'reason' => mb_substr($reason, 0, 255),
+                    'identifier_label' => $details['label'],
+                    'reason' => mb_substr($details['reason'], 0, 255),
                     'offense_count' => $existing !== null ? $existing->offense_count + 1 : 1,
                     'is_permanent' => $isPermanent || ($existing !== null && $existing->is_permanent),
                     'banned_until' => $isPermanent ? null : $bannedUntil,
-                    'user_id' => $userId ?? $existing?->user_id,
-                    'last_seen_ip' => $lastSeenIp ?? $existing?->last_seen_ip,
-                    'metadata' => $metadata,
+                    'user_id' => $details['user_id'] ?? $existing?->user_id,
+                    'last_seen_ip' => $details['last_seen_ip'] ?? $existing?->last_seen_ip,
+                    'metadata' => $details['metadata'] ?? [],
                 ]
             );
 
-            Cache::put($this->cacheKey($type, $hash), true, self::CACHE_TTL_SECONDS);
+            Cache::put(self::CACHE_PREFIX."{$type}:{$hash}", true, self::CACHE_TTL_SECONDS);
 
             return $ban;
         } catch (QueryException $e) {
@@ -395,85 +353,8 @@ class SecurityBanService
         }
     }
 
-    private function incrementOffenseCounters(Request $request, string $prefix, int $weight, int $ttlSeconds): int
-    {
-        $keys = [];
-        $ip = (string) $request->ip();
-        if ($ip !== '') {
-            $keys[] = $prefix.'ip:'.$this->hashIdentifier(SecurityBan::TYPE_IP, $ip);
-        }
-
-        $deviceId = $this->resolveVerifiedDeviceId($request);
-        if ($deviceId !== null) {
-            $keys[] = $prefix.'dev:'.$this->hashIdentifier(SecurityBan::TYPE_DEVICE, $deviceId);
-        }
-
-        $user = $request->user();
-        if ($user instanceof User && ! $user->isSandbox()) {
-            $keys[] = $prefix.'usr:'.$this->hashIdentifier(SecurityBan::TYPE_USER, (string) $user->id);
-            $this->rememberOffendingUser($ip, $deviceId, (int) $user->id, $ttlSeconds);
-        }
-
-        $maxScore = 0;
-        foreach ($keys as $key) {
-            $next = (int) Cache::get($key, 0) + $weight;
-            Cache::put($key, $next, $ttlSeconds);
-            $maxScore = max($maxScore, $next);
-        }
-
-        return $maxScore;
-    }
-
-    private function rememberOffendingUser(string $ip, ?string $deviceId, int $userId, int $ttlSeconds): void
-    {
-        if ($ip !== '') {
-            Cache::put(self::OFFENSE_USER_PREFIX.'ip:'.$this->hashIdentifier(SecurityBan::TYPE_IP, $ip), $userId, $ttlSeconds);
-        }
-
-        if ($deviceId !== null) {
-            Cache::put(self::OFFENSE_USER_PREFIX.'dev:'.$this->hashIdentifier(SecurityBan::TYPE_DEVICE, $deviceId), $userId, $ttlSeconds);
-        }
-    }
-
-    private function resolveOffendingUser(Request $request, string $ip, ?string $deviceId): ?User
-    {
-        $user = $request->user();
-        if ($user instanceof User) {
-            return $user;
-        }
-
-        $cachedId = 0;
-        if ($deviceId !== null) {
-            $cachedId = (int) Cache::get(self::OFFENSE_USER_PREFIX.'dev:'.$this->hashIdentifier(SecurityBan::TYPE_DEVICE, $deviceId), 0);
-        }
-        if ($cachedId <= 0 && $ip !== '') {
-            $cachedId = (int) Cache::get(self::OFFENSE_USER_PREFIX.'ip:'.$this->hashIdentifier(SecurityBan::TYPE_IP, $ip), 0);
-        }
-
-        return $cachedId > 0 ? User::find($cachedId) : null;
-    }
-
-    private function signDeviceId(string $deviceId): string
-    {
-        return substr(hash_hmac('sha256', 'did:'.$deviceId, (string) config('app.key')), 0, 32);
-    }
-
-    private function cacheKey(string $type, string $hash): string
-    {
-        return self::CACHE_PREFIX."{$type}:{$hash}";
-    }
-
     private function bannableUserId(?User $user): ?int
     {
         return ($user !== null && ! $user->isSandbox()) ? (int) $user->id : null;
-    }
-
-    private function resolveActorType(?User $user): string
-    {
-        if ($user === null) {
-            return 'guest';
-        }
-
-        return $user->isSandbox() ? 'sandbox' : 'verified_user';
     }
 }

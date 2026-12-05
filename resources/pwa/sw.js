@@ -17,6 +17,21 @@ function isImmutableStaticAsset(pathname) {
   return pathname.startsWith('/build/assets/') || pathname.startsWith('/vendor/');
 }
 
+async function cacheFirst(request) {
+  const cached = await caches.match(request);
+  if (cached) {
+    return cached;
+  }
+
+  const response = await fetch(request);
+  if (response?.status === 200 && response.type === 'basic') {
+    const cache = await caches.open(CACHE_NAME);
+    cache.put(request, response.clone()).catch(() => {});
+  }
+
+  return response;
+}
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
@@ -75,19 +90,6 @@ self.addEventListener('fetch', (event) => {
     || STATIC_ASSETS.includes(url.pathname)
     || STATIC_ASSETS.includes(url.pathname + url.search)
   ) {
-    event.respondWith(
-      caches.match(request).then((cached) => {
-        if (cached) {
-          return cached;
-        }
-        return fetch(request).then((response) => {
-          if (response && response.status === 200 && response.type === 'basic') {
-            const clone = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, clone)).catch(() => {});
-          }
-          return response;
-        });
-      })
-    );
+    event.respondWith(cacheFirst(request));
   }
 });
