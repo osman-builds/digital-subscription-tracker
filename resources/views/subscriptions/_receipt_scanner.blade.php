@@ -305,8 +305,7 @@ document.addEventListener('DOMContentLoaded', function () {
             if (!window.pdfjsLib) {
                 await new Promise((resolve, reject) => {
                     const s = document.createElement('script');
-                    s.src = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js';
-                    s.crossOrigin = 'anonymous';
+                    s.src = '/vendor/pdfjs/pdf.min.js?v=3.11.174';
                     s.onload = resolve;
                     s.onerror = reject;
                     document.head.appendChild(s);
@@ -316,14 +315,21 @@ document.addEventListener('DOMContentLoaded', function () {
             const buffer = await pdfFile.arrayBuffer();
             const pdf = await window.pdfjsLib.getDocument({ data: buffer, disableWorker: true }).promise;
             const page = await pdf.getPage(1);
-            const viewport = page.getViewport({ scale: 2.0 });
+            const viewport = page.getViewport({ scale: 1.8 });
             const canvas = document.createElement('canvas');
             canvas.width = viewport.width;
             canvas.height = viewport.height;
             await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
-            const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+            let blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+            let outName = pdfFile.name.replace(/\.pdf$/i, '.png');
+            let outType = 'image/png';
+            if (blob && blob.size > 3500000) {
+                blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.88));
+                outName = pdfFile.name.replace(/\.pdf$/i, '.jpg');
+                outType = 'image/jpeg';
+            }
             if (!blob) return pdfFile;
-            return new File([blob], pdfFile.name.replace(/\.pdf$/i, '.png'), { type: 'image/png' });
+            return new File([blob], outName, { type: outType });
         } catch (e) {
             return pdfFile;
         }

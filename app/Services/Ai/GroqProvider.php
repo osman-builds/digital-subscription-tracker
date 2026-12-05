@@ -7,6 +7,7 @@ namespace App\Services\Ai;
 use App\Contracts\AiProviderInterface;
 use App\Exceptions\AiChatException;
 use App\Exceptions\ReceiptScanException;
+use App\Support\PdfTextExtractor;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
@@ -128,7 +129,7 @@ class GroqProvider implements AiProviderInterface
     private function extractFromPdfText(array $settings, string $base64, string $prompt): array
     {
         $binary = base64_decode($base64, true);
-        $extractedText = is_string($binary) ? $this->extractPrintablePdfText($binary) : '';
+        $extractedText = is_string($binary) ? PdfTextExtractor::extract($binary) : '';
         unset($binary);
         $escapedPdfText = htmlspecialchars(
             $extractedText !== '' ? $extractedText : '(empty pdf text)',
@@ -165,27 +166,6 @@ class GroqProvider implements AiProviderInterface
             'model' => $result['model'],
             'data' => $this->decodeJsonText($text),
         ];
-    }
-
-    private function extractPrintablePdfText(string $binary): string
-    {
-        $chunks = [];
-        $totalLength = 0;
-
-        if (preg_match_all('/\(([^()]{2,200})\)/', $binary, $matches)) {
-            foreach (array_slice($matches[1], 0, 500) as $match) {
-                $clean = trim((string) preg_replace('/[^\x20-\x7E]+/', ' ', $match));
-                if ($clean !== '') {
-                    $chunks[] = $clean;
-                    $totalLength += strlen($clean) + 1;
-                    if ($totalLength >= 6000) {
-                        break;
-                    }
-                }
-            }
-        }
-
-        return mb_substr(implode(' ', $chunks), 0, 6000);
     }
 
     /**

@@ -411,4 +411,60 @@ class ReceiptScannerTest extends TestCase
         // Human-in-the-Loop guarantee: scanning NEVER auto-saves a subscription before user clicks Accept & Save
         $this->assertDatabaseCount('subscriptions', 0);
     }
+
+    public function test_flatedecode_compressed_pdf_is_extracted_and_fractional_confidence_is_normalized(): void
+    {
+        config()->set(self::GROQ_KEY_CONFIG, self::GROQ_KEY);
+        config()->set('services.groq.chat_model', self::CHAT_PRIMARY);
+
+        $user = User::factory()->create(['email' => self::VERIFIED_EMAIL]);
+        $pdfStream = 'BT /F1 12 Tf 50 700 Td (Spotify Premium Monthly) Tj 0 -20 Td (Total USD 11.99) Tj ET';
+        $compressed = (string) gzcompress($pdfStream);
+        $compressedPdf = "%PDF-1.4\n1 0 obj << /Length ".strlen($compressed)." /Filter /FlateDecode >>\nstream\n{$compressed}\nendstream\nendobj\n%%EOF";
+
+        Http::fake([
+            '*api.groq.com/*' => function ($request) {
+                $userContent = (string) data_get($request->data(), 'messages.1.content', '');
+                $this->assertStringContainsString('Spotify Premium Monthly', $userContent);
+                $this->assertStringContainsString('Total USD 11.99', $userContent);
+
+                return Http::response([
+                    'choices' => [[
+                        'message' => [
+                            'content' => json_encode([
+                                'name' => 'Spotify',
+                                'amount' => 11.99,
+                                'currency' => 'USD',
+                                'billing_cycle' => self::MONTHLY_CYCLE,
+                                'start_date' => self::START_DATE,
+                                'next_billing_date' => self::NEXT_DATE,
+                                'confidence_score' => 0.96,
+                                'field_confidence' => ['name' => 0.99, 'amount' => 0.95],
+                            ]),
+                        ],
+                    ]],
+                ], 200);
+            },
+        ]);
+
+        $file = UploadedFile::fake()->createWithContent('spotify-invoice.pdf', $compressedPdf);
+
+        $this->actingAs($user)
+            ->post(route(self::SCAN_ROUTE), ['receipt' => $file], ['Accept' => self::JSON_MIME])
+            ->assertOk()
+            ->assertJson([
+                'input_type' => 'pdf',
+                'input_source' => 'ai_pdf',
+                'extracted' => [
+                    'name' => 'Spotify',
+                    'amount' => '11.99',
+                    'currency' => 'USD',
+                    'confidence_score' => 96,
+                    'field_confidence' => [
+                        'name' => 99,
+                        'amount' => 95,
+                    ],
+                ],
+            ]);
+    }
 }

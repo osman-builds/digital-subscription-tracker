@@ -315,7 +315,7 @@ class ReceiptScannerService
             'category_id' => $matchedCategory?->id,
             'category_name' => $matchedCategory !== null ? $matchedCategory->name : $categoryHint,
             'description' => $this->cleanText((string) ($raw['description'] ?? ''), 150),
-            'confidence_score' => round(max(0.0, min(100.0, (float) ($raw['confidence_score'] ?? 80))), 2),
+            'confidence_score' => $this->normalizeConfidenceScore($raw['confidence_score'] ?? 80),
             'field_confidence' => $this->sanitizeFieldConfidence($raw['field_confidence'] ?? []),
         ];
     }
@@ -459,6 +459,16 @@ class ReceiptScannerService
         return (string) preg_replace('/[^a-z0-9]/', '', strtolower($name));
     }
 
+    private function normalizeConfidenceScore(mixed $raw): float
+    {
+        $value = (float) $raw;
+        if ($value > 0.0 && $value <= 1.0) {
+            $value *= 100.0;
+        }
+
+        return round(max(0.0, min(100.0, $value)), 2);
+    }
+
     /**
      * @return array<string, int>
      */
@@ -468,8 +478,9 @@ class ReceiptScannerService
         $result = [];
 
         foreach ($fields as $field) {
-            $val = is_array($raw) && isset($raw[$field]) ? (int) $raw[$field] : 80;
-            $result[$field] = max(0, min(100, $val));
+            $rawVal = is_array($raw) && isset($raw[$field]) ? (float) $raw[$field] : 80.0;
+            $normalized = ($rawVal > 0.0 && $rawVal <= 1.0) ? $rawVal * 100.0 : $rawVal;
+            $result[$field] = (int) round(max(0.0, min(100.0, $normalized)));
         }
 
         return $result;
