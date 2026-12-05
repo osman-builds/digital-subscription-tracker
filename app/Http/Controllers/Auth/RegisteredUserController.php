@@ -48,7 +48,7 @@ class RegisteredUserController extends Controller
                     }
                 },
             ],
-            'password' => ['required', 'confirmed', Rules\Password::defaults()],
+            'password' => ['required', 'string', 'max:128', 'confirmed', Rules\Password::defaults()],
         ]);
 
         $user = User::create([

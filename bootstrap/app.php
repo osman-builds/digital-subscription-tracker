@@ -1,6 +1,7 @@
 <?php
 
 use App\Exceptions\SafeExceptionRenderer;
+use App\Http\Middleware\EnforceRequestLimits;
 use App\Http\Middleware\SecurityHeaders;
 use App\Support\CloudflareProxies;
 use Illuminate\Foundation\Application;
@@ -24,6 +25,7 @@ return Application::configure(basePath: dirname(__DIR__))
                 | Request::HEADER_X_FORWARDED_PROTO
         );
         $middleware->append(SecurityHeaders::class);
+        $middleware->append(EnforceRequestLimits::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         Integration::handles($exceptions);

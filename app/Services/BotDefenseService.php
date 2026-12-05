@@ -22,7 +22,59 @@ class BotDefenseService
 
     private const TURNSTILE_FIELD = 'cf-turnstile-response';
 
-    private const SCRIPT_USER_AGENTS_REGEX = '/(python-requests|python-urllib|aiohttp|httpx|curl\/|libcurl|wget\/|go-http-client|scrapy|libwww-perl|node-fetch|axios\/|undici|httpie|postmanruntime|insomnia|okhttp|java\/|ruby|php\/|sqlmap|nikto|nmap|masscan|zgrab|gobuster|ffuf|dirbuster|nuclei|hydra|wpscan|k6\/|locust|wrk\/|apachebench)/i';
+    private const OFFENSIVE_SCANNER_SIGNATURES = [
+        'sqlmap',
+        'nikto',
+        'nmap',
+        'masscan',
+        'zgrab',
+        'gobuster',
+        'ffuf',
+        'dirbuster',
+        'feroxbuster',
+        'nuclei',
+        'hydra',
+        'wpscan',
+        'acunetix',
+        'nessus',
+        'openvas',
+        'dalfox',
+        'k6/',
+        'locust',
+        'wrk/',
+        'apachebench',
+        'siege/',
+        'vegeta',
+    ];
+
+    private const SCRIPT_CLIENT_SIGNATURES = [
+        'python-requests',
+        'python-urllib',
+        'aiohttp',
+        'httpx',
+        'curl/',
+        'libcurl',
+        'wget/',
+        'go-http-client',
+        'scrapy',
+        'libwww-perl',
+        'lwp-trivial',
+        'node-fetch',
+        'axios/',
+        'undici',
+        'httpie',
+        'postmanruntime',
+        'insomnia',
+        'okhttp',
+        'java/',
+        'ruby',
+        'php/',
+        'guzzlehttp/',
+        'restsharp',
+        'mechanize',
+    ];
+
+    public const MAX_USER_AGENT_LENGTH = 512;
 
     public const MAX_VIOLATIONS = 3;
 
@@ -72,14 +124,41 @@ class BotDefenseService
         return false;
     }
 
-    public function isSuspiciousScript(Request $request): bool
+    public function isOffensiveScanner(Request $request): bool
     {
-        $userAgent = (string) $request->header('User-Agent', '');
+        $userAgent = strtolower(trim((string) $request->header('User-Agent', '')));
         if ($userAgent === '') {
             return false;
         }
 
-        return (bool) preg_match(self::SCRIPT_USER_AGENTS_REGEX, $userAgent);
+        return $this->matchesAnySignature($userAgent, self::OFFENSIVE_SCANNER_SIGNATURES);
+    }
+
+    public function isSuspiciousScript(Request $request): bool
+    {
+        $rawUserAgent = trim((string) $request->header('User-Agent', ''));
+        if ($rawUserAgent === '' || strlen($rawUserAgent) > self::MAX_USER_AGENT_LENGTH) {
+            return true;
+        }
+
+        $userAgent = strtolower($rawUserAgent);
+
+        return $this->matchesAnySignature($userAgent, self::OFFENSIVE_SCANNER_SIGNATURES)
+            || $this->matchesAnySignature($userAgent, self::SCRIPT_CLIENT_SIGNATURES);
+    }
+
+    /**
+     * @param  array<int, string>  $signatures
+     */
+    private function matchesAnySignature(string $userAgent, array $signatures): bool
+    {
+        foreach ($signatures as $signature) {
+            if (str_contains($userAgent, $signature)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

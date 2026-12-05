@@ -25,20 +25,27 @@ class SecurityHeaders
         $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
         $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
         $response->headers->set('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
+        $response->headers->set('Cross-Origin-Resource-Policy', 'same-origin');
 
         if ($request->isSecure()) {
             $response->headers->set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
         }
 
+        if ($request->user() !== null && str_contains((string) $response->headers->get('Content-Type', ''), 'text/html')) {
+            $response->headers->set('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+            $response->headers->set('Pragma', 'no-cache');
+        }
+
         $csp = "default-src 'self'; "
-            ."script-src 'self' 'nonce-{$nonce}' https://cdn.jsdelivr.net https://challenges.cloudflare.com; "
-            ."style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://challenges.cloudflare.com; "
-            ."font-src 'self' https://cdn.jsdelivr.net data:; "
+            ."script-src 'self' 'nonce-{$nonce}' https://challenges.cloudflare.com; "
+            ."style-src 'self' 'unsafe-inline' https://challenges.cloudflare.com; "
+            ."font-src 'self' data:; "
             ."img-src 'self' data: https:; "
             ."connect-src 'self' https://challenges.cloudflare.com; "
             ."frame-src 'self' https://challenges.cloudflare.com blob:; "
             ."child-src 'self' https://challenges.cloudflare.com blob:; "
             ."worker-src 'self' blob:; "
+            ."object-src 'none'; "
             ."manifest-src 'self'; "
             ."frame-ancestors 'self'; "
             ."base-uri 'self'; "

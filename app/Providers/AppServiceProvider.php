@@ -140,5 +140,20 @@ class AppServiceProvider extends ServiceProvider
                 Limit::perMinute(40)->by('write:'.$identity),
             ];
         });
+
+        RateLimiter::for('web-public', function (Request $request): array {
+            return [
+                Limit::perMinute(120)->by('pub:'.$request->ip()),
+            ];
+        });
+
+        RateLimiter::for('web-authenticated', function (Request $request): array {
+            $user = $request->user();
+            $identity = ($user !== null ? $user->id : 'guest').'|'.$request->ip();
+
+            return [
+                Limit::perMinute(180)->by('auth:'.$identity),
+            ];
+        });
     }
 }

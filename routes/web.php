@@ -45,10 +45,12 @@ Route::get('/', function (Request $request) {
         'initialCurrency' => CurrencyResolver::resolveSplashCurrency($request),
         'hasServerCountry' => $request->headers->has('CF-IPCountry') || $request->headers->has('X-Country-Code'),
     ]);
-})->name('splash');
+})->middleware('throttle:web-public')->name('splash');
 
 Route::middleware('guest')->group(function () {
-    Route::get('/demo', [DemoSandboxController::class, 'show'])->name('demo.show');
+    Route::get('/demo', [DemoSandboxController::class, 'show'])
+        ->middleware('throttle:web-public')
+        ->name('demo.show');
     Route::post('/demo/start', [DemoSandboxController::class, 'start'])
         ->middleware([RejectBotSubmissions::class.':sandbox', 'throttle:5,10'])
         ->name('demo.start');
@@ -60,7 +62,7 @@ Route::post('/api/ai/concierge', [AiChatController::class, 'concierge'])
     ->name('ai.concierge');
 
 // ── Protected routes (require login) ─────────────────────────────────────
-Route::middleware(['auth', 'verified', EnforceSessionSecurity::class, EnsureSandboxSessionValid::class])->group(function () {
+Route::middleware(['auth', 'verified', EnforceSessionSecurity::class, EnsureSandboxSessionValid::class, 'throttle:web-authenticated'])->group(function () {
 
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 

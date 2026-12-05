@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\Rules\Password;
 
 class SettingsController extends Controller
@@ -120,7 +121,11 @@ class SettingsController extends Controller
         $user->save();
 
         if ($emailChanged) {
-            $user->sendEmailVerificationNotification();
+            $verifyKey = 'email-change-verify:'.$user->id;
+            if (! RateLimiter::tooManyAttempts($verifyKey, 3)) {
+                RateLimiter::hit($verifyKey, 3600);
+                $user->sendEmailVerificationNotification();
+            }
 
             return redirect()->route('verification.notice')
                 ->with('status', 'verification-link-sent');
@@ -139,8 +144,8 @@ class SettingsController extends Controller
         }
 
         $request->validate([
-            'current_password' => ['required', 'current_password'],
-            'password' => ['required', 'confirmed', Password::min(8)->mixedCase()->numbers()],
+            'current_password' => ['required', 'string', 'max:128', 'current_password'],
+            'password' => ['required', 'string', 'max:128', 'confirmed', Password::min(8)->mixedCase()->numbers()],
         ]);
 
         $user->update([
@@ -162,7 +167,7 @@ class SettingsController extends Controller
         }
 
         $request->validateWithBag('userDeletion', [
-            'password' => ['required', 'current_password'],
+            'password' => ['required', 'string', 'max:128', 'current_password'],
         ]);
 
         Auth::logout();

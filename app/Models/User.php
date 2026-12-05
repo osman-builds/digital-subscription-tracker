@@ -168,20 +168,23 @@ class User extends Authenticatable implements MustVerifyEmail
 
         $otp = (string) random_int(100000, 999999);
 
+        $expiresAt = now()->addMinutes(10);
+
         Cache::put(
             'email_otp_'.$this->id,
             [
                 'hash' => Hash::make($otp),
                 'attempts' => 0,
+                'expires_at' => $expiresAt->timestamp,
             ],
-            now()->addMinutes(10)
+            $expiresAt
         );
 
         $this->notify(new EmailVerificationOtpNotification($otp));
     }
 
     /**
-     * Verify the entered 6-digit email OTP.
+     * Verify the entered 6-digit email OTP without extending expiration on failed attempts.
      */
     public function verifyEmailOtp(string $enteredOtp): bool
     {
@@ -192,7 +195,8 @@ class User extends Authenticatable implements MustVerifyEmail
             return false;
         }
 
-        if (($data['attempts'] ?? 0) >= 5) {
+        $expiresAt = (int) ($data['expires_at'] ?? 0);
+        if (($data['attempts'] ?? 0) >= 5 || ($expiresAt > 0 && $expiresAt < now()->timestamp)) {
             Cache::forget($key);
 
             return false;
@@ -201,7 +205,8 @@ class User extends Authenticatable implements MustVerifyEmail
         $isValid = Hash::check($enteredOtp, $data['hash']);
         if (! $isValid) {
             $data['attempts'] = ($data['attempts'] ?? 0) + 1;
-            Cache::put($key, $data, now()->addMinutes(10));
+            $remainingSeconds = $expiresAt > 0 ? max(1, $expiresAt - now()->timestamp) : 600;
+            Cache::put($key, $data, now()->addSeconds($remainingSeconds));
         } else {
             Cache::forget($key);
             $this->markEmailAsVerified();

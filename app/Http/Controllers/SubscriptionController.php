@@ -28,6 +28,12 @@ class SubscriptionController extends Controller
 
     public const MAX_ACCOUNT_SUBSCRIPTIONS = 200;
 
+    public const MAX_SEARCH_LENGTH = 100;
+
+    public const MAX_INDEX_PAGE = 500;
+
+    private const ALLOWED_STATUS_FILTERS = ['active', 'inactive', 'cancelled'];
+
     public function __construct(
         private FxRateService $fx,
         private BrandIconService $brandIcons,
@@ -127,9 +133,10 @@ class SubscriptionController extends Controller
         $settings = $user->getSettings();
         $baseCurrency = $settings->base_currency ?? 'MYR';
         $currencySymbol = $this->fx->symbol($baseCurrency);
+        $filters = $this->extractIndexFilters($request);
 
         if ($user->isSandbox()) {
-            $subscriptions = $this->sandboxIndexSubscriptions($request, $user->id);
+            $subscriptions = $this->sandboxIndexSubscriptions($request, $user->id, $filters);
             $categories = $this->sandboxCategories->all($user->id);
 
             return view(self::ROUTE_SUBSCRIPTIONS_INDEX, compact('subscriptions', 'categories', 'baseCurrency', 'currencySymbol'));
@@ -137,18 +144,21 @@ class SubscriptionController extends Controller
 
         $query = Subscription::with('category')->forUser($user->id);
 
-        if ($request->filled('status')) {
-            $query->where('status', $request->status);
+        if ($filters['status'] !== null) {
+            $query->where('status', $filters['status']);
         }
-        if ($request->filled('category_id')) {
-            $query->where('category_id', $request->category_id);
+        if ($filters['category_id'] !== null) {
+            $query->where('category_id', $filters['category_id']);
         }
-        if ($request->filled('search')) {
-            $escapedSearch = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], (string) $request->search);
+        if ($filters['search'] !== null) {
+            $escapedSearch = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $filters['search']);
             $query->where('name', 'like', "%{$escapedSearch}%");
         }
 
-        $subscriptions = $query->orderBy('next_billing_date')->paginate(12)->withQueryString();
+        $subscriptions = $query
+            ->orderBy('next_billing_date')
+            ->paginate(12, ['*'], 'page', $filters['page'])
+            ->appends($this->paginationQueryParams($filters));
         $categories = Category::forUser($user->id)->orderBy('name')->get();
 
         return view(self::ROUTE_SUBSCRIPTIONS_INDEX, compact('subscriptions', 'categories', 'baseCurrency', 'currencySymbol'));
@@ -298,26 +308,69 @@ class SubscriptionController extends Controller
             : Category::forUser(auth()->id())->orderBy('name')->get();
     }
 
-    /** Filter and paginate in-session sandbox subscriptions */
-    private function sandboxIndexSubscriptions(Request $request, int $userId): LengthAwarePaginator
+    /**
+     * Extract and bound index query parameters to prevent LIKE-scan and high-offset pagination DoS.
+     *
+     * @return array{status: ?string, category_id: ?int, search: ?string, page: int}
+     */
+    private function extractIndexFilters(Request $request): array
+    {
+        $rawStatus = strtolower(trim($request->string('status')->toString()));
+        $status = in_array($rawStatus, self::ALLOWED_STATUS_FILTERS, true) ? $rawStatus : null;
+
+        $rawCategoryId = $request->integer('category_id');
+        $categoryId = $rawCategoryId > 0 ? $rawCategoryId : null;
+
+        $rawSearch = trim($request->string('search')->toString());
+        $search = $rawSearch !== '' ? mb_substr($rawSearch, 0, self::MAX_SEARCH_LENGTH) : null;
+
+        $page = max(1, min(self::MAX_INDEX_PAGE, (int) $request->query('page', 1)));
+
+        return [
+            'status' => $status,
+            'category_id' => $categoryId,
+            'search' => $search,
+            'page' => $page,
+        ];
+    }
+
+    /**
+     * @param  array{status: ?string, category_id: ?int, search: ?string, page: int}  $filters
+     * @return array<string, int|string>
+     */
+    private function paginationQueryParams(array $filters): array
+    {
+        return array_filter([
+            'status' => $filters['status'],
+            'category_id' => $filters['category_id'],
+            'search' => $filters['search'],
+        ], static fn (mixed $value): bool => $value !== null);
+    }
+
+    /**
+     * Filter and paginate in-session sandbox subscriptions.
+     *
+     * @param  array{status: ?string, category_id: ?int, search: ?string, page: int}  $filters
+     */
+    private function sandboxIndexSubscriptions(Request $request, int $userId, array $filters): LengthAwarePaginator
     {
         $filtered = $this->sandboxSubscriptions->all($userId);
 
-        if ($request->filled('status')) {
-            $statusFilter = $request->string('status')->toString();
+        if ($filters['status'] !== null) {
+            $statusFilter = $filters['status'];
             $filtered = $filtered->filter(fn (Subscription $sub): bool => $sub->status === $statusFilter);
         }
-        if ($request->filled('category_id')) {
-            $categoryFilter = $request->integer('category_id');
+        if ($filters['category_id'] !== null) {
+            $categoryFilter = $filters['category_id'];
             $filtered = $filtered->filter(fn (Subscription $sub): bool => (int) $sub->category_id === $categoryFilter);
         }
-        if ($request->filled('search')) {
-            $needle = strtolower($request->string('search')->toString());
+        if ($filters['search'] !== null) {
+            $needle = strtolower($filters['search']);
             $filtered = $filtered->filter(fn (Subscription $sub): bool => str_contains(strtolower($sub->name), $needle));
         }
 
         $sorted = $filtered->sortBy('next_billing_date')->values();
-        $page = max(1, (int) $request->query('page', 1));
+        $page = $filters['page'];
         $perPage = 12;
 
         return (new LengthAwarePaginator(
@@ -326,7 +379,7 @@ class SubscriptionController extends Controller
             $perPage,
             $page,
             ['path' => $request->url()]
-        ))->withQueryString();
+        ))->appends($this->paginationQueryParams($filters));
     }
 
     /** Supported currencies for the dropdown */

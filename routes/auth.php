@@ -16,18 +16,21 @@ use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
     Route::get('register', [RegisteredUserController::class, 'create'])
+        ->middleware('throttle:web-public')
         ->name('register');
 
     Route::post('register', [RegisteredUserController::class, 'store'])
         ->middleware([RejectBotSubmissions::class.':register', 'throttle:5,10']);
 
     Route::get('login', [AuthenticatedSessionController::class, 'create'])
+        ->middleware('throttle:web-public')
         ->name('login');
 
     Route::post('login', [AuthenticatedSessionController::class, 'store'])
         ->middleware([RejectBotSubmissions::class.':login', 'throttle:20,1']);
 
     Route::get('forgot-password', [PasswordResetLinkController::class, 'create'])
+        ->middleware('throttle:web-public')
         ->name('password.request');
 
     Route::post('forgot-password', [PasswordResetLinkController::class, 'store'])
@@ -35,6 +38,7 @@ Route::middleware('guest')->group(function () {
         ->name('password.email');
 
     Route::get('reset-password/{token}', [NewPasswordController::class, 'create'])
+        ->middleware('throttle:web-public')
         ->name('password.reset');
 
     Route::post('reset-password', [NewPasswordController::class, 'store'])
@@ -69,5 +73,6 @@ Route::middleware(['auth', EnforceSessionSecurity::class])->group(function () {
         ->name('password.update');
 
     Route::post('logout', [AuthenticatedSessionController::class, 'destroy'])
+        ->middleware('throttle:30,1')
         ->name('logout');
 });
