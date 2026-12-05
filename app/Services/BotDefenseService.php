@@ -177,6 +177,7 @@ class BotDefenseService
             $blocked = response()->json($payload, 429);
         } elseif ($this->isSuspiciousScript($request)) {
             $this->recordViolation($ip);
+            app(SecurityBanService::class)->recordMaliciousOffense($request, 'Automated script traffic on protected API endpoint');
             $payload = [$messageKey => 'Automated script traffic is not permitted on this endpoint.'];
             if ($includeOkFlag) {
                 $payload = ['ok' => false] + $payload;

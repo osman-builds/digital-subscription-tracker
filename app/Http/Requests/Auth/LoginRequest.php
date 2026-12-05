@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Models\User;
+use App\Services\SecurityBanService;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -54,6 +56,16 @@ class LoginRequest extends FormRequest
 
             throw ValidationException::withMessages([
                 'email' => trans('auth.failed'),
+            ]);
+        }
+
+        $authenticatedUser = Auth::user();
+        if ($authenticatedUser instanceof User && app(SecurityBanService::class)->isUserBanned($authenticatedUser)) {
+            app(SecurityBanService::class)->banActorFromRequest($this, 'Login attempt on permanently banned account');
+            Auth::logout();
+
+            throw ValidationException::withMessages([
+                'email' => 'This account has been permanently suspended due to repeated malicious activity.',
             ]);
         }
 

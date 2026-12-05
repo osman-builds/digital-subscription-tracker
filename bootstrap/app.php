@@ -3,6 +3,7 @@
 use App\Exceptions\SafeExceptionRenderer;
 use App\Http\Middleware\EnforceRequestLimits;
 use App\Http\Middleware\SecurityHeaders;
+use App\Services\SecurityBanService;
 use App\Support\CloudflareProxies;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -24,6 +25,9 @@ return Application::configure(basePath: dirname(__DIR__))
                 | Request::HEADER_X_FORWARDED_PORT
                 | Request::HEADER_X_FORWARDED_PROTO
         );
+        $middleware->encryptCookies(except: [
+            SecurityBanService::DEVICE_COOKIE_NAME,
+        ]);
         $middleware->append(SecurityHeaders::class);
         $middleware->append(EnforceRequestLimits::class);
     })

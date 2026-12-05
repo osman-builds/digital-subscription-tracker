@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Services\BotDefenseService;
+use App\Services\SecurityBanService;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -27,7 +28,8 @@ class RejectBotSubmissions
     private const MSG_AUTOMATED_SCRIPT = 'Forbidden: Automated script activity detected.';
 
     public function __construct(
-        private readonly BotDefenseService $botDefense
+        private readonly BotDefenseService $botDefense,
+        private readonly SecurityBanService $bans
     ) {}
 
     public function handle(Request $request, Closure $next, ?string $expectedAction = null): Response
@@ -60,6 +62,7 @@ class RejectBotSubmissions
 
         if ($this->botDefense->isSuspiciousScript($request)) {
             $this->botDefense->recordViolation($ip);
+            $this->bans->recordMaliciousOffense($request, 'Automated script submission on protected form');
 
             return response(self::MSG_AUTOMATED_SCRIPT, 403);
         }
@@ -71,12 +74,14 @@ class RejectBotSubmissions
     {
         if ($request->filled(self::HONEYPOT_FIELD) || $this->botDefense->isDeviceTokenTampered($request->input(self::DEVICE_TOKEN_FIELD))) {
             $this->botDefense->recordViolation($ip);
+            $this->bans->recordMaliciousOffense($request, 'Honeypot or tampered device token bot submission');
 
             return $this->backWithBotError($request, self::ERR_BOT_FAILED);
         }
 
         if ($this->failsTurnstile($request, $expectedAction)) {
             $this->botDefense->recordViolation($ip);
+            $this->bans->recordMaliciousOffense($request, 'Repeated Turnstile bot-challenge failures');
 
             return $this->backWithBotError($request, self::ERR_TURNSTILE_FAILED);
         }

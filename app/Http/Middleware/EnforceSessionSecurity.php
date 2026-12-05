@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Middleware;
 
 use App\Models\User;
+use App\Services\SecurityBanService;
+use App\Support\SessionRevoker;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -41,6 +43,10 @@ class EnforceSessionSecurity
     public function handle(Request $request, Closure $next): Response
     {
         $user = $request->user();
+
+        if ($user instanceof User && app(SecurityBanService::class)->isUserBanned($user)) {
+            return $this->terminateBannedUserSession($request, $user);
+        }
 
         if ($user instanceof User && ! $this->initializeMissingSessionBindings($request, $user)) {
             $violation = $this->detectViolation($request, $user);
@@ -115,6 +121,33 @@ class EnforceSessionSecurity
         $startedAt = (int) $request->session()->get(self::KEY_STARTED_AT, 0);
 
         return (now()->timestamp - $startedAt) > ($maxHours * 3600);
+    }
+
+    private function terminateBannedUserSession(Request $request, User $user): Response
+    {
+        $bans = app(SecurityBanService::class);
+        $ip = (string) $request->ip();
+        if ($ip !== '' && ! $bans->isIpBanned($ip)) {
+            $bans->banIp($ip, 'Session activity from permanently banned account', $user);
+        }
+
+        $deviceId = $bans->resolveVerifiedDeviceId($request);
+        if ($deviceId !== null && ! $bans->isDeviceBanned($deviceId)) {
+            $bans->banDevice($deviceId, 'Device linked to permanently banned account', $ip, $user);
+        }
+
+        SessionRevoker::revokeAllSessions($user);
+        Auth::guard('web')->logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        $message = 'This account has been permanently suspended due to repeated malicious activity.';
+
+        if ($request->expectsJson() || $request->is('api/*')) {
+            return response()->json(['ok' => false, 'message' => $message], 403);
+        }
+
+        return response($message, 403);
     }
 
     private function terminateSession(Request $request, User $user, string $reason, string $message): Response

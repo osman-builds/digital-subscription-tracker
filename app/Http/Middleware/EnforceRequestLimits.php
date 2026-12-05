@@ -5,14 +5,16 @@ declare(strict_types=1);
 namespace App\Http\Middleware;
 
 use App\Services\BotDefenseService;
+use App\Services\SecurityBanService;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Early edge-defense middleware that drops oversized payloads, query-string bombs,
- * known automated scanners/load-testers, and already-jailed IPs before hitting
- * sessions, controllers, or the database.
+ * Early edge-defense middleware that enforces persistent IP/device bans,
+ * drops oversized payloads and query-string bombs, blocks automated scanners,
+ * escalates sustained rate-limit flooding into permanent bans, and stamps
+ * signed device-tracking cookies.
  */
 class EnforceRequestLimits
 {
@@ -24,8 +26,11 @@ class EnforceRequestLimits
 
     private const STATE_CHANGING_METHODS = ['POST', 'PUT', 'PATCH', 'DELETE'];
 
+    private const STATELESS_PWA_PATHS = ['manifest.webmanifest', 'pwa-sw', 'offline'];
+
     public function __construct(
-        private readonly BotDefenseService $botDefense
+        private readonly BotDefenseService $botDefense,
+        private readonly SecurityBanService $bans
     ) {}
 
     /**
@@ -42,12 +47,18 @@ class EnforceRequestLimits
             return $rejected;
         }
 
-        return $next($request);
+        $response = $next($request);
+
+        return $this->finalizeResponse($request, $response);
     }
 
     private function evaluateEdgeLimits(Request $request): ?Response
     {
-        $response = $this->checkSizeLimits($request);
+        $response = $this->checkPermanentBan($request);
+
+        if ($response === null) {
+            $response = $this->checkSizeLimits($request);
+        }
 
         if ($response === null) {
             $response = $this->checkAbusiveClient($request);
@@ -56,14 +67,31 @@ class EnforceRequestLimits
         return $response;
     }
 
+    private function checkPermanentBan(Request $request): ?Response
+    {
+        if ($this->bans->findActiveRequestBan($request) === null) {
+            return null;
+        }
+
+        return $this->reject(
+            $request,
+            'Access permanently restricted due to repeated malicious or automated activity.',
+            403
+        );
+    }
+
     private function checkSizeLimits(Request $request): ?Response
     {
         $queryString = (string) $request->server('QUERY_STRING', '');
         if (strlen($queryString) > self::MAX_QUERY_STRING_BYTES) {
+            $this->bans->recordMaliciousOffense($request, 'Oversized query-string DoS attempt');
+
             return $this->reject($request, 'Request query string exceeds maximum allowed length.', 414);
         }
 
         if ($this->exceedsBodyLimit($request)) {
+            $this->bans->recordMaliciousOffense($request, 'Oversized request payload DoS attempt');
+
             return $this->reject($request, 'Request payload exceeds maximum allowed size.', 413);
         }
 
@@ -92,16 +120,67 @@ class EnforceRequestLimits
         $ip = (string) $request->ip();
 
         if ($this->botDefense->isIpJailed($ip)) {
-            return $this->reject($request, 'Access temporarily restricted due to suspicious automated activity.', 429);
+            $escalated = $this->recordJailedContinuation($request);
+
+            return $escalated
+                ? $this->reject($request, 'Access permanently restricted due to repeated malicious or automated activity.', 403)
+                : $this->reject($request, 'Access temporarily restricted due to suspicious automated activity.', 429);
         }
 
         if ($this->botDefense->isOffensiveScanner($request)) {
             $this->botDefense->recordViolation($ip);
+            $banned = $this->bans->recordMaliciousOffense($request, 'Automated vulnerability scanner or load-testing traffic');
 
-            return $this->reject($request, 'Forbidden: Automated scanner or load-testing traffic is not permitted.', 403);
+            return $this->reject(
+                $request,
+                $banned
+                    ? 'Access permanently restricted due to repeated malicious or automated activity.'
+                    : 'Forbidden: Automated scanner or load-testing traffic is not permitted.',
+                403
+            );
         }
 
         return null;
+    }
+
+    private function recordJailedContinuation(Request $request): bool
+    {
+        if ($this->botDefense->isOffensiveScanner($request) || $this->botDefense->isSuspiciousScript($request)) {
+            return $this->bans->recordMaliciousOffense(
+                $request,
+                'Persistent automated script or scanner attacks while restricted'
+            );
+        }
+
+        return $this->bans->recordThrottleFloodHit($request);
+    }
+
+    private function finalizeResponse(Request $request, Response $response): Response
+    {
+        if ($response->getStatusCode() === 429) {
+            $this->bans->recordThrottleFloodHit($request);
+        }
+
+        if ($this->shouldAttachDeviceCookie($request, $response)) {
+            $response->headers->setCookie($this->bans->issueSignedDeviceCookie($request));
+        }
+
+        return $response;
+    }
+
+    private function shouldAttachDeviceCookie(Request $request, Response $response): bool
+    {
+        if ($response->getStatusCode() >= 400) {
+            return false;
+        }
+
+        foreach (self::STATELESS_PWA_PATHS as $path) {
+            if ($request->is($path)) {
+                return false;
+            }
+        }
+
+        return $this->bans->resolveVerifiedDeviceId($request) === null;
     }
 
     private function reject(Request $request, string $message, int $status): Response

@@ -10,6 +10,7 @@ use App\Services\AiChatService;
 use App\Services\BotDefenseService;
 use App\Services\FinancialIntelligenceService;
 use App\Services\SandboxSubscriptionStore;
+use App\Services\SecurityBanService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -41,16 +42,7 @@ class AiChatController extends Controller
 
         $result = $aiChatService->askConcierge($validated['query']);
 
-        if ($result['flagged']) {
-            $botDefense->recordAiAbuseStrike($actorKey);
-        }
-
-        return response()->json([
-            'ok' => true,
-            'reply' => $result['reply'],
-            'cached' => $result['cached'],
-            'flagged' => $result['flagged'],
-        ]);
+        return $this->buildAiResponse($request, $botDefense, $actorKey, $result, true);
     }
 
     /**
@@ -107,15 +99,48 @@ class AiChatController extends Controller
             $intelligence
         );
 
+        return $this->buildAiResponse($request, $botDefense, $actorKey, $result, false);
+    }
+
+    /**
+     * @param  array{reply: string, cached?: bool, flagged: bool}  $result
+     */
+    private function buildAiResponse(
+        Request $request,
+        BotDefenseService $botDefense,
+        string $actorKey,
+        array $result,
+        bool $includeCached
+    ): JsonResponse {
         if ($result['flagged']) {
             $botDefense->recordAiAbuseStrike($actorKey);
+            $banned = app(SecurityBanService::class)->recordMaliciousOffense(
+                $request,
+                'Repeated AI prompt-injection or exploitation attempts',
+                1,
+                SecurityBanService::PERMANENT_BAN_AI_STRIKE_THRESHOLD
+            );
+
+            if ($banned) {
+                return response()->json([
+                    'ok' => false,
+                    'reply' => 'Access permanently restricted due to repeated exploitation attempts.',
+                    'flagged' => true,
+                ], 403);
+            }
         }
 
-        return response()->json([
+        $payload = [
             'ok' => true,
             'reply' => $result['reply'],
             'flagged' => $result['flagged'],
-        ]);
+        ];
+
+        if ($includeCached) {
+            $payload['cached'] = (bool) ($result['cached'] ?? false);
+        }
+
+        return response()->json($payload);
     }
 
     private function guardAiEndpoint(
