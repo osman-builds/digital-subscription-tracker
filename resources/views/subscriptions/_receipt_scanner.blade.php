@@ -328,6 +328,9 @@ document.addEventListener('DOMContentLoaded', function () {
                 outName = pdfFile.name.replace(/\.pdf$/i, '.jpg');
                 outType = 'image/jpeg';
             }
+            // Immediately release rendered receipt pixels from browser memory
+            canvas.width = 0;
+            canvas.height = 0;
             if (!blob) return pdfFile;
             return new File([blob], outName, { type: outType });
         } catch (e) {
@@ -388,6 +391,8 @@ document.addEventListener('DOMContentLoaded', function () {
             errorAlert.textContent = 'Network or server error while analyzing receipt. Please enter fields manually.';
             errorAlert.classList.remove('hidden');
         } finally {
+            // Clear uploaded receipt reference from the file input immediately after extraction
+            if (fileInput) fileInput.value = '';
             setLoading(false);
         }
     }

@@ -80,6 +80,7 @@ class ReceiptScannerTest extends TestCase
 
         $pngBinary = base64_decode(self::SAMPLE_PNG_BASE64, true);
         $file = UploadedFile::fake()->createWithContent('netflix-receipt.png', (string) $pngBinary);
+        $tempPath = (string) $file->getRealPath();
         $expectedSha = hash('sha256', (string) $pngBinary);
 
         $scanResponse = $this->actingAs($user)
@@ -100,6 +101,8 @@ class ReceiptScannerTest extends TestCase
                     'billing_cycle' => self::MONTHLY_CYCLE,
                 ],
             ]);
+
+        $this->assertFileDoesNotExist($tempPath);
 
         $auditId = $scanResponse->json('audit_id');
         $this->assertDatabaseHas('ai_extraction_audits', [
@@ -448,6 +451,8 @@ class ReceiptScannerTest extends TestCase
         ]);
 
         $file = UploadedFile::fake()->createWithContent('spotify-invoice.pdf', $compressedPdf);
+        $tempPath = (string) $file->getRealPath();
+        $this->assertFileExists($tempPath);
 
         $this->actingAs($user)
             ->post(route(self::SCAN_ROUTE), ['receipt' => $file], ['Accept' => self::JSON_MIME])
@@ -466,5 +471,8 @@ class ReceiptScannerTest extends TestCase
                     ],
                 ],
             ]);
+
+        // Confirm the temporary uploaded PDF is immediately deleted from disk once extracted
+        $this->assertFileDoesNotExist($tempPath);
     }
 }

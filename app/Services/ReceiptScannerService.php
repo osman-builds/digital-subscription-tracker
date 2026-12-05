@@ -67,7 +67,14 @@ class ReceiptScannerService
      */
     public function scan(UploadedFile $file, User $user): array
     {
-        [$mime, $bytes] = $this->readValidatedBytes($file);
+        $realPath = $file->getRealPath();
+
+        try {
+            [$mime, $bytes] = $this->readValidatedBytes($file);
+        } finally {
+            $this->purgeTempUpload($realPath);
+        }
+
         $sha256 = hash('sha256', $bytes);
         $inputType = $mime === self::PDF_MIME ? 'pdf' : 'image';
 
@@ -81,8 +88,11 @@ class ReceiptScannerService
         $base64 = base64_encode($bytes);
         unset($bytes);
 
-        $aiResult = $this->aiProvider->extractReceipt($mime, $base64, $this->buildExtractionPrompt());
-        unset($base64);
+        try {
+            $aiResult = $this->aiProvider->extractReceipt($mime, $base64, $this->buildExtractionPrompt());
+        } finally {
+            unset($base64);
+        }
 
         $categories = Category::forUser($user->id)->orderBy('name')->get();
         $activeSubs = Subscription::forUser($user->id)->active()->get();
@@ -204,6 +214,16 @@ class ReceiptScannerService
         }
 
         return [$detectedMime, $bytes];
+    }
+
+    /**
+     * Immediately remove PHP's temporary uploaded receipt file from disk once read or rejected.
+     */
+    private function purgeTempUpload(string|false $realPath): void
+    {
+        if (is_string($realPath) && $realPath !== '' && is_file($realPath)) {
+            @unlink($realPath);
+        }
     }
 
     private function findVerifiedDuplicate(int $userId, string $sha256): ?AiExtractionAudit

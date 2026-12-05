@@ -58,14 +58,21 @@ class ReceiptScanController extends Controller
 
     private function executeLiveScan(ScanReceiptRequest $request, User $user): JsonResponse
     {
+        $uploadedFile = $request->file('receipt');
+        $tempPath = $uploadedFile?->getRealPath();
+
         if (empty(config('services.groq.key'))) {
+            if (is_string($tempPath) && $tempPath !== '' && is_file($tempPath)) {
+                @unlink($tempPath);
+            }
+
             return response()->json([
                 'message' => 'AI receipt scanning is not configured on this environment yet.',
             ], 503);
         }
 
         try {
-            $result = $this->scanner->scan($request->file('receipt'), $user);
+            $result = $this->scanner->scan($uploadedFile, $user);
 
             return response()->json($result);
         } catch (ValidationException $e) {
