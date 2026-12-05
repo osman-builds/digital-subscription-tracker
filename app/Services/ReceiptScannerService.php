@@ -196,10 +196,10 @@ class ReceiptScannerService
             ]);
         }
 
-        $bytes = file_get_contents($realPath);
-        if ($bytes === false || $bytes === '') {
+        $bytes = file_get_contents($realPath, false, null, 0, self::MAX_BYTES + 1);
+        if ($bytes === false || $bytes === '' || strlen($bytes) > self::MAX_BYTES) {
             throw ValidationException::withMessages([
-                'receipt' => 'Unable to read uploaded receipt stream.',
+                'receipt' => 'Unable to read uploaded receipt stream within the 4 MB limit.',
             ]);
         }
 

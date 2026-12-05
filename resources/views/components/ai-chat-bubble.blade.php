@@ -589,6 +589,17 @@
         sendBtn.disabled = (len === 0 || isSending);
     }
 
+    var MAX_DOM_MESSAGES = 40;
+
+    function pruneOldMessages() {
+        if (!messagesBox) return;
+        var items = messagesBox.querySelectorAll('.ss-ai-msg');
+        while (items.length > MAX_DOM_MESSAGES) {
+            items[0].remove();
+            items = messagesBox.querySelectorAll('.ss-ai-msg');
+        }
+    }
+
     function appendUserMessage(text) {
         var wrap = document.createElement('div');
         wrap.className = 'ss-ai-msg ss-ai-msg-user';
@@ -597,6 +608,7 @@
         bubble.textContent = text;
         wrap.appendChild(bubble);
         messagesBox.appendChild(wrap);
+        pruneOldMessages();
         scrollToBottom();
     }
 
@@ -624,6 +636,7 @@
         bubble.innerHTML = renderSafeAiMessage(rawText);
         wrap.appendChild(bubble);
         messagesBox.appendChild(wrap);
+        pruneOldMessages();
         scrollToBottom();
     }
 

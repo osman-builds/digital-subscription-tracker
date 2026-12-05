@@ -114,8 +114,12 @@ class BotDefenseService
             return false;
         }
 
+        if (strlen($rawToken) > 256) {
+            return true;
+        }
+
         $decoded = base64_decode($rawToken, true);
-        $data = $decoded !== false ? json_decode($decoded, true) : null;
+        $data = $decoded !== false ? json_decode($decoded, true, 4) : null;
 
         return ! is_array($data)
             || ! isset($data['sw'], $data['sh'], $data['tz'])

@@ -308,6 +308,7 @@
 
         syncAutoToggleUi();
         startAutoCycle();
+        window.addEventListener('pagehide', stopAutoCycle);
     })();
 
     if ('serviceWorker' in navigator) {

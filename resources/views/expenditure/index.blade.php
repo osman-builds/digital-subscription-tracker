@@ -431,14 +431,27 @@ document.addEventListener('DOMContentLoaded', function () {
     buildBar();
     @if($categoryBreakdown->isNotEmpty()) buildDonut(); @endif
 
-    new MutationObserver(function(mutations) {
+    var observer = new MutationObserver(function(mutations) {
         mutations.forEach(function(m) {
             if (m.attributeName === 'data-bs-theme') {
                 buildBar();
                 @if($categoryBreakdown->isNotEmpty()) buildDonut(); @endif
             }
         });
-    }).observe(document.documentElement, { attributes: true });
+    });
+    observer.observe(document.documentElement, { attributes: true });
+
+    window.addEventListener('pagehide', function () {
+        observer.disconnect();
+        if (barChart) {
+            barChart.destroy();
+            barChart = null;
+        }
+        if (donutChart) {
+            donutChart.destroy();
+            donutChart = null;
+        }
+    });
 });
 </script>
 @endpush

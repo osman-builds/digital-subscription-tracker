@@ -129,6 +129,7 @@ class GroqProvider implements AiProviderInterface
     {
         $binary = base64_decode($base64, true);
         $extractedText = is_string($binary) ? $this->extractPrintablePdfText($binary) : '';
+        unset($binary);
         $escapedPdfText = htmlspecialchars(
             $extractedText !== '' ? $extractedText : '(empty pdf text)',
             ENT_QUOTES | ENT_SUBSTITUTE,
@@ -169,11 +170,17 @@ class GroqProvider implements AiProviderInterface
     private function extractPrintablePdfText(string $binary): string
     {
         $chunks = [];
+        $totalLength = 0;
+
         if (preg_match_all('/\(([^()]{2,200})\)/', $binary, $matches)) {
-            foreach ($matches[1] as $match) {
+            foreach (array_slice($matches[1], 0, 500) as $match) {
                 $clean = trim((string) preg_replace('/[^\x20-\x7E]+/', ' ', $match));
                 if ($clean !== '') {
                     $chunks[] = $clean;
+                    $totalLength += strlen($clean) + 1;
+                    if ($totalLength >= 6000) {
+                        break;
+                    }
                 }
             }
         }
@@ -268,7 +275,7 @@ class GroqProvider implements AiProviderInterface
             $cleaned = (string) preg_replace('/\s*```$/', '', $cleaned);
         }
 
-        $decoded = json_decode($cleaned, true);
+        $decoded = json_decode($cleaned, true, 16);
         if (! is_array($decoded)) {
             throw new ReceiptScanException('Unable to parse structured subscription data from the AI response.');
         }

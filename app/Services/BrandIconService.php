@@ -327,7 +327,8 @@ class BrandIconService
     private function isReachableImage(string $url): bool
     {
         try {
-            $response = Http::connectTimeout(1)
+            $response = Http::withOptions(['curl' => [CURLOPT_MAXFILESIZE => 524288]])
+                ->connectTimeout(1)
                 ->timeout(2)
                 ->withHeaders(['User-Agent' => 'SubShield-IconResolver/1.0'])
                 ->get($url);

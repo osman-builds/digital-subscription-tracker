@@ -279,6 +279,14 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
     observer.observe(document.documentElement, { attributes: true });
+
+    window.addEventListener('pagehide', function() {
+        observer.disconnect();
+        if (donutChart) {
+            donutChart.destroy();
+            donutChart = null;
+        }
+    });
 });
 </script>
 @endif
