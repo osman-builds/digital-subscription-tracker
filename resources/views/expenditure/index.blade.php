@@ -339,9 +339,10 @@
 @endsection
 
 @push('scripts')
-<script nonce="{{ Vite::cspNonce() }}" src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" integrity="sha384-JUh163oCRItcbPme8pYnROHQMC6fNKTBWtRG3I3I0erJkzNgL7uxKlNwcrcFKeqF" crossorigin="anonymous"></script>
+<script defer nonce="{{ Vite::cspNonce() }}" src="/vendor/chartjs/chart.umd.min.js?v=4.4.3"></script>
 <script nonce="{{ Vite::cspNonce() }}">
-(function () {
+document.addEventListener('DOMContentLoaded', function () {
+    if (typeof Chart === 'undefined') return;
     const palette = ['#6366f1','#ef4444','#f97316','#eab308','#22c55e','#06b6d4','#a855f7','#ec4899','#10b981','#3b82f6'];
 
     function isDark() {
@@ -438,6 +439,6 @@
             }
         });
     }).observe(document.documentElement, { attributes: true });
-})();
+});
 </script>
 @endpush

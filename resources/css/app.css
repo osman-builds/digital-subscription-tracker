@@ -39,6 +39,29 @@
     [x-cloak] {
         display: none !important;
     }
+
+    .ss-nav-progress {
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: 60;
+        height: 2.5px;
+        width: 0;
+        opacity: 0;
+        pointer-events: none;
+        background: linear-gradient(90deg, #6366f1, #38bdf8, #10b981);
+        transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+    }
+
+    .ss-nav-progress.ss-nav-progress-active {
+        width: 82%;
+        opacity: 1;
+    }
+
+    .ss-nav-progress.ss-nav-progress-done {
+        width: 100%;
+        opacity: 0;
+    }
 }
 
 @layer components {

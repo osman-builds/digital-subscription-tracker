@@ -6,10 +6,10 @@
     <meta name="description" content="SubShield — Privacy-first digital subscription tracker with real-time multi-currency normalisation and proactive renewal alerts.">
     <x-pwa-head />
     <title>@yield('title', 'SubShield')</title>
-    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-    <link rel="preconnect" href="https://t2.gstatic.com" crossorigin>
+    <link rel="dns-prefetch" href="https://t2.gstatic.com">
     <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" integrity="sha384-tViUnnbYAV00FLIhhi3v/dWt3Jxw4gZQcNoSCxCIFNJVCx7/D55/wXsrNIRANwdD" crossorigin="anonymous">
+    <link rel="preload" href="/vendor/bootstrap-icons/fonts/bootstrap-icons.woff2?dd67030699838ea613ee6dbda90effa6" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/vendor/bootstrap-icons/bootstrap-icons.min.css?v=1.11.3">
 
     {{-- ▸ Anti-flash: apply stored theme BEFORE first paint ─────────── --}}
     <script nonce="{{ Vite::cspNonce() }}">
@@ -405,6 +405,26 @@
 })();
 </script>
 @stack('scripts')
+<script type="speculationrules" nonce="{{ Vite::cspNonce() }}">
+{
+    "prefetch": [
+        {
+            "where": {
+                "and": [
+                    { "href_matches": "/*" },
+                    { "not": { "href_matches": "/logout*" } },
+                    { "not": { "href_matches": "/api/*" } },
+                    { "not": { "href_matches": "/*/export*" } },
+                    { "not": { "href_matches": "/*/renew*" } },
+                    { "not": { "href_matches": "/*/apply-receipt*" } },
+                    { "not": { "selector_matches": "[target=_blank], [data-no-prefetch]" } }
+                ]
+            },
+            "eagerness": "moderate"
+        }
+    ]
+}
+</script>
 <x-ai-chat-bubble mode="copilot" />
 </body>
 </html>

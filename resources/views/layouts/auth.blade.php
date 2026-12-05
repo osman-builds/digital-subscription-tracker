@@ -7,7 +7,8 @@
     <x-pwa-head />
     <title>@yield('title', 'SubShield')</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" integrity="sha384-tViUnnbYAV00FLIhhi3v/dWt3Jxw4gZQcNoSCxCIFNJVCx7/D55/wXsrNIRANwdD" crossorigin="anonymous">
+    <link rel="preload" href="/vendor/bootstrap-icons/fonts/bootstrap-icons.woff2?dd67030699838ea613ee6dbda90effa6" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/vendor/bootstrap-icons/bootstrap-icons.min.css?v=1.11.3">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="flex min-h-dvh items-center justify-center bg-gradient-to-br from-slate-900 via-[#0f172a] to-[#0b0f19] px-4 py-8 text-slate-900 antialiased">

@@ -13,6 +13,12 @@ class FxRateService
      */
     private const CACHE_TTL_SECONDS = 21600;
 
+    private const FALLBACK_RETRY_TTL_SECONDS = 600;
+
+    private const HTTP_CONNECT_TIMEOUT_SECONDS = 1.5;
+
+    private const HTTP_TIMEOUT_SECONDS = 2.5;
+
     private const CACHE_KEY = 'fx_rates_myr';
 
     private const TARGET = 'MYR';
@@ -195,8 +201,11 @@ class FxRateService
         $timestamp = Cache::get(self::CACHE_KEY.'_updated_at');
 
         if ($timestamp === null) {
-            $this->getRates();
-            $timestamp = Cache::get(self::CACHE_KEY.'_updated_at');
+            $restricted = auth()->check() && (auth()->user()->isSandbox() || ! auth()->user()->hasRealVerifiedEmail());
+            if (! $restricted) {
+                $this->getRates();
+                $timestamp = Cache::get(self::CACHE_KEY.'_updated_at');
+            }
         }
 
         $this->memoizedLastUpdated = is_string($timestamp) ? $timestamp : null;
@@ -237,7 +246,9 @@ class FxRateService
         // 1. Try keyed ExchangeRate-API endpoint if an API key is configured
         if (! empty($apiKey)) {
             try {
-                $response = Http::timeout(10)->get("{$baseUrl}/{$apiKey}/latest/USD");
+                $response = Http::connectTimeout(self::HTTP_CONNECT_TIMEOUT_SECONDS)
+                    ->timeout(self::HTTP_TIMEOUT_SECONDS)
+                    ->get("{$baseUrl}/{$apiKey}/latest/USD");
 
                 if ($response->successful()) {
                     $data = $response->json();
@@ -257,7 +268,9 @@ class FxRateService
 
         // 2. Fallback to ExchangeRate-API open public endpoint (requires zero API keys)
         try {
-            $openResponse = Http::timeout(10)->get('https://open.er-api.com/v6/latest/USD');
+            $openResponse = Http::connectTimeout(self::HTTP_CONNECT_TIMEOUT_SECONDS)
+                ->timeout(self::HTTP_TIMEOUT_SECONDS)
+                ->get('https://open.er-api.com/v6/latest/USD');
 
             if ($openResponse->successful()) {
                 $data = $openResponse->json();
@@ -274,9 +287,9 @@ class FxRateService
             Log::warning('FxRateService: Open public FX API call failed, dropping to offline fallbacks.', ['error' => $e->getMessage()]);
         }
 
-        // 3. If completely offline/unreachable, drop to hardcoded baseline approximations
-        Cache::put(self::CACHE_KEY.'_is_fallback', true, self::CACHE_TTL_SECONDS);
-        Cache::put(self::CACHE_KEY.'_updated_at', now()->toDateTimeString(), self::CACHE_TTL_SECONDS);
+        // 3. If completely offline/unreachable, drop to hardcoded baseline approximations with short retry cooldown
+        Cache::put(self::CACHE_KEY.'_is_fallback', true, self::FALLBACK_RETRY_TTL_SECONDS);
+        Cache::put(self::CACHE_KEY.'_updated_at', now()->toDateTimeString(), self::FALLBACK_RETRY_TTL_SECONDS);
 
         return $this->fallbackRates();
     }

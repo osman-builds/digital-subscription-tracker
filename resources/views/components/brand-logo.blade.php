@@ -40,6 +40,8 @@
              alt="{{ $name }} logo"
              width="{{ $size }}"
              height="{{ $size }}"
+             loading="lazy"
+             decoding="async"
              class="brand-fallback-img {{ $radiusClass }} object-contain"
              style="width:{{ $size }}px;height:{{ $size }}px;">
         <span class="hidden h-full w-full items-center justify-center font-bold"
@@ -51,6 +53,7 @@
              width="{{ round($size * 0.7) }}"
              height="{{ round($size * 0.7) }}"
              loading="lazy"
+             decoding="async"
              class="brand-fallback-img object-contain">
         <span class="hidden h-full w-full items-center justify-center font-bold"
               style="color:{{ $color }};font-size:{{ round($size * 0.45) }}px;">{{ $initial }}</span>

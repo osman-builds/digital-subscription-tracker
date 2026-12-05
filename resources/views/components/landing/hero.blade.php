@@ -206,7 +206,7 @@
         @endphp
         @foreach($allMarquee as $b)
             <div class="flex shrink-0 items-center gap-2.5 text-sm font-semibold text-slate-200 transition hover:text-white">
-                <img src="https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://{{ $b[1] }}&size=64" alt="{{ $b[0] }}" class="h-5 w-5 rounded">
+                <img src="https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://{{ $b[1] }}&size=64" alt="{{ $b[0] }}" width="20" height="20" loading="lazy" decoding="async" class="h-5 w-5 rounded">
                 <span>{{ $b[0] }}</span>
             </div>
         @endforeach

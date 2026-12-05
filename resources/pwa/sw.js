@@ -1,15 +1,21 @@
 /* SubShield Privacy-First PWA Service Worker
  * Never caches authenticated HTML, API payloads, manifest, or CSRF-protected forms.
- * Precaches only public shell icons + /offline fallback page.
+ * Cache-first strictly for immutable versioned build/vendor static assets & public shell icons.
  */
-const CACHE_NAME = 'subshield-shell-v4';
+const CACHE_NAME = 'subshield-shell-v5';
 const OFFLINE_URL = '/offline';
 const STATIC_ASSETS = [
   OFFLINE_URL,
   '/favicon.svg?v=2',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
+  '/vendor/bootstrap-icons/bootstrap-icons.min.css?v=1.11.3',
+  '/vendor/bootstrap-icons/fonts/bootstrap-icons.woff2?dd67030699838ea613ee6dbda90effa6',
 ];
+
+function isImmutableStaticAsset(pathname) {
+  return pathname.startsWith('/build/assets/') || pathname.startsWith('/vendor/');
+}
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -63,10 +69,25 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Cache-first strictly for whitelisted public shell assets
-  if (STATIC_ASSETS.includes(url.pathname) || STATIC_ASSETS.includes(url.pathname + url.search)) {
+  // Cache-first for immutable hashed Vite builds, self-hosted vendor assets, and whitelisted icons
+  if (
+    isImmutableStaticAsset(url.pathname)
+    || STATIC_ASSETS.includes(url.pathname)
+    || STATIC_ASSETS.includes(url.pathname + url.search)
+  ) {
     event.respondWith(
-      caches.match(request).then((cached) => cached || fetch(request))
+      caches.match(request).then((cached) => {
+        if (cached) {
+          return cached;
+        }
+        return fetch(request).then((response) => {
+          if (response && response.status === 200 && response.type === 'basic') {
+            const clone = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, clone)).catch(() => {});
+          }
+          return response;
+        });
+      })
     );
   }
 });

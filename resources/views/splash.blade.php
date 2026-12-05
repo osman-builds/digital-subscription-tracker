@@ -17,10 +17,10 @@
     <meta name="twitter:title" content="SubShield — Privacy-First Subscription Defense">
     <meta name="twitter:description" content="AI receipt scanner, live ECB FX conversion, and proactive renewal defense without linking your bank.">
     <meta name="twitter:image" content="{{ url('/icons/icon-512.png') }}">
-    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-    <link rel="preconnect" href="https://t2.gstatic.com" crossorigin>
+    <link rel="dns-prefetch" href="https://t2.gstatic.com">
     <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" integrity="sha384-tViUnnbYAV00FLIhhi3v/dWt3Jxw4gZQcNoSCxCIFNJVCx7/D55/wXsrNIRANwdD" crossorigin="anonymous">
+    <link rel="preload" href="/vendor/bootstrap-icons/fonts/bootstrap-icons.woff2?dd67030699838ea613ee6dbda90effa6" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/vendor/bootstrap-icons/bootstrap-icons.min.css?v=1.11.3">
     <script nonce="{{ Vite::cspNonce() }}">
         (function () {
             try {
@@ -359,6 +359,17 @@
             }
         });
     })();
+</script>
+
+<script type="speculationrules" nonce="{{ Vite::cspNonce() }}">
+{
+    "prefetch": [
+        {
+            "urls": ["/demo", "/login", "/register"],
+            "eagerness": "moderate"
+        }
+    ]
+}
 </script>
 
 <x-accessibility-widget />
