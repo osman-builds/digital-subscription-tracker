@@ -5,96 +5,174 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Subscription Report – {{ now()->format('Y-m-d') }} – SubShield</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" integrity="sha384-tViUnnbYAV00FLIhhi3v/dWt3Jxw4gZQcNoSCxCIFNJVCx7/D55/wXsrNIRANwdD" crossorigin="anonymous">
     @vite(['resources/css/app.css'])
     <style>
+        .pdf-table {
+            width: 100%;
+            table-layout: fixed;
+            border-collapse: collapse;
+        }
+        .pdf-table th,
+        .pdf-table td {
+            overflow-wrap: break-word;
+            word-wrap: break-word;
+            vertical-align: middle;
+        }
         @media print {
-            .no-print { display: none !important; }
-            body { background: #ffffff !important; padding: 0 !important; }
-            .report-page { box-shadow: none !important; border: none !important; max-width: 100% !important; margin: 0 !important; padding: 0 !important; }
-            @page { size: A4 landscape; margin: 10mm 12mm; }
-            tr { page-break-inside: avoid !important; }
-            * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            @page {
+                size: A4 landscape;
+                margin: 8mm 10mm;
+            }
+            html, body {
+                height: auto !important;
+                min-height: 0 !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #ffffff !important;
+                overflow: visible !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .report-page {
+                box-shadow: none !important;
+                border: none !important;
+                border-radius: 0 !important;
+                width: 100% !important;
+                max-width: none !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            .pdf-scroll-wrap {
+                overflow: visible !important;
+            }
+            .print-grid-4 {
+                display: grid !important;
+                grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+            }
+            .print-grid-12 {
+                display: grid !important;
+                grid-template-columns: repeat(12, minmax(0, 1fr)) !important;
+            }
+            .print-col-8 {
+                grid-column: span 8 / span 8 !important;
+            }
+            .print-col-4 {
+                grid-column: span 4 / span 4 !important;
+            }
+            .print-avoid-break {
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+            }
+            thead {
+                display: table-header-group;
+            }
+            tfoot {
+                display: table-row-group;
+            }
+            tr {
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+            }
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
         }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased">
+<body class="bg-slate-100 text-slate-800 antialiased">
 
     {{-- Screen-only toolbar --}}
     <div class="no-print sticky top-0 z-30 bg-slate-900 px-4 py-2.5 text-white shadow-sm">
         <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2 text-xs font-semibold">
-                <i class="bi bi-file-earmark-pdf text-base text-rose-400"></i>
-                <span>Subscription Portfolio PDF Report</span>
-                <span class="rounded-full bg-slate-700 px-2 py-0.5 text-[10px]">A4 Landscape Layout</span>
+                <img src="/favicon.svg?v=2" width="20" height="20" alt="SubShield" class="shrink-0">
+                <span>Subscription Portfolio Report</span>
+                <span class="rounded-full bg-slate-700 px-2 py-0.5 text-[10px]">A4 Landscape</span>
             </div>
             <div class="flex items-center gap-2">
-                <span class="hidden text-xs text-slate-400 md:inline">Tip: In the print dialog, select <strong class="text-white">"Save as PDF"</strong> as Destination.</span>
+                <span class="hidden text-xs text-slate-400 md:inline">Tip: Choose <strong class="text-white">"Save as PDF"</strong> with background graphics enabled.</span>
                 <button type="button" id="printReportBtn" class="ss-btn-sm ss-btn-primary px-3">
-                    <i class="bi bi-printer-fill"></i><span>Print / Save as PDF</span>
+                    <span>Print / Save as PDF</span>
                 </button>
                 <a href="{{ route('subscriptions.index') }}" class="ss-btn-sm border border-white/20 text-white hover:bg-white/10">
-                    <i class="bi bi-arrow-left"></i><span>Back</span>
+                    <span>&larr; Back</span>
                 </a>
             </div>
         </div>
     </div>
 
-    <div class="report-page mx-auto my-5 max-w-6xl rounded-xl border border-slate-200 bg-white p-8 shadow-sm">
-        {{-- Header --}}
-        <div class="mb-6 flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-4">
-            <div>
-                <div class="mb-1 flex items-center gap-2">
-                    <span class="rounded-lg bg-indigo-600 px-2.5 py-1 text-xs font-bold text-white">
-                        <i class="bi bi-shield-lock-fill mr-1"></i>SubShield
-                    </span>
-                    <h1 class="text-lg font-bold text-slate-900">Subscription Portfolio Report</h1>
+    <div class="report-page mx-auto my-5 max-w-6xl rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+        {{-- Branded Executive Header --}}
+        <div class="mb-4 flex items-center justify-between gap-4 border-b border-slate-200 pb-3">
+            <div class="flex items-center gap-3">
+                <img src="/favicon.svg?v=2" width="38" height="38" alt="SubShield Brand Icon" class="h-9.5 w-9.5 shrink-0">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-sm font-extrabold tracking-tight text-indigo-700">SubShield</span>
+                        <span class="text-slate-300">|</span>
+                        <h1 class="text-base font-bold tracking-tight text-slate-900">Subscription Portfolio Report</h1>
+                    </div>
+                    <p class="text-[11px] text-slate-500">Concise recurring commitment summary &amp; renewal schedule</p>
                 </div>
-                <p class="text-xs text-slate-500">Financial commitment audit and recurring renewal schedule</p>
             </div>
-            <div class="space-y-0.5 text-right text-xs">
-                <div><span class="text-slate-500">Generated:</span> <strong>{{ now()->format('M d, Y') }} &bull; {{ now()->format('H:i') }}</strong></div>
-                <div><span class="text-slate-500">Account:</span> <strong>{{ $user->name }}</strong> ({{ $user->email }})</div>
-                <div><span class="text-slate-500">Base Currency:</span> <span class="ss-badge border border-indigo-500/30 bg-indigo-50 text-indigo-700">{{ $baseCurrency }}</span></div>
-            </div>
-        </div>
-
-        {{-- KPI Cards --}}
-        <div class="mb-6 grid grid-cols-2 gap-3 md:grid-cols-4">
-            <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
-                <div class="text-[10px] font-bold tracking-wider text-slate-500 uppercase">Active Services</div>
-                <div class="mt-1 text-lg font-extrabold text-slate-900">{{ $activeCount }} <span class="text-xs font-normal text-slate-500">of {{ $subscriptions->count() }}</span></div>
-            </div>
-            <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
-                <div class="text-[10px] font-bold tracking-wider text-slate-500 uppercase">Monthly Commitment</div>
-                <div class="mt-1 text-lg font-extrabold text-indigo-600">{{ $currencySymbol }} {{ number_format($totalMonthly, 2) }} <span class="text-xs font-normal text-slate-500">/mo</span></div>
-            </div>
-            <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
-                <div class="text-[10px] font-bold tracking-wider text-slate-500 uppercase">Annual Commitment</div>
-                <div class="mt-1 text-lg font-extrabold text-emerald-600">{{ $currencySymbol }} {{ number_format($totalYearly, 2) }} <span class="text-xs font-normal text-slate-500">/yr</span></div>
-            </div>
-            <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
-                <div class="text-[10px] font-bold tracking-wider text-slate-500 uppercase">Average Monthly / Sub</div>
-                <div class="mt-1 text-lg font-extrabold text-slate-900">{{ $currencySymbol }} {{ number_format($avgMonthly, 2) }}</div>
+            <div class="shrink-0 space-y-0.5 text-right text-[11px] leading-tight text-slate-600">
+                <div><span class="text-slate-400">Generated:</span> <strong class="text-slate-800">{{ now()->format('M d, Y · H:i') }}</strong></div>
+                <div><span class="text-slate-400">Account:</span> <strong class="text-slate-800">{{ $user->name }}</strong> ({{ $user->email }})</div>
+                <div><span class="text-slate-400">Base Currency:</span> <span class="inline-block rounded bg-indigo-50 px-1.5 py-0.5 text-[10px] font-bold text-indigo-700 ring-1 ring-indigo-500/25">{{ $baseCurrency }}</span></div>
             </div>
         </div>
 
-        {{-- Main Table --}}
-        <div class="mb-6">
-            <h2 class="mb-2 text-xs font-bold text-slate-900"><i class="bi bi-table mr-1 text-indigo-600"></i>Subscription Schedule &amp; Financial Equivalents</h2>
-            <div class="overflow-x-auto">
-                <table class="w-full border-collapse border border-slate-200 text-xs">
-                    <thead class="bg-slate-50 text-[10px] tracking-wider text-slate-500 uppercase">
+        {{-- Concise 4-Column KPI Strip --}}
+        <div class="print-grid-4 mb-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+            <div class="rounded-lg border border-slate-200 bg-slate-50/90 px-3 py-2">
+                <div class="text-[9px] font-bold tracking-wider text-slate-500 uppercase">Active Services</div>
+                <div class="mt-0.5 text-base font-extrabold tabular-nums text-slate-900">{{ $activeCount }} <span class="text-[11px] font-medium text-slate-500">of {{ $subscriptions->count() }}</span></div>
+            </div>
+            <div class="rounded-lg border border-slate-200 bg-slate-50/90 px-3 py-2">
+                <div class="text-[9px] font-bold tracking-wider text-slate-500 uppercase">Monthly Commitment</div>
+                <div class="mt-0.5 text-base font-extrabold tabular-nums text-indigo-700">{{ $currencySymbol }} {{ number_format($totalMonthly, 2) }}<span class="text-[10px] font-medium text-slate-500">/mo</span></div>
+            </div>
+            <div class="rounded-lg border border-slate-200 bg-slate-50/90 px-3 py-2">
+                <div class="text-[9px] font-bold tracking-wider text-slate-500 uppercase">Annual Commitment</div>
+                <div class="mt-0.5 text-base font-extrabold tabular-nums text-emerald-700">{{ $currencySymbol }} {{ number_format($totalYearly, 2) }}<span class="text-[10px] font-medium text-slate-500">/yr</span></div>
+            </div>
+            <div class="rounded-lg border border-slate-200 bg-slate-50/90 px-3 py-2">
+                <div class="text-[9px] font-bold tracking-wider text-slate-500 uppercase">Average / Active Sub</div>
+                <div class="mt-0.5 text-base font-extrabold tabular-nums text-slate-900">{{ $currencySymbol }} {{ number_format($avgMonthly, 2) }}<span class="text-[10px] font-medium text-slate-500">/mo</span></div>
+            </div>
+        </div>
+
+        {{-- Aligned Subscription Schedule Table --}}
+        <div class="mb-4">
+            <h2 class="mb-1.5 text-[11px] font-bold tracking-wide text-slate-800 uppercase">
+                Subscription Schedule &amp; {{ $baseCurrency }} Equivalents
+            </h2>
+            <div class="pdf-scroll-wrap overflow-x-auto">
+                <table class="pdf-table border border-slate-200 text-[11px]">
+                    <colgroup>
+                        <col style="width: 3.5%;">
+                        <col style="width: 24.5%;">
+                        <col style="width: 15%;">
+                        <col style="width: 8.5%;">
+                        <col style="width: 11.5%;">
+                        <col style="width: 10.5%;">
+                        <col style="width: 10.5%;">
+                        <col style="width: 9.5%;">
+                        <col style="width: 6.5%;">
+                    </colgroup>
+                    <thead class="bg-slate-100 text-[9.5px] font-bold tracking-wider text-slate-600 uppercase">
                         <tr>
-                            <th class="w-8 border border-slate-200 px-2 py-2 text-center">#</th>
-                            <th class="border border-slate-200 px-2.5 py-2 text-left">Service Name</th>
-                            <th class="border border-slate-200 px-2.5 py-2 text-left">Category</th>
-                            <th class="border border-slate-200 px-2.5 py-2 text-left">Cycle</th>
-                            <th class="border border-slate-200 px-2.5 py-2 text-right">Original Price</th>
-                            <th class="border border-slate-200 px-2.5 py-2 text-right">{{ $baseCurrency }}/Mo</th>
-                            <th class="border border-slate-200 px-2.5 py-2 text-right">{{ $baseCurrency }}/Yr</th>
-                            <th class="border border-slate-200 px-2.5 py-2 text-left">Next Renewal</th>
-                            <th class="border border-slate-200 px-2.5 py-2 text-center">Status</th>
+                            <th class="border border-slate-200 px-1.5 py-1.5 text-center">#</th>
+                            <th class="border border-slate-200 px-2 py-1.5 text-left">Service</th>
+                            <th class="border border-slate-200 px-2 py-1.5 text-left">Category</th>
+                            <th class="border border-slate-200 px-1.5 py-1.5 text-center">Cycle</th>
+                            <th class="border border-slate-200 px-2 py-1.5 text-right">Original</th>
+                            <th class="border border-slate-200 px-2 py-1.5 text-right">{{ $baseCurrency }}/Mo</th>
+                            <th class="border border-slate-200 px-2 py-1.5 text-right">{{ $baseCurrency }}/Yr</th>
+                            <th class="border border-slate-200 px-2 py-1.5 text-left">Renewal</th>
+                            <th class="border border-slate-200 px-1.5 py-1.5 text-center">Status</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -102,57 +180,56 @@
                             @php
                                 $isInactive = $sub->status !== 'active';
                                 $isTrial = (bool) $sub->is_trial;
+                                $days = $sub->daysUntilRenewal();
                             @endphp
-                            <tr class="{{ $isInactive ? 'bg-slate-100 text-slate-400' : 'odd:bg-slate-50/50' }}">
-                                <td class="border border-slate-200 px-2 py-1.5 text-center text-slate-400">{{ $i + 1 }}</td>
-                                <td class="border border-slate-200 px-2.5 py-1.5">
-                                    <div class="font-semibold text-slate-900">{{ $sub->name }}</div>
-                                    @if($sub->website_url)
-                                        <div class="text-[10px] text-slate-400">{{ parse_url($sub->website_url, PHP_URL_HOST) ?? $sub->website_url }}</div>
-                                    @endif
+                            <tr class="{{ $isInactive ? 'bg-slate-100/80 text-slate-400' : 'odd:bg-white even:bg-slate-50/60' }}">
+                                <td class="border border-slate-200 px-1.5 py-1 text-center tabular-nums text-slate-400">{{ $i + 1 }}</td>
+                                <td class="border border-slate-200 px-2 py-1">
+                                    <div class="truncate font-semibold text-slate-900">{{ $sub->name }}</div>
                                 </td>
-                                <td class="border border-slate-200 px-2.5 py-1.5">
+                                <td class="border border-slate-200 px-2 py-1">
                                     @if($sub->category)
-                                        <span class="mr-1.5 inline-block h-2.5 w-2.5 rounded-full" style="background-color: {{ $sub->category->color }};"></span>
-                                        <span>{{ $sub->category->name }}</span>
+                                        <div class="flex items-center gap-1.5">
+                                            <span class="h-2 w-2 shrink-0 rounded-full" style="background-color: {{ $sub->category->color }};"></span>
+                                            <span class="truncate">{{ $sub->category->name }}</span>
+                                        </div>
                                     @else
                                         <span class="text-slate-400">Uncategorised</span>
                                     @endif
                                 </td>
-                                <td class="border border-slate-200 px-2.5 py-1.5">{{ $sub->billingCycleLabel() }}</td>
-                                <td class="border border-slate-200 px-2.5 py-1.5 text-right font-mono">{{ $sub->currency }} {{ number_format((float) $sub->amount, 2) }}</td>
-                                <td class="border border-slate-200 px-2.5 py-1.5 text-right font-mono font-semibold text-slate-900">{{ $currencySymbol }} {{ number_format($sub->monthlyAmountIn($baseCurrency), 2) }}</td>
-                                <td class="border border-slate-200 px-2.5 py-1.5 text-right font-mono text-slate-500">{{ $currencySymbol }} {{ number_format($sub->yearlyAmountIn($baseCurrency), 2) }}</td>
-                                <td class="border border-slate-200 px-2.5 py-1.5">
+                                <td class="border border-slate-200 px-1.5 py-1 text-center whitespace-nowrap">{{ $sub->billingCycleLabel() }}</td>
+                                <td class="border border-slate-200 px-2 py-1 text-right font-mono tabular-nums whitespace-nowrap">{{ $sub->currency }} {{ number_format((float) $sub->amount, 2) }}</td>
+                                <td class="border border-slate-200 px-2 py-1 text-right font-mono font-semibold tabular-nums whitespace-nowrap text-slate-900">{{ $currencySymbol }} {{ number_format($sub->monthlyAmountIn($baseCurrency), 2) }}</td>
+                                <td class="border border-slate-200 px-2 py-1 text-right font-mono tabular-nums whitespace-nowrap text-slate-600">{{ $currencySymbol }} {{ number_format($sub->yearlyAmountIn($baseCurrency), 2) }}</td>
+                                <td class="border border-slate-200 px-2 py-1 whitespace-nowrap">
                                     @if($sub->next_billing_date)
-                                        <div>{{ $sub->next_billing_date->format('M d, Y') }}</div>
-                                        @if(!$isInactive && $sub->daysUntilRenewal() !== null && $sub->daysUntilRenewal() <= 7 && $sub->daysUntilRenewal() >= 0)
-                                            <span class="rounded bg-amber-300 px-1.5 py-0.5 text-[10px] font-bold text-slate-900">in {{ $sub->daysUntilRenewal() }}d</span>
+                                        <span>{{ $sub->next_billing_date->format('M d, Y') }}</span>
+                                        @if(!$isInactive && $days !== null && $days <= 7 && $days >= 0)
+                                            <span class="ml-0.5 rounded bg-amber-300 px-1 py-0.5 text-[9px] font-bold text-slate-900">{{ $days }}d</span>
                                         @endif
                                     @else
                                         <span class="text-slate-400">—</span>
                                     @endif
                                 </td>
-                                <td class="border border-slate-200 px-2.5 py-1.5 text-center">
+                                <td class="border border-slate-200 px-1.5 py-1 text-center whitespace-nowrap">
                                     @if($isTrial)
-                                        <span class="rounded bg-sky-200 px-1.5 py-0.5 text-[10px] font-bold text-sky-900">TRIAL</span>
+                                        <span class="inline-block rounded bg-sky-100 px-1.5 py-0.5 text-[9px] font-bold text-sky-900">TRIAL</span>
                                     @elseif($sub->status === 'active')
-                                        <span class="rounded bg-emerald-600 px-1.5 py-0.5 text-[10px] font-bold text-white">ACTIVE</span>
+                                        <span class="inline-block rounded bg-emerald-600 px-1.5 py-0.5 text-[9px] font-bold text-white">ACTIVE</span>
                                     @else
-                                        <span class="rounded bg-slate-500 px-1.5 py-0.5 text-[10px] font-bold text-white">{{ strtoupper($sub->status) }}</span>
+                                        <span class="inline-block rounded bg-slate-500 px-1.5 py-0.5 text-[9px] font-bold text-white">{{ strtoupper($sub->status) }}</span>
                                     @endif
                                 </td>
                             </tr>
                         @empty
-                            <tr><td colspan="9" class="border border-slate-200 px-3 py-6 text-center text-slate-400">No subscriptions found in this portfolio.</td></tr>
+                            <tr><td colspan="9" class="border border-slate-200 px-3 py-4 text-center text-slate-400">No subscriptions found in this portfolio.</td></tr>
                         @endforelse
                     </tbody>
                     <tfoot class="bg-slate-100 font-bold">
                         <tr>
-                            <td colspan="4" class="border border-slate-200 px-2.5 py-2 text-slate-900 uppercase">Portfolio Active Total ({{ $activeCount }} services)</td>
-                            <td class="border border-slate-200"></td>
-                            <td class="border border-slate-200 px-2.5 py-2 text-right font-mono text-indigo-600">{{ $currencySymbol }} {{ number_format($totalMonthly, 2) }}</td>
-                            <td class="border border-slate-200 px-2.5 py-2 text-right font-mono text-emerald-600">{{ $currencySymbol }} {{ number_format($totalYearly, 2) }}</td>
+                            <td colspan="5" class="border border-slate-200 px-2 py-1.5 text-[10px] text-slate-800 uppercase">Active Portfolio Total ({{ $activeCount }} services)</td>
+                            <td class="border border-slate-200 px-2 py-1.5 text-right font-mono tabular-nums whitespace-nowrap text-indigo-700">{{ $currencySymbol }} {{ number_format($totalMonthly, 2) }}</td>
+                            <td class="border border-slate-200 px-2 py-1.5 text-right font-mono tabular-nums whitespace-nowrap text-emerald-700">{{ $currencySymbol }} {{ number_format($totalYearly, 2) }}</td>
                             <td colspan="2" class="border border-slate-200"></td>
                         </tr>
                     </tfoot>
@@ -160,35 +237,47 @@
             </div>
         </div>
 
-        {{-- Category Breakdown + Audit Metadata --}}
-        <div class="grid gap-5 md:grid-cols-12">
-            <div class="md:col-span-8">
-                <h2 class="mb-2 text-xs font-bold text-slate-900"><i class="bi bi-pie-chart mr-1 text-emerald-600"></i>Category Spend Allocation</h2>
-                <table class="w-full border-collapse border border-slate-200 text-[11px]">
-                    <thead class="bg-slate-50 text-[10px] tracking-wider text-slate-500 uppercase">
+        {{-- Concise Category Allocation + Verification Summary --}}
+        <div class="print-grid-12 print-avoid-break grid gap-4 md:grid-cols-12">
+            <div class="print-col-8 md:col-span-8">
+                <h2 class="mb-1.5 text-[11px] font-bold tracking-wide text-slate-800 uppercase">
+                    Category Spend Allocation
+                </h2>
+                <table class="pdf-table border border-slate-200 text-[10.5px]">
+                    <colgroup>
+                        <col style="width: 30%;">
+                        <col style="width: 10%;">
+                        <col style="width: 18%;">
+                        <col style="width: 18%;">
+                        <col style="width: 24%;">
+                    </colgroup>
+                    <thead class="bg-slate-100 text-[9px] font-bold tracking-wider text-slate-600 uppercase">
                         <tr>
-                            <th class="border border-slate-200 px-2.5 py-2 text-left">Category</th>
-                            <th class="border border-slate-200 px-2.5 py-2 text-center">Subscriptions</th>
-                            <th class="border border-slate-200 px-2.5 py-2 text-right">Monthly ({{ $baseCurrency }})</th>
-                            <th class="border border-slate-200 px-2.5 py-2 text-right">Annual ({{ $baseCurrency }})</th>
-                            <th class="w-36 border border-slate-200 px-2.5 py-2 text-left">Share of Spend</th>
+                            <th class="border border-slate-200 px-2 py-1 text-left">Category</th>
+                            <th class="border border-slate-200 px-1.5 py-1 text-center">Plans</th>
+                            <th class="border border-slate-200 px-2 py-1 text-right">Monthly</th>
+                            <th class="border border-slate-200 px-2 py-1 text-right">Annual</th>
+                            <th class="border border-slate-200 px-2 py-1 text-left">Share</th>
                         </tr>
                     </thead>
                     <tbody>
                         @foreach($categoryBreakdown as $cat)
-                            <tr>
-                                <td class="border border-slate-200 px-2.5 py-1.5 font-semibold">
-                                    <span class="mr-1.5 inline-block h-2.5 w-2.5 rounded-full" style="background-color: {{ $cat['color'] }};"></span>{{ $cat['name'] }}
+                            <tr class="odd:bg-white even:bg-slate-50/60">
+                                <td class="border border-slate-200 px-2 py-1 font-semibold">
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="h-2 w-2 shrink-0 rounded-full" style="background-color: {{ $cat['color'] }};"></span>
+                                        <span class="truncate">{{ $cat['name'] }}</span>
+                                    </div>
                                 </td>
-                                <td class="border border-slate-200 px-2.5 py-1.5 text-center">{{ $cat['count'] }}</td>
-                                <td class="border border-slate-200 px-2.5 py-1.5 text-right font-mono">{{ $currencySymbol }} {{ number_format($cat['monthly'], 2) }}</td>
-                                <td class="border border-slate-200 px-2.5 py-1.5 text-right font-mono">{{ $currencySymbol }} {{ number_format($cat['yearly'], 2) }}</td>
-                                <td class="border border-slate-200 px-2.5 py-1.5">
+                                <td class="border border-slate-200 px-1.5 py-1 text-center tabular-nums">{{ $cat['count'] }}</td>
+                                <td class="border border-slate-200 px-2 py-1 text-right font-mono tabular-nums whitespace-nowrap">{{ $currencySymbol }} {{ number_format($cat['monthly'], 2) }}</td>
+                                <td class="border border-slate-200 px-2 py-1 text-right font-mono tabular-nums whitespace-nowrap">{{ $currencySymbol }} {{ number_format($cat['yearly'], 2) }}</td>
+                                <td class="border border-slate-200 px-2 py-1">
                                     <div class="flex items-center gap-1.5">
                                         <div class="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-200">
                                             <div class="h-full rounded-full" style="width: {{ $cat['share'] }}%; background-color: {{ $cat['color'] }};"></div>
                                         </div>
-                                        <span class="w-9 text-right font-mono">{{ $cat['share'] }}%</span>
+                                        <span class="w-9 shrink-0 text-right font-mono tabular-nums">{{ $cat['share'] }}%</span>
                                     </div>
                                 </td>
                             </tr>
@@ -197,22 +286,22 @@
                 </table>
             </div>
 
-            <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 md:col-span-4">
-                <h2 class="mb-2 text-xs font-bold text-slate-900"><i class="bi bi-shield-check mr-1 text-indigo-600"></i>Audit Metadata</h2>
-                <ul class="space-y-1 text-[11px] leading-relaxed text-slate-600">
-                    <li><strong>Engine:</strong> SubShield Financial Intelligence</li>
-                    <li><strong>Normalization:</strong> Live Daily ECB FX Feed</li>
-                    <li><strong>Currency Base:</strong> {{ $baseCurrency }}</li>
-                    <li><strong>Confidentiality:</strong> Internal Personal / Corporate Accounting Use Only</li>
-                    <li><strong>Verification:</strong> Generated with server-side validation</li>
-                </ul>
+            <div class="print-col-4 flex flex-col justify-between rounded-lg border border-slate-200 bg-slate-50/90 p-3 md:col-span-4">
+                <div>
+                    <h2 class="mb-1.5 text-[11px] font-bold tracking-wide text-slate-800 uppercase">
+                        Report Verification
+                    </h2>
+                    <dl class="space-y-1 text-[10.5px] leading-snug text-slate-600">
+                        <div class="flex justify-between gap-2"><dt class="text-slate-400">Platform</dt><dd class="font-semibold text-slate-800">SubShield Intelligence</dd></div>
+                        <div class="flex justify-between gap-2"><dt class="text-slate-400">FX Reference</dt><dd class="font-semibold text-slate-800">Live Daily ECB Feed</dd></div>
+                        <div class="flex justify-between gap-2"><dt class="text-slate-400">Base Currency</dt><dd class="font-semibold text-slate-800">{{ $baseCurrency }}</dd></div>
+                        <div class="flex justify-between gap-2"><dt class="text-slate-400">Report Hash</dt><dd class="font-mono text-[10px] font-medium text-slate-700">{{ substr(hash('sha256', $user->id . now()->toDateString()), 0, 16) }}</dd></div>
+                    </dl>
+                </div>
+                <p class="mt-2 border-t border-slate-200 pt-2 text-[9.5px] text-slate-500">
+                    Privacy-first statement · Generated directly from verified account records with zero bank credential access.
+                </p>
             </div>
-        </div>
-
-        <div class="mt-6 flex items-center justify-between border-t border-slate-200 pt-3 text-[10px] text-slate-500">
-            <span>SubShield &bull; Proactive Subscription Defense &amp; Intelligence Platform</span>
-            <span>Report Hash: {{ substr(hash('sha256', $user->id . now()->toDateString()), 0, 16) }}</span>
-            <span>Page 1 of 1</span>
         </div>
     </div>
 
