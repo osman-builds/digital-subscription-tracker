@@ -6,9 +6,11 @@ use App\Models\InsightAlert;
 use App\Models\Subscription;
 use App\Models\User;
 use App\Notifications\RenewalReminderNotification;
+use App\Services\SecurityBanService;
 use Illuminate\Console\Command;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
+use Throwable;
 
 class SendRenewalReminders extends Command
 {
@@ -22,7 +24,7 @@ class SendRenewalReminders extends Command
 
         $this->info("Checking for subscriptions renewing within {$days} day(s)...");
 
-        $subscriptions = Subscription::with(['user', 'category'])
+        $subscriptions = Subscription::with(['user.settings', 'category'])
             ->active()
             ->dueSoon($days)
             ->orderBy('next_billing_date')
@@ -42,8 +44,7 @@ class SendRenewalReminders extends Command
 
             if ($this->shouldNotifyUser($user, $days)) {
                 $pendingSubs = $this->filterUnsentSubscriptions($user, $userSubs, $days);
-                if ($pendingSubs->isNotEmpty()) {
-                    $this->dispatchUserReminder($user, $pendingSubs, $days);
+                if ($pendingSubs->isNotEmpty() && $this->safelyDispatchUserReminder($user, $pendingSubs, $days)) {
                     $sentCount++;
                 }
             }
@@ -92,13 +93,17 @@ class SendRenewalReminders extends Command
 
     private function isDeliverabilitySuppressed(User $user): bool
     {
+        $suppressed = false;
+
         if (! $user->hasRealVerifiedEmail()) {
             $this->line("Skipping unverified/demo user {$user->email} to preserve mail deliverability.");
-
-            return true;
+            $suppressed = true;
+        } elseif (app(SecurityBanService::class)->isUserBanned($user)) {
+            $this->line("Skipping permanently banned user {$user->email}.");
+            $suppressed = true;
         }
 
-        return false;
+        return $suppressed;
     }
 
     private function isAlertEnabledForDays(User $user, int $days): bool
@@ -132,6 +137,23 @@ class SendRenewalReminders extends Command
         return $userSubs
             ->reject(fn (Subscription $sub): bool => in_array($this->reminderDedupeKey($sub, $days), $alreadyEmailedKeys, true))
             ->values();
+    }
+
+    private function safelyDispatchUserReminder(User $user, Collection $userSubs, int $days): bool
+    {
+        try {
+            $this->dispatchUserReminder($user, $userSubs, $days);
+
+            return true;
+        } catch (Throwable $e) {
+            Log::warning('Renewal reminder dispatch failed for user', [
+                'user_id' => $user->id,
+                'error' => $e->getMessage(),
+            ]);
+            $this->warn("Failed to notify {$user->email}; continuing remaining users.");
+
+            return false;
+        }
     }
 
     private function dispatchUserReminder(User $user, Collection $userSubs, int $days): void

@@ -12,10 +12,12 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\File;
 
-#[Signature('app:backup {--encrypt : Encrypt the JSON snapshot payload at rest using APP_KEY}')]
+#[Signature('app:backup {--encrypt : Encrypt the JSON snapshot payload at rest using APP_KEY} {--keep=14 : Maximum number of recent backup files to retain}')]
 #[Description('Create an offline timestamped JSON snapshot of all application data')]
 class BackupData extends Command
 {
+    public const DEFAULT_RETENTION_COUNT = 14;
+
     /**
      * Execute the console command.
      */
@@ -82,6 +84,24 @@ class BackupData extends Command
         $this->info("Snapshot created successfully ({$sizeKb} KB):");
         $this->line("  {$filePath}");
 
+        $pruned = $this->pruneOldBackups($backupDir, max(1, (int) $this->option('keep')));
+        if ($pruned > 0) {
+            $this->line("  Pruned {$pruned} old backup snapshot(s) to preserve disk space.");
+        }
+
         return self::SUCCESS;
+    }
+
+    private function pruneOldBackups(string $backupDir, int $keepCount): int
+    {
+        $files = File::glob("{$backupDir}/subshield-backup-*.json*") ?: [];
+        usort($files, static fn (string $a, string $b): int => filemtime($b) <=> filemtime($a));
+
+        $stale = array_slice($files, $keepCount);
+        foreach ($stale as $oldFile) {
+            File::delete($oldFile);
+        }
+
+        return count($stale);
     }
 }

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\MassPrunable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 
@@ -22,6 +24,8 @@ use Illuminate\Support\Carbon;
  */
 class SecurityBan extends Model
 {
+    use MassPrunable;
+
     public const TYPE_IP = 'ip';
 
     public const TYPE_DEVICE = 'device';
@@ -61,5 +65,17 @@ class SecurityBan extends Model
     public function isActive(): bool
     {
         return $this->is_permanent || ($this->banned_until !== null && $this->banned_until->isFuture());
+    }
+
+    /**
+     * Prune expired temporary bans older than 30 days while retaining all permanent bans.
+     *
+     * @return Builder<self>
+     */
+    public function prunable(): Builder
+    {
+        return static::where('is_permanent', false)
+            ->whereNotNull('banned_until')
+            ->where('banned_until', '<', now()->subDays(30));
     }
 }

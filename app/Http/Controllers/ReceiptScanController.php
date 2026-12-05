@@ -15,6 +15,7 @@ use App\Services\SandboxSubscriptionStore;
 use App\Services\SubscriptionLedgerService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 use Throwable;
@@ -133,30 +134,32 @@ class ReceiptScanController extends Controller
         $oldAmount = (float) $subscription->amount;
         $oldCurrency = (string) $subscription->currency;
 
-        $subscription->update([
-            'amount' => $newAmount,
-            'currency' => $currency,
-            'amount_myr' => $amountMyr,
-            'billing_cycle' => $validated['billing_cycle'],
-            'next_billing_date' => $validated['next_billing_date'],
-            'input_source' => $inputSource,
-        ]);
+        DB::transaction(function () use ($subscription, $user, $validated, $newAmount, $currency, $amountMyr, $inputSource, $oldAmount, $oldCurrency): void {
+            $subscription->update([
+                'amount' => $newAmount,
+                'currency' => $currency,
+                'amount_myr' => $amountMyr,
+                'billing_cycle' => $validated['billing_cycle'],
+                'next_billing_date' => $validated['next_billing_date'],
+                'input_source' => $inputSource,
+            ]);
 
-        $this->ledger->recordPriceChangeIfChanged(
-            $subscription,
-            $oldAmount,
-            $oldCurrency,
-            $newAmount,
-            $currency,
-            'ai_receipt'
-        );
-        $this->ledger->recordEvent($subscription, $user, 'ai_receipt', now()->toDateString());
-        $this->ledger->linkAudit(
-            $user->id,
-            isset($validated['ai_audit_id']) ? (int) $validated['ai_audit_id'] : null,
-            $subscription->id,
-            'applied_update'
-        );
+            $this->ledger->recordPriceChangeIfChanged(
+                $subscription,
+                $oldAmount,
+                $oldCurrency,
+                $newAmount,
+                $currency,
+                'ai_receipt'
+            );
+            $this->ledger->recordEvent($subscription, $user, 'ai_receipt', now()->toDateString());
+            $this->ledger->linkAudit(
+                $user->id,
+                isset($validated['ai_audit_id']) ? (int) $validated['ai_audit_id'] : null,
+                $subscription->id,
+                'applied_update'
+            );
+        });
 
         return redirect()->route('subscriptions.show', $subscription)
             ->with('success', "Verified receipt applied to \"{$subscription->name}\" and logged in billing ledger!");
