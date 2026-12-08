@@ -9,16 +9,16 @@
     $subtitle = $isCopilot ? 'Your personal subscription advisor' : 'Instant product & security answers';
     $welcome = $isCopilot
         ? "Hello " . (auth()->user()->name ?? 'there') . "! 👋 I'm your SubShield Copilot. Ask me about your spending, upcoming renewals, or how to improve your Optimization Score!"
-        : "Hi there! 👋 I'm the SubShield AI Concierge. Ask me anything about how SubShield protects your privacy, our AI receipt scanner, or how to test the 1-hour sandbox!";
+        : "Hi there! 👋 I'm the SubShield AI Concierge. Ask me anything about SubShield's features, our AI receipt image scanner, or how to try the 10-minute demo!";
     $chips = $isCopilot ? [
         ['label' => '📊 Spend summary', 'q' => 'Give me a quick summary of my monthly and yearly spend.'],
         ['label' => '🔔 Renewals in 7 days', 'q' => 'Which subscriptions are renewing in the next 7 days?'],
         ['label' => '📈 Price creep?', 'q' => 'Do I have any detected price increases or stealth creep?'],
         ['label' => '💡 Improve score', 'q' => 'How can I improve my Optimization Health Score?'],
     ] : [
-        ['label' => '🛡️ Is my data safe?', 'q' => 'How does SubShield track subscriptions without bank logins?'],
-        ['label' => '📸 How does AI scan work?', 'q' => 'How does the multimodal AI receipt scanner work?'],
-        ['label' => '⚡ 1-Hour Sandbox?', 'q' => 'How does the 1-hour interactive demo sandbox work?'],
+        ['label' => '🛡️ Is my data safe?', 'q' => 'How does SubShield keep my subscription data private?'],
+        ['label' => '📸 How does AI scan work?', 'q' => 'How does the AI receipt image scanner work?'],
+        ['label' => '⚡ 10-Min Demo?', 'q' => 'How does the 10-minute temporary demo sandbox work?'],
         ['label' => '🌍 Supported currencies?', 'q' => 'Which foreign currencies and exchange rates are supported?'],
     ];
 @endphp

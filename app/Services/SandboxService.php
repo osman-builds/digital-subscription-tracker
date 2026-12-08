@@ -87,7 +87,7 @@ class SandboxService
 
     public function startSession(int $userId, ?string $baseCurrency = null): void
     {
-        $ttlMinutes = max(1, (int) config('demo.sandbox_ttl_minutes', 60));
+        $ttlMinutes = max(1, (int) config('demo.sandbox_ttl_minutes', 10));
         $currency = strtoupper(trim($baseCurrency ?? self::DEFAULT_CURRENCY));
         $monthlyBudget = round($this->fx->convertForSandbox(self::DEFAULT_MONTHLY_BUDGET_USD, 'USD', $currency), 2);
         $sampleSubs = $this->sampleFactory->buildSubscriptions($userId);

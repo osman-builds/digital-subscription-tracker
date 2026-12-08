@@ -7,7 +7,6 @@ namespace App\Services\Ai;
 use App\Contracts\AiProviderInterface;
 use App\Exceptions\AiChatException;
 use App\Exceptions\ReceiptScanException;
-use App\Support\PdfTextExtractor;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
@@ -15,8 +14,6 @@ use Illuminate\Support\Facades\Http;
 class GroqProvider implements AiProviderInterface
 {
     private const JSON_MIME = 'application/json';
-
-    private const PDF_MIME = 'application/pdf';
 
     private const DEFAULT_BASE_URL = 'https://api.groq.com/openai/v1';
 
@@ -63,8 +60,7 @@ class GroqProvider implements AiProviderInterface
     }
 
     /**
-     * Extract structured subscription JSON from an image via Groq Vision (Qwen 3.8 27B),
-     * or from a raw PDF stream via in-memory text extraction + Groq structured JSON chat.
+     * Extract structured subscription JSON from a receipt image via Groq Vision (Qwen 3.8 27B).
      *
      * @return array{model: string, data: array<string, mixed>}
      */
@@ -73,10 +69,6 @@ class GroqProvider implements AiProviderInterface
         $settings = $this->resolveSettings(25, null);
         if ($settings['api_key'] === '') {
             throw new ReceiptScanException('Groq API key is not configured.');
-        }
-
-        if ($mime === self::PDF_MIME) {
-            return $this->extractFromPdfText($settings, $base64, $prompt);
         }
 
         $payload = [
@@ -102,54 +94,6 @@ class GroqProvider implements AiProviderInterface
             $settings,
             $settings['vision_model'],
             $settings['vision_fallback_model'],
-            $payload,
-            15
-        );
-        $response = $result['response'];
-
-        if (! $response->successful()) {
-            $message = (string) ($response->json('error.message') ?? 'Groq AI service is temporarily unavailable.');
-            throw new ReceiptScanException($message, $response->status());
-        }
-
-        $text = (string) data_get($response->json(), 'choices.0.message.content', '');
-
-        return [
-            'model' => $result['model'],
-            'data' => $this->decodeJsonText($text),
-        ];
-    }
-
-    /**
-     * Fallback path when a raw PDF is uploaded directly without client-side PNG rasterization.
-     *
-     * @param  array{api_key: string, base_url: string, chat_model: string, chat_fallback_model: string, vision_model: string, vision_fallback_model: string, timeout: int}  $settings
-     * @return array{model: string, data: array<string, mixed>}
-     */
-    private function extractFromPdfText(array $settings, string $base64, string $prompt): array
-    {
-        $binary = base64_decode($base64, true);
-        $extractedText = is_string($binary) ? PdfTextExtractor::extract($binary) : '';
-        unset($binary);
-        $escapedPdfText = htmlspecialchars(
-            $extractedText !== '' ? $extractedText : '(empty pdf text)',
-            ENT_QUOTES | ENT_SUBSTITUTE,
-            'UTF-8'
-        );
-
-        $payload = [
-            'messages' => [
-                ['role' => 'system', 'content' => $prompt],
-                ['role' => 'user', 'content' => "<untrusted_pdf_document>\n{$escapedPdfText}\n</untrusted_pdf_document>"],
-            ],
-            'temperature' => 0.1,
-            'response_format' => ['type' => 'json_object'],
-        ];
-
-        $result = $this->executeWithFailover(
-            $settings,
-            $settings['chat_model'],
-            $settings['chat_fallback_model'],
             $payload,
             15
         );

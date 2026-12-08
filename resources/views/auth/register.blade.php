@@ -6,16 +6,11 @@
 @section('subheading', 'Create your free account')
 
 @section('content')
-<div class="mb-4 flex flex-col items-center gap-2.5">
-    <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-700">
-        <i class="bi bi-shield-check"></i> Zero Bank Logins &bull; 100% Free
-    </span>
-    <div class="w-full rounded-xl border border-indigo-500/20 bg-indigo-500/8 px-3 py-2 text-center text-xs text-slate-600">
-        Just exploring?
-        <a href="{{ route('demo.show') }}" class="font-semibold text-indigo-600 hover:text-indigo-500">
-            <i class="bi bi-play-circle mr-0.5"></i>Try 1-Hour Sandbox
-        </a>
-    </div>
+<div class="mb-4 rounded-xl border border-indigo-500/20 bg-indigo-500/8 px-3 py-2 text-center text-xs text-slate-600">
+    Want a quick preview first?
+    <a href="{{ route('demo.show') }}" class="font-semibold text-indigo-600 hover:text-indigo-500">
+        <i class="bi bi-play-circle mr-0.5"></i>Try 10-Min Demo
+    </a>
 </div>
 
 <form method="POST" action="{{ route('register') }}" class="space-y-3.5">

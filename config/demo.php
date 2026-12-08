@@ -8,7 +8,7 @@ return [
     |
     | Sandbox sessions store all tester changes strictly in the visitor's
     | HTTP session (never persisted to the database), auto-expire after
-    | sandbox_ttl_minutes (default 60 minutes), and block external API calls
+    | sandbox_ttl_minutes (default 10 minutes), and block external API calls
     | and outbound emails so those quotas stay reserved for real users.
     |
     */
@@ -20,6 +20,6 @@ return [
     // Keep false in production so bots cannot brute-force a shared demo login; visitors enter via Turnstile Sandbox
     'allow_password_login' => (bool) env('DEMO_ALLOW_PASSWORD_LOGIN', false),
 
-    // Sandbox session lifetime in minutes (1 hour)
-    'sandbox_ttl_minutes' => (int) env('DEMO_SANDBOX_TTL_MINUTES', 60),
+    // Sandbox session lifetime in minutes (10 minutes)
+    'sandbox_ttl_minutes' => (int) env('DEMO_SANDBOX_TTL_MINUTES', 10),
 ];

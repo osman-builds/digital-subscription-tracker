@@ -10,16 +10,18 @@ function trackPageErrors(page) {
 }
 
 /**
- * Launch an ephemeral 1-hour demo sandbox session via the real browser UI.
+ * Launch an ephemeral 10-minute demo sandbox session via the real browser UI.
  */
 async function launchDemoSandbox(page) {
   await page.goto('/demo');
-  await expect(page.getByRole('button', { name: /Launch Demo/i })).toBeVisible();
+  const startDemoBtn = page.getByRole('button', { name: /Start 10-Min Demo/i });
+  await expect(startDemoBtn).toBeVisible();
   await Promise.all([
     page.waitForURL('**/dashboard'),
-    page.getByRole('button', { name: /Launch Demo/i }).click(),
+    startDemoBtn.click(),
   ]);
   await expect(page).toHaveURL(/\/dashboard$/);
+  await expect(page.locator('#sandboxCountdown')).toBeVisible();
 }
 
 test.describe('SubShield Browser E2E Flows', () => {
@@ -145,7 +147,7 @@ test.describe('SubShield Browser E2E Flows', () => {
       await expect(page.locator('#sub_name')).toHaveValue(scanJson.extracted.name);
       await expect(page.locator('#sub_amount')).toHaveValue(scanJson.extracted.amount);
       await expect(page.locator('#sub_currency')).toHaveValue(scanJson.extracted.currency);
-      await expect(page.locator('#sub_input_source')).toHaveValue('ai_pdf');
+      await expect(page.locator('#sub_input_source')).toHaveValue('ai_image');
       await expect(page.locator('#scanMatchedCard')).toBeVisible();
 
       // 3. Test Discard resets scan banner & input_source cleanly

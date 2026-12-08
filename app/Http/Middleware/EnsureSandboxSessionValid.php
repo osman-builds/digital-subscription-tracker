@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Enforces the 1-hour lifetime on sandbox sessions and initializes ephemeral session state.
+ * Enforces the 10-minute lifetime on sandbox sessions and initializes ephemeral session state.
  */
 class EnsureSandboxSessionValid
 {
@@ -40,11 +40,11 @@ class EnsureSandboxSessionValid
         if ($request->expectsJson()) {
             return response()->json([
                 'ok' => false,
-                'message' => 'Your 1-hour sandbox session has expired. Start a fresh sandbox or create a free account.',
+                'message' => 'Your 10-minute demo sandbox has expired and temporary data was cleared. Create a free account to save your subscriptions.',
             ], 401);
         }
 
         return redirect()->route('demo.show')
-            ->with('status', 'Your 1-hour sandbox session has expired. Start a fresh sandbox anytime or create a free account.');
+            ->with('status', 'Your 10-minute demo sandbox has expired and temporary data was cleared. Create a free account to save your subscriptions.');
     }
 }

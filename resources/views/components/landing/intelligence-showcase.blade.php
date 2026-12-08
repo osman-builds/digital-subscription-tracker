@@ -6,7 +6,7 @@
                 Platform Capabilities
             </span>
             <h2 class="text-2xl font-extrabold tracking-tight text-white sm:text-4xl">
-                Smart Defense. Zero Bank Logins.
+                Smart Subscription Defense.
             </h2>
             <p class="mx-auto mt-2.5 max-w-xl text-sm text-slate-300 sm:text-base">
                 Track, forecast, and optimize global subscriptions privately in one sleek workspace.
@@ -24,7 +24,7 @@
                 </div>
                 <h3 class="mb-1.5 text-base font-bold text-white">AI Receipt Scanner</h3>
                 <p class="text-sm leading-relaxed text-slate-300">
-                    Snap a photo or PDF invoice to auto-fill price, cycle, and renewal date in seconds.
+                    Upload a receipt screenshot or photo to auto-fill price, cycle, and renewal date in seconds.
                 </p>
             </div>
 

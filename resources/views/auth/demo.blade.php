@@ -1,13 +1,14 @@
 @extends('layouts.auth')
 
-@section('title', 'Try Demo — SubShield')
-@section('heading', 'Try SubShield Demo')
-@section('subheading', 'Explore the full dashboard with sample subscriptions — no account needed.')
+@section('title', '10-Min Demo — SubShield')
+@section('heading', '10-Minute Temporary Demo')
+@section('subheading', 'Quick preview with sample data — nothing is saved here.')
 
 @section('content')
-<p class="mb-5 text-center text-xs leading-relaxed text-slate-500">
-    Add, edit, or scan receipts freely to see how SubShield tracks renewals, spending trends, and currency conversion.
-</p>
+<div class="mb-4 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-2.5 text-center text-xs leading-relaxed text-amber-900">
+    <i class="bi bi-clock-history mr-1 text-amber-600"></i>
+    <strong>Temporary 10-min session:</strong> Everything you add or edit is deleted automatically when the timer ends or you leave. Create a free account to save your subscriptions.
+</div>
 
 <form method="POST" action="{{ route('demo.start') }}">
     @csrf
@@ -15,7 +16,7 @@
     <x-bot-protection action="sandbox" />
 
     <button type="submit" class="ss-btn ss-btn-primary w-full py-2.5">
-        <i class="bi bi-play-circle"></i><span>Launch Demo</span>
+        <i class="bi bi-play-circle"></i><span>Start 10-Min Demo</span>
     </button>
 </form>
 

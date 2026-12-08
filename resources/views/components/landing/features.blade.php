@@ -9,8 +9,8 @@
 
         <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             @foreach([
-                ['1', 'Start Free', 'Launch the 1-hour sandbox or create a free account in seconds.'],
-                ['2', 'Scan or Add', 'Drop a receipt image/PDF or add any service in its currency.'],
+                ['1', 'Start Free', 'Create your free account in seconds or preview the 10-minute demo.'],
+                ['2', 'Scan or Add', 'Upload a receipt image or add any service in its currency.'],
                 ['3', 'Auto-Audit', 'ECB FX rates, overlap checks, and your 0–100 score update live.'],
                 ['4', 'Stay Ahead', 'Get 7-day, 3-day, trial-end, and price-hike alerts before billing.'],
             ] as [$num, $title, $desc])
@@ -34,20 +34,20 @@
                 Ready to stop paying for forgotten renewals?
             </h2>
             <p class="mx-auto mb-6 max-w-lg text-sm text-slate-200 sm:text-base">
-                Test the live 1-hour sandbox right now or create your free private account.
+                Create your free account to save subscriptions, or take a quick 10-minute temporary demo.
             </p>
             <div class="mb-5 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
                 <a href="{{ route('register') }}" class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-bold whitespace-nowrap text-white shadow-[0_0_20px_rgba(99,102,241,0.45)] transition hover:-translate-y-0.5 hover:bg-indigo-500 sm:px-5 sm:py-2.5 sm:text-sm">
                     <i class="bi bi-rocket-takeoff"></i><span>Create Free Account</span>
                 </a>
                 <a href="{{ route('demo.show') }}" class="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-500/80 bg-slate-800/80 px-4 py-2.5 text-xs font-bold whitespace-nowrap text-white transition hover:-translate-y-0.5 hover:border-indigo-300 hover:bg-slate-800 sm:px-5 sm:py-2.5 sm:text-sm">
-                    <i class="bi bi-play-circle"></i><span>Launch 1-Hour Sandbox</span>
+                    <i class="bi bi-play-circle"></i><span>Try 10-Min Demo</span>
                 </a>
             </div>
             <div class="flex flex-wrap justify-center gap-x-5 gap-y-2 text-xs font-medium text-slate-300">
-                <span><i class="bi bi-check-circle-fill mr-1 text-emerald-300"></i>No card needed</span>
-                <span><i class="bi bi-check-circle-fill mr-1 text-emerald-300"></i>Zero bank logins</span>
-                <span><i class="bi bi-check-circle-fill mr-1 text-emerald-300"></i>100% private</span>
+                <span><i class="bi bi-check-circle-fill mr-1 text-emerald-300"></i>Live FX conversion</span>
+                <span><i class="bi bi-check-circle-fill mr-1 text-emerald-300"></i>AI receipt image scan</span>
+                <span><i class="bi bi-check-circle-fill mr-1 text-emerald-300"></i>Renewal &amp; hike alerts</span>
             </div>
         </div>
     </div>

@@ -31,15 +31,15 @@
                 </h1>
 
                 <p class="mx-auto mb-6 max-w-xl text-sm leading-relaxed text-slate-200 sm:mb-8 sm:text-lg lg:mx-0">
-                    A modern, privacy-preserving defense against silent price creep, expiring trial shocks, and currency exchange surprises. Zero bank credentials needed.
+                    A modern defense against silent price creep, expiring trial shocks, and currency exchange surprises.
                 </p>
 
                 <div class="mb-6 flex flex-wrap items-center justify-center gap-2.5 sm:mb-8 sm:gap-3 lg:justify-start">
                     <a href="{{ route('register') }}" class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-500 to-indigo-600 px-4 py-2.5 text-xs font-bold whitespace-nowrap text-white shadow-[0_0_24px_rgba(99,102,241,0.45)] transition duration-200 hover:-translate-y-0.5 hover:from-indigo-400 hover:to-indigo-500 hover:shadow-[0_0_32px_rgba(99,102,241,0.65)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 sm:px-5 sm:py-2.5 sm:text-sm">
-                        <i class="bi bi-shield-check"></i><span>Start Free — No Card Needed</span>
+                        <i class="bi bi-shield-check"></i><span>Get Started Free</span>
                     </a>
                     <a href="{{ route('demo.show') }}" class="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-500/80 bg-slate-800/80 px-4 py-2.5 text-xs font-bold whitespace-nowrap text-white backdrop-blur-sm transition duration-200 hover:-translate-y-0.5 hover:border-indigo-300 hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 sm:px-5 sm:py-2.5 sm:text-sm">
-                        <i class="bi bi-box-arrow-in-right"></i><span>Launch 1-Hour Sandbox</span>
+                        <i class="bi bi-box-arrow-in-right"></i><span>Try 10-Min Demo</span>
                     </a>
                 </div>
 
@@ -222,15 +222,15 @@
         </div>
         <div class="rounded-2xl border border-slate-800/90 bg-[#101728] px-4 py-3.5">
             <div class="text-xl font-extrabold text-indigo-300 sm:text-2xl">&lt; 60 sec</div>
-            <div class="mt-0.5 text-xs font-medium text-slate-300">Zero-bank instant setup</div>
+            <div class="mt-0.5 text-xs font-medium text-slate-300">Fast workspace setup</div>
         </div>
         <div class="rounded-2xl border border-slate-800/90 bg-[#101728] px-4 py-3.5">
             <div class="text-xl font-extrabold text-sky-300 sm:text-2xl">160+ FX</div>
             <div class="mt-0.5 text-xs font-medium text-slate-300">Live daily ECB conversion</div>
         </div>
         <div class="rounded-2xl border border-slate-800/90 bg-[#101728] px-4 py-3.5">
-            <div class="text-xl font-extrabold text-amber-300 sm:text-2xl">0 Logins</div>
-            <div class="mt-0.5 text-xs font-medium text-slate-300">No bank or card credentials</div>
+            <div class="text-xl font-extrabold text-amber-300 sm:text-2xl">AI OCR</div>
+            <div class="mt-0.5 text-xs font-medium text-slate-300">Instant receipt image scan</div>
         </div>
     </div>
 </section>

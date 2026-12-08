@@ -141,14 +141,26 @@
         </output>
 
         @if(auth()->user()->isSandbox())
-            <div x-data="dismissible" x-show="open"
-                 class="mb-3.5 flex items-center justify-between gap-2 rounded-xl border border-indigo-500/30 bg-indigo-500/10 px-3 py-2 text-xs text-slate-800 sm:px-4 sm:py-2.5 dark:text-indigo-100">
+            @php
+                $sandboxExpiresAt = (int) session(\App\Services\SandboxService::KEY_EXPIRES_AT, now()->addMinutes((int) config('demo.sandbox_ttl_minutes', 10))->timestamp);
+                $sandboxRemaining = max(0, $sandboxExpiresAt - now()->timestamp);
+                $sandboxInitialClock = sprintf('%02d:%02d', intdiv($sandboxRemaining, 60), $sandboxRemaining % 60);
+            @endphp
+            <div id="sandboxLiveBanner"
+                 class="mb-3.5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-500/35 bg-amber-500/10 px-3 py-2 text-xs text-slate-800 sm:flex-nowrap sm:px-4 sm:py-2.5 dark:text-amber-100">
                 <div class="flex min-w-0 flex-1 items-center gap-2">
-                    <i class="bi bi-lightning-charge-fill shrink-0 text-indigo-500 dark:text-indigo-300"></i>
+                    <span id="sandboxCountdown"
+                          data-expires-at="{{ $sandboxExpiresAt }}"
+                          data-expired-url="{{ route('demo.show') }}"
+                          aria-live="off"
+                          class="inline-flex shrink-0 items-center gap-1 rounded-lg border border-amber-500/40 bg-amber-500/20 px-2 py-0.5 font-mono text-[11px] font-bold tabular-nums text-amber-800 dark:text-amber-200">
+                        <i class="bi bi-clock-history text-[11px]"></i>
+                        <span id="sandboxCountdownText">{{ $sandboxInitialClock }}</span>
+                    </span>
                     <span class="min-w-0 leading-snug">
-                        <strong class="font-semibold">1-Hour Sandbox</strong>
-                        <span class="hidden sm:inline">— Demo changes are temporary and reset when the session expires.</span>
-                        <span class="sm:hidden">· Temporary demo</span>
+                        <strong class="font-semibold">Temporary Demo</strong>
+                        <span class="hidden sm:inline">— Nothing is saved here; everything deletes when time ends or you leave.</span>
+                        <span class="sm:hidden">· Deletes on exit, nothing saved</span>
                     </span>
                 </div>
                 <div class="flex shrink-0 items-center gap-1.5">
@@ -159,10 +171,6 @@
                             <span>Sign Up Free</span><i class="bi bi-arrow-right"></i>
                         </button>
                     </form>
-                    <button type="button" @click="close" aria-label="Dismiss sandbox banner"
-                            class="flex h-6 w-6 cursor-pointer items-center justify-center rounded-lg text-slate-500 hover:bg-black/5 dark:text-slate-300 dark:hover:bg-white/10">
-                        <i class="bi bi-x-lg text-[10px]"></i>
-                    </button>
                 </div>
             </div>
         @endif
@@ -407,6 +415,40 @@
             b.classList.remove('inline-flex');
         });
     });
+
+    // ── Live 10-Minute Sandbox Countdown Timer ─────────────────────────
+    var countdownBadge = document.getElementById('sandboxCountdown');
+    var countdownText = document.getElementById('sandboxCountdownText');
+    if (countdownBadge && countdownText) {
+        var expiresAtMs = Number(countdownBadge.getAttribute('data-expires-at') || '0') * 1000;
+        var expiredUrl = countdownBadge.getAttribute('data-expired-url') || '/demo';
+        var countdownTimer = null;
+
+        function tickSandboxCountdown() {
+            var remainingSec = Math.max(0, Math.floor((expiresAtMs - Date.now()) / 1000));
+            var mins = String(Math.floor(remainingSec / 60)).padStart(2, '0');
+            var secs = String(remainingSec % 60).padStart(2, '0');
+            countdownText.textContent = mins + ':' + secs;
+
+            if (remainingSec <= 120) {
+                countdownBadge.classList.add('border-rose-500/50', 'bg-rose-500/20', 'text-rose-700', 'dark:text-rose-200');
+                countdownBadge.classList.remove('border-amber-500/40', 'bg-amber-500/20', 'text-amber-800', 'dark:text-amber-200');
+            }
+
+            if (remainingSec <= 0) {
+                if (countdownTimer) clearInterval(countdownTimer);
+                window.location.href = expiredUrl;
+            }
+        }
+
+        if (expiresAtMs > 0) {
+            tickSandboxCountdown();
+            countdownTimer = setInterval(tickSandboxCountdown, 1000);
+            window.addEventListener('pagehide', function () {
+                if (countdownTimer) clearInterval(countdownTimer);
+            });
+        }
+    }
 })();
 </script>
 @stack('scripts')

@@ -1,24 +1,24 @@
-{{-- Ephemeral In-Memory Multimodal Vision AI Receipt & PDF Scanner (Zero Disk / Zero DB Blob) --}}
+{{-- Ephemeral In-Memory Multimodal Vision AI Receipt Image Scanner (Zero Disk / Zero DB Blob) --}}
 <div id="receiptScanner" class="ss-card mb-5 border-l-4 border-l-indigo-500 p-5">
     <div class="mb-3 flex flex-wrap items-start justify-between gap-2">
         <div>
             <h2 class="flex items-center gap-2 text-base font-bold text-slate-900 dark:text-white">
-                <i class="bi bi-file-earmark-medical text-indigo-500"></i><span>AI Receipt &amp; PDF Auto-Scanner</span>
+                <i class="bi bi-image text-indigo-500"></i><span>AI Receipt Image Scanner</span>
             </h2>
             <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-                Upload a billing screenshot, photo, or PDF invoice to auto-fill your subscription details and check for price changes. Files are never stored.
+                Upload a billing screenshot or receipt photo to auto-fill your subscription details and detect price changes.
             </p>
         </div>
         <span class="ss-badge border border-emerald-500/30 bg-emerald-500/12 text-emerald-700 dark:text-emerald-300">
-            <i class="bi bi-shield-check"></i>Private · Not Stored
+            <i class="bi bi-shield-check"></i>Auto-Deleted After Scan
         </span>
     </div>
 
     <div class="flex flex-wrap items-center gap-2">
         <input type="file" id="receiptFileInput"
                class="block w-full cursor-pointer rounded-xl border border-slate-300 bg-white text-xs text-slate-600 file:mr-3 file:border-0 file:bg-indigo-50 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-indigo-700 hover:file:bg-indigo-100 sm:max-w-xs dark:border-slate-700 dark:bg-[#0d1320] dark:text-slate-300 dark:file:bg-indigo-500/20 dark:file:text-indigo-300"
-               accept="image/jpeg,image/png,image/webp,application/pdf"
-               aria-label="Upload subscription receipt image or PDF">
+               accept="image/jpeg,image/png,image/webp"
+               aria-label="Upload subscription receipt image">
         <button type="button" id="btnScanReceipt" class="ss-btn ss-btn-primary flex-1 px-3 py-2 text-xs whitespace-nowrap sm:flex-none">
             <i class="bi bi-stars"></i><span>Scan &amp; Pre-Fill</span>
         </button>
@@ -32,7 +32,7 @@
             <span>Analyzing receipt...</span>
         </span>
     </div>
-    <p class="mt-2 text-xs text-slate-500 dark:text-slate-400">Allowed: JPG, PNG, WebP, or PDF up to 4 MB. Personal card numbers and addresses are automatically excluded.</p>
+    <p class="mt-2 text-xs text-slate-500 dark:text-slate-400">Allowed: JPG, PNG, or WebP images up to 4 MB. Uploaded images are deleted immediately once details are extracted.</p>
 
     {{-- Error Alert --}}
     <div id="scanErrorAlert" class="mt-3 hidden rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-xs font-medium text-rose-700 dark:text-rose-300" role="alert"></div>
@@ -93,7 +93,7 @@
                 <input type="hidden" name="billing_cycle" id="applyCycle">
                 <input type="hidden" name="next_billing_date" id="applyNextDate">
                 <input type="hidden" name="ai_audit_id" id="applyAuditId">
-                <input type="hidden" name="input_source" id="applyInputSource" value="ai_pdf">
+                <input type="hidden" name="input_source" id="applyInputSource" value="ai_image">
                 <button type="submit" class="ss-btn-sm bg-amber-400 px-3 py-2 text-slate-950 hover:bg-amber-300">
                     <i class="bi bi-check2-all"></i><span>Accept &amp; Update Existing Subscription</span>
                 </button>
@@ -264,7 +264,7 @@ document.addEventListener('DOMContentLoaded', function () {
             document.getElementById('applyCycle').value = ex.billing_cycle;
             document.getElementById('applyNextDate').value = ex.next_billing_date;
             document.getElementById('applyAuditId').value = data.audit_id ? String(data.audit_id) : '';
-            document.getElementById('applyInputSource').value = data.input_source || 'ai_pdf';
+            document.getElementById('applyInputSource').value = data.input_source || 'ai_image';
             matchedCard.classList.remove('hidden');
         }
     }
@@ -300,50 +300,12 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    async function rasterizePdfFirstPage(pdfFile) {
-        try {
-            if (!window.pdfjsLib) {
-                await new Promise((resolve, reject) => {
-                    const s = document.createElement('script');
-                    s.src = '/vendor/pdfjs/pdf.min.js?v=3.11.174';
-                    s.onload = resolve;
-                    s.onerror = reject;
-                    document.head.appendChild(s);
-                });
-            }
-            if (!window.pdfjsLib) return pdfFile;
-            const buffer = await pdfFile.arrayBuffer();
-            const pdf = await window.pdfjsLib.getDocument({ data: buffer, disableWorker: true }).promise;
-            const page = await pdf.getPage(1);
-            const viewport = page.getViewport({ scale: 1.8 });
-            const canvas = document.createElement('canvas');
-            canvas.width = viewport.width;
-            canvas.height = viewport.height;
-            await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
-            let blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
-            let outName = pdfFile.name.replace(/\.pdf$/i, '.png');
-            let outType = 'image/png';
-            if (blob && blob.size > 3500000) {
-                blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.88));
-                outName = pdfFile.name.replace(/\.pdf$/i, '.jpg');
-                outType = 'image/jpeg';
-            }
-            // Immediately release rendered receipt pixels from browser memory
-            canvas.width = 0;
-            canvas.height = 0;
-            if (!blob) return pdfFile;
-            return new File([blob], outName, { type: outType });
-        } catch (e) {
-            return pdfFile;
-        }
-    }
-
     async function runScan(allowEmptyForSandbox) {
         resetAlerts();
         let file = fileInput.files && fileInput.files[0];
 
         if (!file && !allowEmptyForSandbox) {
-            errorAlert.textContent = 'Please select a receipt image (JPG/PNG/WebP) or PDF invoice first.';
+            errorAlert.textContent = 'Please select a receipt image (JPG, PNG, or WebP) first.';
             errorAlert.classList.remove('hidden');
             return;
         }
@@ -352,9 +314,6 @@ document.addEventListener('DOMContentLoaded', function () {
         try {
             const formData = new FormData();
             if (file) {
-                if (file.type === 'application/pdf' || /\.pdf$/i.test(file.name)) {
-                    file = await rasterizePdfFirstPage(file);
-                }
                 formData.append('receipt', file);
             }
 

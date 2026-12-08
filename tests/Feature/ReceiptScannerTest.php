@@ -23,9 +23,7 @@ class ReceiptScannerTest extends TestCase
 
     private const VISION_MODEL = 'qwen/qwen3.8-27b';
 
-    private const CHAT_PRIMARY = 'openai/gpt-oss-20b';
-
-    private const CHAT_FALLBACK = 'openai/gpt-oss-120b';
+    private const VISION_FALLBACK = 'qwen/qwen3.8-27b-backup';
 
     private const JSON_MIME = 'application/json';
 
@@ -143,7 +141,7 @@ class ReceiptScannerTest extends TestCase
         ]);
     }
 
-    public function test_duplicate_pdf_receipt_is_short_circuited_without_second_ai_api_call(): void
+    public function test_duplicate_image_receipt_is_short_circuited_without_second_ai_api_call(): void
     {
         config()->set(self::GROQ_KEY_CONFIG, self::GROQ_KEY);
         $user = User::factory()->create(['email' => self::VERIFIED_EMAIL]);
@@ -160,11 +158,13 @@ class ReceiptScannerTest extends TestCase
             'next_billing_date' => self::NEXT_DATE,
         ]);
 
+        $pngBinary = (string) base64_decode(self::SAMPLE_PNG_BASE64, true);
+
         AiExtractionAudit::create([
             'user_id' => $user->id,
             'subscription_id' => $sub->id,
-            'input_type' => 'pdf',
-            'file_sha256' => hash('sha256', self::SAMPLE_PDF_CONTENT),
+            'input_type' => 'image',
+            'file_sha256' => hash('sha256', $pngBinary),
             'model_used' => self::VISION_MODEL,
             'confidence_score' => 95.0,
             'status' => 'applied_new',
@@ -173,9 +173,9 @@ class ReceiptScannerTest extends TestCase
 
         Http::fake();
 
-        $pdf = UploadedFile::fake()->createWithContent('invoice.pdf', self::SAMPLE_PDF_CONTENT);
+        $img = UploadedFile::fake()->createWithContent('invoice.png', $pngBinary);
         $response = $this->actingAs($user)
-            ->post(route(self::SCAN_ROUTE), ['receipt' => $pdf], ['Accept' => self::JSON_MIME]);
+            ->post(route(self::SCAN_ROUTE), ['receipt' => $img], ['Accept' => self::JSON_MIME]);
 
         $response->assertOk()
             ->assertJson([
@@ -190,8 +190,8 @@ class ReceiptScannerTest extends TestCase
     public function test_groq_503_high_demand_automatically_falls_back_to_secondary_model_and_strips_unsafe_urls(): void
     {
         config()->set(self::GROQ_KEY_CONFIG, self::GROQ_KEY);
-        config()->set('services.groq.chat_model', self::CHAT_PRIMARY);
-        config()->set('services.groq.chat_fallback_model', self::CHAT_FALLBACK);
+        config()->set('services.groq.vision_model', self::VISION_MODEL);
+        config()->set('services.groq.vision_fallback_model', self::VISION_FALLBACK);
 
         $user = User::factory()->create(['email' => self::VERIFIED_EMAIL]);
 
@@ -215,13 +215,14 @@ class ReceiptScannerTest extends TestCase
                 ], 200),
         ]);
 
-        $pdf = UploadedFile::fake()->createWithContent('cloud.pdf', self::SAMPLE_PDF_CONTENT);
+        $pngBinary = (string) base64_decode(self::SAMPLE_PNG_BASE64, true);
+        $img = UploadedFile::fake()->createWithContent('cloud.png', $pngBinary);
         $response = $this->actingAs($user)
-            ->post(route(self::SCAN_ROUTE), ['receipt' => $pdf], ['Accept' => self::JSON_MIME]);
+            ->post(route(self::SCAN_ROUTE), ['receipt' => $img], ['Accept' => self::JSON_MIME]);
 
         $response->assertOk()
             ->assertJson([
-                'model_used' => self::CHAT_FALLBACK,
+                'model_used' => self::VISION_FALLBACK,
                 'extracted' => [
                     'name' => 'Custom Cloud Lab',
                     'website_url' => null,
@@ -269,9 +270,10 @@ class ReceiptScannerTest extends TestCase
             ], 200),
         ]);
 
-        $pdf = UploadedFile::fake()->createWithContent('netflix-hike.pdf', self::SAMPLE_PDF_CONTENT);
+        $pngBinary = (string) base64_decode(self::SAMPLE_PNG_BASE64, true);
+        $img = UploadedFile::fake()->createWithContent('netflix-hike.png', $pngBinary);
         $scan = $this->actingAs($user)
-            ->post(route(self::SCAN_ROUTE), ['receipt' => $pdf], ['Accept' => self::JSON_MIME]);
+            ->post(route(self::SCAN_ROUTE), ['receipt' => $img], ['Accept' => self::JSON_MIME]);
 
         $scan->assertOk()
             ->assertJsonPath('matched_subscription.id', $sub->id)
@@ -285,7 +287,7 @@ class ReceiptScannerTest extends TestCase
             'billing_cycle' => self::MONTHLY_CYCLE,
             'next_billing_date' => '2026-12-30',
             'ai_audit_id' => $auditId,
-            'input_source' => 'ai_pdf',
+            'input_source' => 'ai_image',
         ];
 
         $this->actingAs($otherUser)
@@ -298,7 +300,7 @@ class ReceiptScannerTest extends TestCase
 
         $sub->refresh();
         $this->assertSame('63.00', (string) $sub->amount);
-        $this->assertSame('ai_pdf', $sub->input_source);
+        $this->assertSame('ai_image', $sub->input_source);
 
         $this->assertDatabaseHas('subscription_price_histories', [
             'subscription_id' => $sub->id,
@@ -332,10 +334,11 @@ class ReceiptScannerTest extends TestCase
             ->assertStatus(422);
 
         $unverified = User::factory()->unverified()->create(['email' => 'pending@example.com']);
-        $pdf = UploadedFile::fake()->createWithContent('valid.pdf', self::SAMPLE_PDF_CONTENT);
+        $pngBinary = (string) base64_decode(self::SAMPLE_PNG_BASE64, true);
+        $img = UploadedFile::fake()->createWithContent('valid.png', $pngBinary);
 
         $this->actingAs($unverified)
-            ->post(route(self::SCAN_ROUTE), ['receipt' => $pdf], ['Accept' => self::JSON_MIME])
+            ->post(route(self::SCAN_ROUTE), ['receipt' => $img], ['Accept' => self::JSON_MIME])
             ->assertForbidden();
 
         $this->post('/logout');
@@ -347,6 +350,8 @@ class ReceiptScannerTest extends TestCase
         $sandboxResponse->assertOk()
             ->assertJson([
                 'sandbox_simulated' => true,
+                'input_type' => 'image',
+                'input_source' => 'ai_image',
                 'model_used' => 'sandbox-simulator',
             ]);
 
@@ -415,51 +420,48 @@ class ReceiptScannerTest extends TestCase
         $this->assertDatabaseCount('subscriptions', 0);
     }
 
-    public function test_flatedecode_compressed_pdf_is_extracted_and_fractional_confidence_is_normalized(): void
+    public function test_pdf_uploads_are_rejected_and_fractional_image_confidence_is_normalized(): void
     {
         config()->set(self::GROQ_KEY_CONFIG, self::GROQ_KEY);
-        config()->set('services.groq.chat_model', self::CHAT_PRIMARY);
+        config()->set('services.groq.vision_model', self::VISION_MODEL);
 
         $user = User::factory()->create(['email' => self::VERIFIED_EMAIL]);
-        $pdfStream = 'BT /F1 12 Tf 50 700 Td (Spotify Premium Monthly) Tj 0 -20 Td (Total USD 11.99) Tj ET';
-        $compressed = (string) gzcompress($pdfStream);
-        $compressedPdf = "%PDF-1.4\n1 0 obj << /Length ".strlen($compressed)." /Filter /FlateDecode >>\nstream\n{$compressed}\nendstream\nendobj\n%%EOF";
+
+        $pdfFile = UploadedFile::fake()->createWithContent('spotify-invoice.pdf', self::SAMPLE_PDF_CONTENT);
+        $this->actingAs($user)
+            ->post(route(self::SCAN_ROUTE), ['receipt' => $pdfFile], ['Accept' => self::JSON_MIME])
+            ->assertStatus(422);
 
         Http::fake([
-            '*api.groq.com/*' => function ($request) {
-                $userContent = (string) data_get($request->data(), 'messages.1.content', '');
-                $this->assertStringContainsString('Spotify Premium Monthly', $userContent);
-                $this->assertStringContainsString('Total USD 11.99', $userContent);
-
-                return Http::response([
-                    'choices' => [[
-                        'message' => [
-                            'content' => json_encode([
-                                'name' => 'Spotify',
-                                'amount' => 11.99,
-                                'currency' => 'USD',
-                                'billing_cycle' => self::MONTHLY_CYCLE,
-                                'start_date' => self::START_DATE,
-                                'next_billing_date' => self::NEXT_DATE,
-                                'confidence_score' => 0.96,
-                                'field_confidence' => ['name' => 0.99, 'amount' => 0.95],
-                            ]),
-                        ],
-                    ]],
-                ], 200);
-            },
+            '*api.groq.com/*' => Http::response([
+                'choices' => [[
+                    'message' => [
+                        'content' => json_encode([
+                            'name' => 'Spotify',
+                            'amount' => 11.99,
+                            'currency' => 'USD',
+                            'billing_cycle' => self::MONTHLY_CYCLE,
+                            'start_date' => self::START_DATE,
+                            'next_billing_date' => self::NEXT_DATE,
+                            'confidence_score' => 0.96,
+                            'field_confidence' => ['name' => 0.99, 'amount' => 0.95],
+                        ]),
+                    ],
+                ]],
+            ], 200),
         ]);
 
-        $file = UploadedFile::fake()->createWithContent('spotify-invoice.pdf', $compressedPdf);
-        $tempPath = (string) $file->getRealPath();
+        $pngBinary = (string) base64_decode(self::SAMPLE_PNG_BASE64, true);
+        $imgFile = UploadedFile::fake()->createWithContent('spotify-receipt.png', $pngBinary);
+        $tempPath = (string) $imgFile->getRealPath();
         $this->assertFileExists($tempPath);
 
         $this->actingAs($user)
-            ->post(route(self::SCAN_ROUTE), ['receipt' => $file], ['Accept' => self::JSON_MIME])
+            ->post(route(self::SCAN_ROUTE), ['receipt' => $imgFile], ['Accept' => self::JSON_MIME])
             ->assertOk()
             ->assertJson([
-                'input_type' => 'pdf',
-                'input_source' => 'ai_pdf',
+                'input_type' => 'image',
+                'input_source' => 'ai_image',
                 'extracted' => [
                     'name' => 'Spotify',
                     'amount' => '11.99',
@@ -472,7 +474,7 @@ class ReceiptScannerTest extends TestCase
                 ],
             ]);
 
-        // Confirm the temporary uploaded PDF is immediately deleted from disk once extracted
+        // Confirm the temporary uploaded image is immediately deleted from disk once extracted
         $this->assertFileDoesNotExist($tempPath);
     }
 }

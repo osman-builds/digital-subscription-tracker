@@ -48,6 +48,6 @@
 
 <div class="mt-6 space-y-2 border-t border-slate-100 pt-5 text-center text-xs text-slate-500">
     <p>Don't have an account? <a href="{{ route('register') }}" class="font-semibold text-indigo-600 hover:text-indigo-500">Create one</a></p>
-    <p>Just want to test the app? <a href="{{ route('demo.show') }}" class="font-semibold text-indigo-600 hover:text-indigo-500">Launch 1-Hour Sandbox</a></p>
+    <p>Just want to preview? <a href="{{ route('demo.show') }}" class="font-semibold text-indigo-600 hover:text-indigo-500">Try 10-Min Demo</a></p>
 </div>
 @endsection

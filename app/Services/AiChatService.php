@@ -151,7 +151,7 @@ class AiChatService
             Log::error('AI Concierge error: '.$e->getMessage());
 
             $result = [
-                'reply' => 'SubShield AI is momentarily busy. SubShield is a privacy-first subscription tracker featuring zero bank logins, multimodal AI receipt scanning, and live currency conversion. You can also explore the 1-hour interactive sandbox anytime!',
+                'reply' => 'SubShield AI is momentarily busy. SubShield tracks subscriptions with live currency conversion, AI receipt image scanning, and renewal alerts. You can create a free account or preview the 10-minute temporary demo anytime.',
                 'cached' => false,
                 'flagged' => false,
             ];

@@ -180,6 +180,8 @@ class DemoSandboxIsolationTest extends TestCase
         $dashboard->assertSee('ChatGPT Plus');
         $dashboard->assertSee('Optimization Score');
         $dashboard->assertSee('Overlap(s)');
+        $dashboard->assertSee('id="sandboxCountdown"', false);
+        $dashboard->assertSee('Temporary Demo');
 
         $expenditure = $this->get(route('expenditure.index'));
         $expenditure->assertOk();
@@ -202,7 +204,7 @@ class DemoSandboxIsolationTest extends TestCase
             'currency' => 'USD',
             'billing_cycle' => 'monthly',
             'next_billing_date' => now()->addMonth()->toDateString(),
-            'input_source' => 'ai_pdf',
+            'input_source' => 'ai_image',
         ]);
         $applyResponse->assertRedirect(route('subscriptions.show', $netflix['id']));
 
