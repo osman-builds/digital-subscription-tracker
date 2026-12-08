@@ -6,6 +6,9 @@
         : 'fixed bottom-3.5 left-3.5 z-40 open:z-[45] sm:bottom-6 sm:left-5';
 @endphp
 
+{{-- Full-viewport uniform monochrome compositor veil (active only when html.ss-grayscale is set) --}}
+<div id="ssGrayscaleVeil" aria-hidden="true" class="ss-grayscale-veil"></div>
+
 {{-- Modern SaaS Floating Bottom-Left Accessibility Suite (Native Semantic <details>) --}}
 <details id="a11yWidgetDetails" data-ss-dropdown class="{{ $positionClasses }}">
     <summary id="a11yWidgetBtn" aria-label="Accessibility menu" title="Accessibility options"

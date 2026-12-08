@@ -121,6 +121,27 @@ test.describe('SubShield Browser E2E Flows', () => {
       expect(copilotJson.flagged).toBe(true);
 
       await expect(page.locator('.ss-ai-bubble-ai').last()).toContainText('SubShield AI assistant');
+
+      // Verify Accessibility Suite works uniformly (Monochrome veil + High Contrast + Text Size + Reset)
+      await page.locator('#a11yWidgetBtn').click();
+      await page.locator('button[data-a11y-toggle="grayscale"]').click();
+      await page.locator('button[data-a11y-toggle="highContrast"]').click();
+      await page.locator('#a11yFontInc').click();
+
+      await expect(html).toHaveClass(/ss-grayscale/);
+      await expect(html).toHaveClass(/ss-high-contrast/);
+      await expect(html).toHaveClass(/ss-font-lg/);
+      const veilBackdrop = await page.evaluate(() => {
+        const veil = document.getElementById('ssGrayscaleVeil');
+        const s = veil ? window.getComputedStyle(veil) : null;
+        return s ? `${s.display}|${s.backdropFilter || s.webkitBackdropFilter}` : '';
+      });
+      expect(veilBackdrop).toContain('block|grayscale(1)');
+
+      await page.locator('#a11yWidgetReset').click();
+      await expect(html).not.toHaveClass(/ss-grayscale/);
+      await expect(html).not.toHaveClass(/ss-high-contrast/);
+
       expect(pageErrors).toEqual([]);
     });
 

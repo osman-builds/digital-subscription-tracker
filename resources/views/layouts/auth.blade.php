@@ -31,7 +31,7 @@
     Skip to main content
 </a>
 <main id="main-content" class="w-full max-w-md">
-    <div class="rounded-2xl border border-white/10 bg-white p-6 shadow-2xl shadow-black/40 sm:p-8">
+    <div class="ss-auth-card rounded-2xl border border-white/10 bg-white p-6 shadow-2xl shadow-black/40 sm:p-8">
         <div class="mb-6 text-center">
             <img src="/favicon.svg?v=2" width="54" height="54" alt="SubShield" class="mx-auto mb-3">
             <h1 class="text-xl font-bold tracking-tight text-slate-900">@yield('heading', 'SubShield')</h1>
