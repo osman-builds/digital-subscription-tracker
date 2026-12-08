@@ -40,6 +40,11 @@
 </head>
 <body x-data="appShell" class="min-h-dvh bg-slate-100 text-slate-900 antialiased dark:bg-[#0b0f19] dark:text-slate-100">
 
+{{-- Keyboard Accessibility Skip Link --}}
+<a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:rounded-xl focus:bg-indigo-600 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white focus:shadow-lg">
+    Skip to main content
+</a>
+
 <div class="flex min-h-dvh">
     {{-- ── Desktop Sidebar ──────────────────────────────────────────── --}}
     <aside class="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col border-r border-slate-800/80 bg-gradient-to-b from-[#0f172a] to-[#0b0f19] text-slate-100 md:flex" aria-label="Sidebar navigation">
@@ -126,7 +131,7 @@
     </header>
 
     {{-- ── Main Content Workspace ───────────────────────────────────── --}}
-    <main class="min-w-0 flex-1 px-3.5 pt-3 pb-24 md:ml-60 md:px-7 md:py-7">
+    <main id="main-content" class="min-w-0 flex-1 px-3.5 pt-3 pb-24 md:ml-60 md:px-7 md:py-7">
         <div class="mobile-topbar-spacer md:hidden"></div>
 
         <output id="pwaOfflineBanner" x-show="isOffline" x-cloak aria-live="polite"
@@ -425,6 +430,7 @@
     ]
 }
 </script>
+<x-accessibility-widget :workspace="true" />
 <x-ai-chat-bubble mode="copilot" />
 </body>
 </html>

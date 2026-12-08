@@ -1,5 +1,13 @@
+@props(['workspace' => false])
+
+@php
+    $positionClasses = $workspace
+        ? 'fixed bottom-[calc(68px+env(safe-area-inset-bottom,0px))] left-3 z-40 open:z-[45] md:bottom-6 md:left-[16.25rem]'
+        : 'fixed bottom-3.5 left-3.5 z-40 open:z-[45] sm:bottom-6 sm:left-5';
+@endphp
+
 {{-- Modern SaaS Floating Bottom-Left Accessibility Suite (Native Semantic <details>) --}}
-<details id="a11yWidgetDetails" data-ss-dropdown class="fixed bottom-3.5 left-3.5 z-40 open:z-[45] sm:bottom-6 sm:left-5">
+<details id="a11yWidgetDetails" data-ss-dropdown class="{{ $positionClasses }}">
     <summary id="a11yWidgetBtn" aria-label="Accessibility menu" title="Accessibility options"
              class="relative flex h-10 w-10 list-none cursor-pointer items-center justify-center rounded-full border border-slate-600/80 bg-[#131c2e]/95 text-indigo-300 shadow-lg shadow-black/50 backdrop-blur-md transition duration-200 hover:scale-105 hover:border-indigo-400 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 sm:h-12 sm:w-12">
         <i class="bi bi-universal-access text-lg sm:text-xl" aria-hidden="true"></i>
@@ -7,7 +15,7 @@
     </summary>
 
     <section aria-label="Accessibility controls"
-             class="absolute bottom-12 left-0 w-[min(20rem,calc(100vw-1.75rem))] rounded-2xl border border-slate-600/80 bg-[#0f172a]/98 p-3.5 text-slate-100 shadow-2xl shadow-black/75 backdrop-blur-xl sm:bottom-15 sm:w-80 sm:p-4">
+             class="absolute bottom-12 left-0 w-[min(20rem,calc(100vw-1.5rem))] rounded-2xl border border-slate-600/80 bg-[#0f172a]/98 p-3.5 text-slate-100 shadow-2xl shadow-black/75 backdrop-blur-xl sm:bottom-15 sm:w-80 sm:p-4">
         <div class="mb-3 flex items-center justify-between border-b border-slate-700/80 pb-2.5">
             <div class="flex items-center gap-2 text-xs font-bold tracking-wide text-white uppercase">
                 <i class="bi bi-universal-access text-base text-indigo-400" aria-hidden="true"></i>
