@@ -82,8 +82,8 @@
             <h3 class="text-sm font-bold text-slate-900 dark:text-white">Support &amp; Feedback</h3>
             <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">Questions, suggestions, or issues? Reach out anytime.</p>
         </div>
-        <a href="mailto:support@mysubshield.me" class="ss-btn ss-btn-outline-primary py-2 text-xs">
-            <i class="bi bi-envelope"></i><span>support@mysubshield.me</span>
+        <a href="mailto:{{ config('branding.support_email') }}" class="ss-btn ss-btn-outline-primary py-2 text-xs">
+            <i class="bi bi-envelope"></i><span>{{ config('branding.support_email') }}</span>
         </a>
     </div>
 </div>

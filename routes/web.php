@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AiChatController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
@@ -11,6 +12,7 @@ use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\SubscriptionController;
 use App\Http\Middleware\EnforceSessionSecurity;
 use App\Http\Middleware\EnsureSandboxSessionValid;
+use App\Http\Middleware\EnsureUserIsAdmin;
 use App\Http\Middleware\RejectBotSubmissions;
 use App\Support\CurrencyResolver;
 use Illuminate\Http\Request;
@@ -135,6 +137,23 @@ Route::middleware(['auth', 'verified', EnforceSessionSecurity::class, EnsureSand
     Route::post('/api/ai/copilot', [AiChatController::class, 'copilot'])
         ->middleware('throttle:ai-copilot')
         ->name('ai.copilot');
+
+    // ── Owner Admin Security & Operations Panel (verified non-sandbox admins only) ──
+    Route::prefix('admin')->name('admin.')->middleware(EnsureUserIsAdmin::class)->group(function () {
+        Route::get('/', [AdminController::class, 'index'])->name('index');
+        Route::post('/bans', [AdminController::class, 'storeBan'])
+            ->middleware('throttle:20,1')
+            ->name('bans.store');
+        Route::delete('/bans/{securityBan}', [AdminController::class, 'destroyBan'])
+            ->middleware('throttle:20,1')
+            ->name('bans.destroy');
+        Route::post('/fx-refresh', [AdminController::class, 'refreshFx'])
+            ->middleware('throttle:6,1')
+            ->name('fx_refresh');
+        Route::post('/backup', [AdminController::class, 'runBackup'])
+            ->middleware('throttle:3,10')
+            ->name('backup');
+    });
 });
 
 // ── Authentication routes ──────────────────────────────────────────────────

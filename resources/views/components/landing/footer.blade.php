@@ -11,7 +11,7 @@
                 </p>
             </div>
             <div class="text-sm text-slate-300 md:text-right">
-                Support: <a href="mailto:support@mysubshield.me" class="font-semibold text-white underline decoration-indigo-400/60 underline-offset-4 hover:text-indigo-300">support@mysubshield.me</a>
+                Support: <a href="mailto:{{ config('branding.support_email') }}" class="font-semibold text-white underline decoration-indigo-400/60 underline-offset-4 hover:text-indigo-300">{{ config('branding.support_email') }}</a>
             </div>
         </div>
         <div class="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-slate-800 pt-6 text-sm text-slate-300">

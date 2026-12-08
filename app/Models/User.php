@@ -31,6 +31,7 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return [
             'email_verified_at' => 'datetime',
+            'is_admin' => 'boolean',
             'password' => 'hashed', // bcrypt is used automatically via this cast
         ];
     }
@@ -81,6 +82,15 @@ class User extends Authenticatable implements MustVerifyEmail
     public function aiExtractionAudits(): HasMany
     {
         return $this->hasMany(AiExtractionAudit::class);
+    }
+
+    /**
+     * Determine whether this account is a verified platform administrator.
+     * Never grants admin privileges to the shared demo/sandbox account.
+     */
+    public function isAdmin(): bool
+    {
+        return ! $this->isSandbox() && (bool) $this->is_admin;
     }
 
     /**

@@ -4,7 +4,7 @@
     "type": "project",
     "description": "SubShield — Digital subscription tracker with MYR FX normalization, built on Laravel 13.",
     "keywords": ["laravel", "framework"],
-    "license": "MIT",
+    "license": "proprietary",
     "require": {
         "php": "^8.3",
         "laravel/framework": "^13.17",
