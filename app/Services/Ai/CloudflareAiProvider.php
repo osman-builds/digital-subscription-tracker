@@ -27,9 +27,9 @@ class CloudflareAiProvider implements AiProviderInterface
 
     private const DEFAULT_CHAT_FALLBACK = '@cf/google/gemma-4-26b-a4b-it';
 
-    private const DEFAULT_VISION_MODEL = '@cf/google/gemma-4-26b-a4b-it';
+    private const DEFAULT_VISION_MODEL = '@cf/meta/llama-4-scout-17b-16e-instruct';
 
-    private const DEFAULT_VISION_FALLBACK = '@cf/meta/llama-4-scout-17b-16e-instruct';
+    private const DEFAULT_VISION_FALLBACK = '@cf/google/gemma-4-26b-a4b-it';
 
     private const MAX_PDF_MARKDOWN_CHARS = 16000;
 
