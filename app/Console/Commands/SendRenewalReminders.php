@@ -119,11 +119,23 @@ class SendRenewalReminders extends Command
     }
 
     /**
-     * Exclude subscriptions that already had an alert emailed for this billing date and window.
+     * Exclude subscriptions that already had an alert emailed for this billing date and window,
+     * and defer <=3-day renewals to the 3-day reminder when the user enabled both 7-day and 3-day alerts.
      */
     private function filterUnsentSubscriptions(User $user, Collection $userSubs, int $days): Collection
     {
-        $dedupeKeys = $userSubs
+        $settings = $user->getSettings();
+        $deferUrgentToThreeDay = $days > 3 && (bool) $settings->alert_3_days;
+
+        $eligibleSubs = $deferUrgentToThreeDay
+            ? $userSubs->reject(fn (Subscription $sub): bool => $sub->daysUntilRenewal() <= 3)->values()
+            : $userSubs;
+
+        if ($eligibleSubs->isEmpty()) {
+            return collect();
+        }
+
+        $dedupeKeys = $eligibleSubs
             ->map(fn (Subscription $sub): string => $this->reminderDedupeKey($sub, $days))
             ->values()
             ->all();
@@ -134,7 +146,7 @@ class SendRenewalReminders extends Command
             ->pluck('dedupe_key')
             ->all();
 
-        return $userSubs
+        return $eligibleSubs
             ->reject(fn (Subscription $sub): bool => in_array($this->reminderDedupeKey($sub, $days), $alreadyEmailedKeys, true))
             ->values();
     }

@@ -12,6 +12,7 @@ use App\Services\ReceiptScannerService;
 use App\Services\SandboxCategoryStore;
 use App\Services\SandboxService;
 use App\Services\SandboxSubscriptionStore;
+use App\Services\SecurityBanService;
 use App\Services\SubscriptionLedgerService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -76,6 +77,14 @@ class ReceiptScanController extends Controller
 
             return response()->json($result);
         } catch (ValidationException $e) {
+            if (array_key_exists('receipt_security', $e->errors())) {
+                app(SecurityBanService::class)->recordMaliciousOffense(
+                    $request,
+                    'Malicious receipt image or vision prompt-injection attempt',
+                    2
+                );
+            }
+
             throw $e;
         } catch (Throwable $e) {
             Log::warning('ReceiptScanner failed', [

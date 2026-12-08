@@ -56,7 +56,10 @@ return [
 
         'stack' => [
             'driver' => 'stack',
-            'channels' => explode(',', (string) env('LOG_STACK', 'single')),
+            'channels' => array_values(array_filter(
+                array_map('trim', explode(',', (string) env('LOG_STACK', 'single'))),
+                static fn (string $channel): bool => $channel !== '' && $channel !== 'sentry_logs'
+            )) ?: ['single'],
             'ignore_exceptions' => false,
         ],
 

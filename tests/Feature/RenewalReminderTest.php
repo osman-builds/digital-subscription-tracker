@@ -162,4 +162,67 @@ class RenewalReminderTest extends TestCase
 
         Notification::assertSentTo($realUser, RenewalReminderNotification::class);
     }
+
+    public function test_seven_day_and_three_day_reminders_respect_user_preferences_and_avoid_same_day_duplicates(): void
+    {
+        Notification::fake();
+
+        $category = Category::create(['name' => 'Cloud', 'color' => '#0ea5e9', 'user_id' => null]);
+
+        // User 1: Only 7-day reminders enabled
+        $sevenOnly = User::factory()->create(['email' => 'sevenonly@gmail.com', 'email_verified_at' => now()]);
+        $sevenOnly->settings()->create(['base_currency' => 'USD', 'alert_7_days' => true, 'alert_3_days' => false]);
+        Subscription::create([
+            'user_id' => $sevenOnly->id,
+            'category_id' => $category->id,
+            'name' => 'AWS Lightsail',
+            'amount' => 12.00,
+            'currency' => 'USD',
+            'amount_myr' => 53.64,
+            'billing_cycle' => 'monthly',
+            'status' => 'active',
+            'start_date' => now()->subMonth()->toDateString(),
+            'next_billing_date' => now()->addDays(6)->toDateString(),
+        ]);
+
+        // User 2: Only 3-day reminders enabled (has a 6-day renewal that must NOT trigger 7d)
+        $threeOnly = User::factory()->create(['email' => 'threeonly@gmail.com', 'email_verified_at' => now()]);
+        $threeOnly->settings()->create(['base_currency' => 'USD', 'alert_7_days' => false, 'alert_3_days' => true]);
+        Subscription::create([
+            'user_id' => $threeOnly->id,
+            'category_id' => $category->id,
+            'name' => 'Notion Plus',
+            'amount' => 10.00,
+            'currency' => 'USD',
+            'amount_myr' => 44.70,
+            'billing_cycle' => 'monthly',
+            'status' => 'active',
+            'start_date' => now()->subMonth()->toDateString(),
+            'next_billing_date' => now()->addDays(2)->toDateString(),
+        ]);
+
+        // User 3: Both 7-day and 3-day reminders enabled, with a 2-day renewal (must only receive 3d, not double-emailed)
+        $bothEnabled = User::factory()->create(['email' => 'bothenabled@gmail.com', 'email_verified_at' => now()]);
+        $bothEnabled->settings()->create(['base_currency' => 'USD', 'alert_7_days' => true, 'alert_3_days' => true]);
+        Subscription::create([
+            'user_id' => $bothEnabled->id,
+            'category_id' => $category->id,
+            'name' => 'Spotify Family',
+            'amount' => 16.99,
+            'currency' => 'USD',
+            'amount_myr' => 75.95,
+            'billing_cycle' => 'monthly',
+            'status' => 'active',
+            'start_date' => now()->subMonth()->toDateString(),
+            'next_billing_date' => now()->addDays(2)->toDateString(),
+        ]);
+
+        // Run both daily scheduled reminder windows back-to-back
+        $this->artisan('subscriptions:remind --days=7')->assertSuccessful();
+        $this->artisan('subscriptions:remind --days=3')->assertSuccessful();
+
+        Notification::assertSentToTimes($sevenOnly, RenewalReminderNotification::class, 1);
+        Notification::assertSentToTimes($threeOnly, RenewalReminderNotification::class, 1);
+        Notification::assertSentToTimes($bothEnabled, RenewalReminderNotification::class, 1);
+    }
 }
