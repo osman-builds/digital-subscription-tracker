@@ -8,6 +8,7 @@ use App\Models\SecurityBan;
 use App\Models\User;
 use App\Services\SecurityBanService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 use Tests\TestCase;
 
 class AdminPanelTest extends TestCase
@@ -22,16 +23,32 @@ class AdminPanelTest extends TestCase
 
     public function test_guests_sandbox_and_regular_users_cannot_access_admin_panel(): void
     {
-        // Admin panel is completely hidden (404) from guests, sandbox visitors, and non-admin users
-        $this->get(route('admin.index'))->assertNotFound();
+        $stealthPath = (string) config('admin.path');
+        $this->assertNotSame('', $stealthPath);
+        $this->assertNotSame('admin', strtolower($stealthPath));
 
-        $this->post(route('demo.start'))->assertRedirect(route('dashboard'));
-        $this->get(route('admin.index'))->assertNotFound();
-        $this->post(route('admin.bans.store'), [
-            'type' => SecurityBan::TYPE_IP,
-            'value' => self::TARGET_BAN_IP,
-            'reason' => 'Unauthorized attempt',
-        ])->assertNotFound();
+        // Predictable /admin is unmounted honeypot (404)
+        $this->withServerVariables(['REMOTE_ADDR' => '198.51.100.201'])
+            ->get('/admin')
+            ->assertNotFound();
+
+        // Stealth admin path is completely hidden (404) from guests, sandbox visitors, and non-admin users
+        $this->withServerVariables(['REMOTE_ADDR' => '198.51.100.202'])
+            ->get(route('admin.index'))
+            ->assertNotFound();
+
+        $this->withServerVariables(['REMOTE_ADDR' => '198.51.100.203'])
+            ->post(route('demo.start'))
+            ->assertRedirect(route('dashboard'));
+        $this->withServerVariables(['REMOTE_ADDR' => '198.51.100.203'])
+            ->get(route('admin.index'))
+            ->assertNotFound();
+        $this->withServerVariables(['REMOTE_ADDR' => '198.51.100.203'])
+            ->post(route('admin.bans.store'), [
+                'type' => SecurityBan::TYPE_IP,
+                'value' => self::TARGET_BAN_IP,
+                'reason' => 'Unauthorized attempt',
+            ])->assertNotFound();
 
         $this->flushSession();
 
@@ -40,19 +57,66 @@ class AdminPanelTest extends TestCase
             'email_verified_at' => now(),
         ]);
 
-        $this->actingAs($regularUser)->get(route('admin.index'))->assertNotFound();
-        $this->actingAs($regularUser)->post(route('admin.backup'))->assertNotFound();
-        $this->actingAs($regularUser)->post(route('admin.fx_refresh'))->assertNotFound();
-        $this->actingAs($regularUser)->post(route('admin.reminders'))->assertNotFound();
-        $this->actingAs($regularUser)->post(route('admin.cache_clear'))->assertNotFound();
-        $this->actingAs($regularUser)->post(route('admin.users.revoke_sessions', $regularUser))->assertNotFound();
+        // Single unauthorized hit on each endpoint returns 404 (distinct users/IPs before auto-ban escalation)
+        $this->actingAs($regularUser)
+            ->withServerVariables(['REMOTE_ADDR' => '198.51.100.204'])
+            ->get(route('admin.index'))
+            ->assertNotFound();
 
-        // Confirm zero admin links leak onto public onboarding, login, register, or regular user pages
-        $this->actingAs($regularUser)->get(route('dashboard'))->assertDontSee(route('admin.index'));
+        $otherEndpoints = [
+            route('admin.backup'),
+            route('admin.fx_refresh'),
+            route('admin.reminders'),
+            route('admin.cache_clear'),
+            route('admin.users.revoke_sessions', $regularUser),
+        ];
+        foreach ($otherEndpoints as $idx => $endpoint) {
+            $probeUser = User::factory()->create(['email_verified_at' => now()]);
+            $this->actingAs($probeUser)
+                ->withServerVariables(['REMOTE_ADDR' => '198.51.100.'.(205 + $idx)])
+                ->post($endpoint)
+                ->assertNotFound();
+        }
+
+        // Confirm zero references to /admin or the stealth admin path leak anywhere on public/auth/user pages
+        $this->actingAs($regularUser)
+            ->withServerVariables(['REMOTE_ADDR' => '198.51.100.210'])
+            ->get(route('dashboard'))
+            ->assertDontSee($stealthPath)
+            ->assertDontSee('/admin');
         $this->post(route('logout'));
-        $this->get(route('splash'))->assertDontSee('/admin');
-        $this->get(route('login'))->assertDontSee('/admin');
-        $this->get(route('register'))->assertDontSee('/admin');
+        $this->get(route('splash'))->assertDontSee($stealthPath)->assertDontSee('/admin');
+        $this->get(route('login'))->assertDontSee($stealthPath)->assertDontSee('/admin');
+        $this->get(route('register'))->assertDontSee($stealthPath)->assertDontSee('/admin');
+    }
+
+    public function test_continuous_probing_of_honeypot_or_stealth_admin_path_triggers_unlimited_permanent_ban(): void
+    {
+        // 1. Guest/bot probing predictable /admin or /.env 3 times gets an unlimited permanent ban
+        $hackerIp = '198.51.100.230';
+        $this->withServerVariables(['REMOTE_ADDR' => $hackerIp])->get('/admin')->assertNotFound();
+        $this->withServerVariables(['REMOTE_ADDR' => $hackerIp])->get('/.env')->assertNotFound();
+        $this->withServerVariables(['REMOTE_ADDR' => $hackerIp])->get('/wp-admin')->assertForbidden();
+
+        Cache::flush();
+        $ipBan = SecurityBan::where('type', SecurityBan::TYPE_IP)->where('identifier_label', $hackerIp)->firstOrFail();
+        $this->assertTrue($ipBan->is_permanent);
+        $this->assertNull($ipBan->banned_until);
+
+        // 2. Verified regular user probing the stealth admin path 3 times gets IP + Account permanently banned
+        $curiousUser = User::factory()->create([
+            'email' => 'curious.prober@gmail.com',
+            'email_verified_at' => now(),
+        ]);
+        $userIp = '198.51.100.231';
+
+        $this->actingAs($curiousUser)->withServerVariables(['REMOTE_ADDR' => $userIp])->get(route('admin.index'))->assertNotFound();
+        $this->actingAs($curiousUser)->withServerVariables(['REMOTE_ADDR' => $userIp])->get(route('admin.index'))->assertNotFound();
+        $this->actingAs($curiousUser)->withServerVariables(['REMOTE_ADDR' => $userIp])->get(route('admin.index'))->assertForbidden();
+
+        Cache::flush();
+        $this->assertTrue(app(SecurityBanService::class)->isIpBanned($userIp));
+        $this->assertTrue(app(SecurityBanService::class)->isUserBanned($curiousUser));
     }
 
     public function test_mass_assignment_cannot_escalate_is_admin_during_registration(): void
@@ -88,7 +152,7 @@ class AdminPanelTest extends TestCase
         $this->assertFalse($owner->isAdmin());
     }
 
-    public function test_verified_admin_can_view_panel_ban_unban_and_is_protected_from_self_ban(): void
+    public function test_verified_admin_can_view_panel_issue_permanent_ban_upgrade_temp_ban_and_unban(): void
     {
         $admin = User::factory()->create([
             'email' => self::ADMIN_EMAIL,
@@ -100,9 +164,11 @@ class AdminPanelTest extends TestCase
             ->withServerVariables(['REMOTE_ADDR' => self::ADMIN_IP])
             ->get(route('admin.index'))
             ->assertOk()
+            ->assertHeader('X-Robots-Tag', 'noindex, nofollow, noarchive')
             ->assertSee('Site Control Console')
             ->assertSee('Site-Wide Operations')
             ->assertSee('Registered Accounts Directory')
+            ->assertSee('Permanent (Unlimited)')
             ->assertDontSee('Add Subscription')
             ->assertDontSee('ssAiToggleBtn');
 
@@ -118,23 +184,41 @@ class AdminPanelTest extends TestCase
 
         $this->assertFalse(app(SecurityBanService::class)->isIpBanned(self::ADMIN_IP));
 
-        // Admin can permanently ban a malicious IP and then unban it cleanly
+        // Default admin ban is Unlimited Permanent (is_permanent = true, banned_until = null)
         $this->actingAs($admin)
             ->withServerVariables(['REMOTE_ADDR' => self::ADMIN_IP])
             ->post(route('admin.bans.store'), [
                 'type' => SecurityBan::TYPE_IP,
                 'value' => self::TARGET_BAN_IP,
-                'reason' => 'Manual admin ban test',
+                'reason' => 'Manual admin permanent ban test',
             ])
+            ->assertRedirect(route('admin.index').'#security-bans')
             ->assertSessionHas('success');
 
-        $this->assertTrue(app(SecurityBanService::class)->isIpBanned(self::TARGET_BAN_IP));
-
         $banRecord = SecurityBan::where('type', SecurityBan::TYPE_IP)->firstOrFail();
+        $this->assertTrue($banRecord->is_permanent);
+        $this->assertNull($banRecord->banned_until);
+
+        // Upgrade a temporary ban into an unlimited permanent ban in 1 click
+        $tempBan = app(SecurityBanService::class)->banIp('203.0.113.88', 'Temp probe', null, 3600);
+        $this->assertNotNull($tempBan);
+        $this->assertFalse($tempBan->is_permanent);
 
         $this->actingAs($admin)
             ->withServerVariables(['REMOTE_ADDR' => self::ADMIN_IP])
+            ->patch(route('admin.bans.make_permanent', $tempBan))
+            ->assertRedirect(route('admin.index').'#security-bans')
+            ->assertSessionHas('success');
+
+        $tempBan->refresh();
+        $this->assertTrue($tempBan->is_permanent);
+        $this->assertNull($tempBan->banned_until);
+
+        // Unban cleanly
+        $this->actingAs($admin)
+            ->withServerVariables(['REMOTE_ADDR' => self::ADMIN_IP])
             ->delete(route('admin.bans.destroy', $banRecord))
+            ->assertRedirect(route('admin.index').'#security-bans')
             ->assertSessionHas('success');
 
         $this->assertFalse(app(SecurityBanService::class)->isIpBanned(self::TARGET_BAN_IP));
@@ -149,19 +233,19 @@ class AdminPanelTest extends TestCase
         ]);
         $admin->forceFill(['is_admin' => true])->save();
 
-        // Signing in through standard /login routes verified admins straight to /admin (not /dashboard)
+        // Signing in through standard /login routes verified admins straight to stealth console (not /dashboard)
         $this->post(route('login'), [
             'email' => self::ADMIN_EMAIL,
             'password' => 'StrongAdminPass99!',
         ])->assertRedirect(route('admin.index'));
 
-        // Visiting /, /login, or /dashboard while signed in as admin also lands on /admin
+        // Visiting /, /login, or /dashboard while signed in as admin also lands on stealth console
         $this->get(route('splash'))->assertRedirect(route('admin.index'));
         $this->get(route('login'))->assertRedirect(route('admin.index'));
         $this->get(route('dashboard'))->assertRedirect(route('admin.index'));
     }
 
-    public function test_admin_can_manage_users_sessions_and_site_operations(): void
+    public function test_admin_can_manage_users_sessions_unban_and_site_operations_safely(): void
     {
         $admin = User::factory()->create([
             'email' => self::ADMIN_EMAIL,
@@ -191,11 +275,32 @@ class AdminPanelTest extends TestCase
         // Admin can force-revoke a regular user's sessions, but cannot revoke own active session here
         $this->actingAs($admin)
             ->post(route('admin.users.revoke_sessions', $member))
+            ->assertRedirect(route('admin.index').'#users-directory')
             ->assertSessionHas('success');
 
         $this->actingAs($admin)
             ->post(route('admin.users.revoke_sessions', $admin))
+            ->assertRedirect(route('admin.index').'#users-directory')
             ->assertSessionHas('error');
+
+        // Admin can permanently ban and unban a regular member from Users Directory
+        $this->actingAs($admin)
+            ->post(route('admin.bans.store'), [
+                'type' => SecurityBan::TYPE_USER,
+                'value' => $member->email,
+                'policy' => 'permanent',
+                'return_tab' => 'users-directory',
+                'reason' => 'Abuse ban from directory',
+            ])
+            ->assertRedirect(route('admin.index').'#users-directory')
+            ->assertSessionHas('success');
+        $this->assertTrue(app(SecurityBanService::class)->isUserBanned($member));
+
+        $this->actingAs($admin)
+            ->post(route('admin.users.unban', $member))
+            ->assertRedirect(route('admin.index').'#users-directory')
+            ->assertSessionHas('success');
+        $this->assertFalse(app(SecurityBanService::class)->isUserBanned($member));
 
         // Admin cannot ban another admin account
         $this->actingAs($admin)
@@ -207,15 +312,19 @@ class AdminPanelTest extends TestCase
             ->assertSessionHas('error');
         $this->assertFalse(app(SecurityBanService::class)->isUserBanned($secondAdmin));
 
-        // Site-wide operations: reminders sweep + app cache flush
+        // Site-wide operations: reminders sweep + selective app cache clear (must preserve security cache keys!)
+        Cache::put('sec_offense:v1:ip:keep_me', 4, 300);
+
         $this->actingAs($admin)
             ->post(route('admin.reminders'))
-            ->assertRedirect()
+            ->assertRedirect(route('admin.index').'#system-controls')
             ->assertSessionHas('success');
 
         $this->actingAs($admin)
             ->post(route('admin.cache_clear'))
-            ->assertRedirect()
+            ->assertRedirect(route('admin.index').'#system-controls')
             ->assertSessionHas('success');
+
+        $this->assertSame(4, Cache::get('sec_offense:v1:ip:keep_me'));
     }
 }

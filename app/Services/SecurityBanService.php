@@ -284,6 +284,21 @@ class SecurityBanService
         return true;
     }
 
+    /**
+     * Upgrade an existing ban record into an unlimited permanent ban.
+     */
+    public function upgradeToPermanent(SecurityBan $ban): bool
+    {
+        $ban->forceFill([
+            'is_permanent' => true,
+            'banned_until' => null,
+        ])->save();
+
+        Cache::put(self::CACHE_PREFIX."{$ban->type}:{$ban->identifier_hash}", true, self::CACHE_TTL_SECONDS);
+
+        return true;
+    }
+
     private function isIdentifierBanned(string $type, string $rawIdentifier): bool
     {
         $hash = $this->tracker->hashIdentifier($type, $rawIdentifier);
@@ -326,6 +341,8 @@ class SecurityBanService
                 ->where('identifier_hash', $hash)
                 ->first();
 
+            $finalIsPermanent = $isPermanent || ($existing !== null && $existing->is_permanent);
+
             $ban = SecurityBan::updateOrCreate(
                 [
                     'type' => $type,
@@ -335,8 +352,8 @@ class SecurityBanService
                     'identifier_label' => $details['label'],
                     'reason' => mb_substr($details['reason'], 0, 255),
                     'offense_count' => $existing !== null ? $existing->offense_count + 1 : 1,
-                    'is_permanent' => $isPermanent || ($existing !== null && $existing->is_permanent),
-                    'banned_until' => $isPermanent ? null : $bannedUntil,
+                    'is_permanent' => $finalIsPermanent,
+                    'banned_until' => $finalIsPermanent ? null : $bannedUntil,
                     'user_id' => $details['user_id'] ?? $existing?->user_id,
                     'last_seen_ip' => $details['last_seen_ip'] ?? $existing?->last_seen_ip,
                     'metadata' => $details['metadata'] ?? [],

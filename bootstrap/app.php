@@ -10,6 +10,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -21,7 +22,10 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectUsersTo(static function (Request $request): string {
             $user = $request->user();
 
-            return ($user instanceof User && $user->isAdmin() && $user->hasVerifiedEmail())
+            return ($user instanceof User
+                && $user->isAdmin()
+                && $user->hasRealVerifiedEmail()
+                && Route::has('admin.index'))
                 ? route('admin.index')
                 : route('dashboard');
         });

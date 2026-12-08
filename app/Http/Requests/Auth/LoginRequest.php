@@ -94,6 +94,12 @@ class LoginRequest extends FormRequest
 
         event(new Lockout($this));
 
+        app(SecurityBanService::class)->recordMaliciousOffense(
+            $this,
+            'Continuous login brute-force or credential-stuffing break-in attempt',
+            2
+        );
+
         $seconds = RateLimiter::availableIn($exceededKey);
 
         throw ValidationException::withMessages([

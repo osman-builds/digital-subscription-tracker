@@ -41,5 +41,6 @@
         <env name="GROQ_API_KEY" value=""/>
         <env name="SENTRY_LARAVEL_DSN" value=""/>
         <env name="SENTRY_ENABLE_LOGS" value="false"/>
+        <env name="ADMIN_PANEL_PATH" value="internal-ops-console"/>
     </php>
 </phpunit>

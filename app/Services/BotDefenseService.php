@@ -74,6 +74,47 @@ class BotDefenseService
         'mechanize',
     ];
 
+    private const HONEYPOT_EXACT_OR_PREFIX_PATHS = [
+        'admin',
+        'administrator',
+        'wp-admin',
+        'wp-login.php',
+        'wp-config.php',
+        'phpmyadmin',
+        'pma',
+        'cpanel',
+        '_debugbar',
+        'telescope',
+        'horizon',
+        'cgi-bin',
+        'manager/html',
+        'vendor/phpunit',
+        'xmlrpc.php',
+        'phpinfo.php',
+        'shell.php',
+        'cmd.php',
+        'eval-stdin.php',
+        '.env',
+        '.git',
+        '.htaccess',
+        '.htpasswd',
+        'backup.sql',
+        'dump.sql',
+    ];
+
+    private const BREAK_IN_URI_SIGNATURES = [
+        '../',
+        '..\\',
+        '%2e%2e',
+        '/etc/passwd',
+        'union select',
+        'union+select',
+        'union%20select',
+        'information_schema',
+        '<script',
+        '%3cscript',
+    ];
+
     public const MAX_USER_AGENT_LENGTH = 512;
 
     public const MAX_VIOLATIONS = 3;
@@ -145,6 +186,37 @@ class BotDefenseService
 
         return $this->matchesAnySignature($userAgent, self::OFFENSIVE_SCANNER_SIGNATURES)
             || $this->matchesAnySignature($userAgent, self::SCRIPT_CLIENT_SIGNATURES);
+    }
+
+    /**
+     * Detect predictable admin honeypots, sensitive dotfile/exploit probes,
+     * path traversal, and SQLi/XSS break-in attempts in the request path or query.
+     */
+    public function isBreakInProbe(Request $request): bool
+    {
+        $path = strtolower(trim($request->path(), '/'));
+        $rawUri = strtolower(rawurldecode((string) $request->server('REQUEST_URI', '/'.$path)));
+
+        if ($this->matchesHoneypotPath($path)) {
+            return true;
+        }
+
+        return $this->matchesAnySignature($rawUri, self::BREAK_IN_URI_SIGNATURES);
+    }
+
+    private function matchesHoneypotPath(string $path): bool
+    {
+        if ($path === '') {
+            return false;
+        }
+
+        foreach (self::HONEYPOT_EXACT_OR_PREFIX_PATHS as $trap) {
+            if ($path === $trap || str_starts_with($path, $trap.'/')) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

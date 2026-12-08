@@ -42,7 +42,10 @@ Route::get('/', function (Request $request) {
     if (auth()->check()) {
         $currentUser = auth()->user();
 
-        return ($currentUser !== null && $currentUser->isAdmin() && $currentUser->hasVerifiedEmail())
+        return ($currentUser !== null
+            && $currentUser->isAdmin()
+            && $currentUser->hasRealVerifiedEmail()
+            && Route::has('admin.index'))
             ? redirect()->route('admin.index')
             : redirect()->route('dashboard');
     }
@@ -143,34 +146,43 @@ Route::middleware(['auth', 'verified', EnforceSessionSecurity::class, EnsureSand
         ->name('ai.copilot');
 });
 
-// ── Hidden Owner Admin Security & Operations Panel (returns 404 to everyone except verified admins) ──
-Route::prefix('admin')
-    ->name('admin.')
-    ->middleware([EnsureUserIsAdmin::class, EnforceSessionSecurity::class, EnsureSandboxSessionValid::class, 'throttle:web-authenticated'])
-    ->group(function () {
-        Route::get('/', [AdminController::class, 'index'])->name('index');
-        Route::post('/bans', [AdminController::class, 'storeBan'])
-            ->middleware('throttle:20,1,admin-bans')
-            ->name('bans.store');
-        Route::delete('/bans/{securityBan}', [AdminController::class, 'destroyBan'])
-            ->middleware('throttle:20,1,admin-bans')
-            ->name('bans.destroy');
-        Route::post('/users/{user}/revoke-sessions', [AdminController::class, 'revokeUserSessions'])
-            ->middleware('throttle:20,1,admin-sessions')
-            ->name('users.revoke_sessions');
-        Route::post('/fx-refresh', [AdminController::class, 'refreshFx'])
-            ->middleware('throttle:6,1,admin-fx')
-            ->name('fx_refresh');
-        Route::post('/backup', [AdminController::class, 'runBackup'])
-            ->middleware('throttle:3,10,admin-backup')
-            ->name('backup');
-        Route::post('/reminders', [AdminController::class, 'runReminders'])
-            ->middleware('throttle:3,10,admin-reminders')
-            ->name('reminders');
-        Route::post('/cache-clear', [AdminController::class, 'clearCache'])
-            ->middleware('throttle:6,1,admin-cache')
-            ->name('cache_clear');
-    });
+// ── Stealth Owner Admin Control Console (mounted ONLY on secret ADMIN_PANEL_PATH from .env; /admin is a honeypot trap) ──
+$adminPanelPath = (string) config('admin.path', '');
+if ($adminPanelPath !== '') {
+    Route::prefix($adminPanelPath)
+        ->name('admin.')
+        ->middleware([EnsureUserIsAdmin::class, EnforceSessionSecurity::class, EnsureSandboxSessionValid::class, 'throttle:web-authenticated'])
+        ->group(function () {
+            Route::get('/', [AdminController::class, 'index'])->name('index');
+            Route::post('/bans', [AdminController::class, 'storeBan'])
+                ->middleware('throttle:20,1,admin-bans')
+                ->name('bans.store');
+            Route::patch('/bans/{securityBan}/permanent', [AdminController::class, 'makeBanPermanent'])
+                ->middleware('throttle:20,1,admin-bans')
+                ->name('bans.make_permanent');
+            Route::delete('/bans/{securityBan}', [AdminController::class, 'destroyBan'])
+                ->middleware('throttle:20,1,admin-bans')
+                ->name('bans.destroy');
+            Route::post('/users/{user}/revoke-sessions', [AdminController::class, 'revokeUserSessions'])
+                ->middleware('throttle:20,1,admin-sessions')
+                ->name('users.revoke_sessions');
+            Route::post('/users/{user}/unban', [AdminController::class, 'unbanUser'])
+                ->middleware('throttle:20,1,admin-bans')
+                ->name('users.unban');
+            Route::post('/fx-refresh', [AdminController::class, 'refreshFx'])
+                ->middleware('throttle:6,1,admin-fx')
+                ->name('fx_refresh');
+            Route::post('/backup', [AdminController::class, 'runBackup'])
+                ->middleware('throttle:3,10,admin-backup')
+                ->name('backup');
+            Route::post('/reminders', [AdminController::class, 'runReminders'])
+                ->middleware('throttle:3,10,admin-reminders')
+                ->name('reminders');
+            Route::post('/cache-clear', [AdminController::class, 'clearCache'])
+                ->middleware('throttle:6,1,admin-cache')
+                ->name('cache_clear');
+        });
+}
 
 // ── Authentication routes ──────────────────────────────────────────────────
 require __DIR__.'/auth.php';

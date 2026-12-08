@@ -15,13 +15,22 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\File;
 use Illuminate\View\View;
 
 class AdminController extends Controller
 {
+    private const TAB_SYSTEM_CONTROLS = '#system-controls';
+
+    private const TAB_SECURITY_BANS = '#security-bans';
+
+    private const TAB_USERS_DIRECTORY = '#users-directory';
+
     public function index(Request $request, FxRateService $fx, SecurityBanService $banService): View
     {
         $search = mb_substr(trim((string) $request->query('q', '')), 0, 100);
+        $backups = $this->recentBackups();
+        $rates = $fx->getRates();
 
         $metrics = [
             'total_users' => User::count(),
@@ -32,7 +41,17 @@ class AdminController extends Controller
                 $query->where('is_permanent', true)
                     ->orWhere('banned_until', '>', now());
             })->count(),
+            'permanent_bans' => SecurityBan::where('is_permanent', true)->count(),
+            'backup_count' => count($backups),
             'fx_updated_at' => $fx->lastUpdated(),
+            'fx_is_fallback' => $fx->isFallback(),
+        ];
+
+        $fxPreview = [
+            'USD' => (float) ($rates['USD'] ?? 0),
+            'EUR' => (float) ($rates['EUR'] ?? 0),
+            'GBP' => (float) ($rates['GBP'] ?? 0),
+            'SGD' => (float) ($rates['SGD'] ?? 0),
         ];
 
         $systemHealth = [
@@ -45,6 +64,7 @@ class AdminController extends Controller
             'groq_configured' => (string) config('services.groq.key', '') !== '',
             'gd_available' => function_exists('imagecreatefromstring'),
             'session_driver' => (string) config('session.driver'),
+            'stealth_path_active' => (string) config('admin.path', '') !== '',
         ];
 
         $usersQuery = User::withCount('subscriptions')->latest('id');
@@ -63,9 +83,12 @@ class AdminController extends Controller
             ];
         });
 
-        $bans = SecurityBan::orderByDesc('updated_at')->limit(100)->get();
+        $bans = SecurityBan::orderByDesc('is_permanent')
+            ->orderByDesc('updated_at')
+            ->limit(100)
+            ->get();
 
-        return view('admin.index', compact('metrics', 'systemHealth', 'users', 'bans', 'search'));
+        return view('admin.index', compact('metrics', 'fxPreview', 'backups', 'systemHealth', 'users', 'bans', 'search'));
     }
 
     public function storeBan(Request $request, SecurityBanService $bans): RedirectResponse
@@ -74,23 +97,42 @@ class AdminController extends Controller
             'type' => ['required', 'in:ip,device,user'],
             'value' => ['required', 'string', 'max:180'],
             'reason' => ['required', 'string', 'max:255'],
-            'hours' => ['nullable', 'integer', 'min:1', 'max:8760'],
+            'policy' => ['nullable', 'in:permanent,temporary'],
+            'hours' => ['nullable', 'integer', 'min:1', 'max:87600'],
+            'return_tab' => ['nullable', 'in:security-bans,users-directory'],
         ]);
 
         $type = (string) $validated['type'];
         $value = trim((string) $validated['value']);
         $reason = trim((string) $validated['reason']);
-        $durationSeconds = isset($validated['hours']) ? (int) $validated['hours'] * 3600 : null;
+        $policy = (string) ($validated['policy'] ?? 'permanent');
+        $durationSeconds = ($policy === 'temporary' && isset($validated['hours']))
+            ? (int) $validated['hours'] * 3600
+            : null;
+        $targetTab = ($validated['return_tab'] ?? '') === 'users-directory'
+            ? self::TAB_USERS_DIRECTORY
+            : self::TAB_SECURITY_BANS;
 
         if ($this->targetsCurrentAdmin($request, $type, $value)) {
-            return back()->with('error', 'You cannot ban your own active administrator account or IP.');
+            return $this->redirectToTab($targetTab)
+                ->with('error', 'You cannot ban your own active administrator account or IP.');
         }
 
         $created = $this->applyBan($bans, $type, $value, $reason, $durationSeconds);
+        $scopeLabel = $durationSeconds === null ? 'permanently (unlimited)' : 'temporarily';
 
         return $created !== null
-            ? back()->with('success', "Banned {$created->type} ({$created->identifier_label}) successfully.")
-            : back()->with('error', 'Target could not be banned. Verify the user email/ID or identifier.');
+            ? $this->redirectToTab($targetTab)->with('success', "Banned {$created->type} ({$created->identifier_label}) {$scopeLabel}.")
+            : $this->redirectToTab($targetTab)->with('error', 'Target could not be banned. Verify the user email/ID or ensure it is not a protected admin.');
+    }
+
+    public function makeBanPermanent(SecurityBan $securityBan, SecurityBanService $bans): RedirectResponse
+    {
+        $label = $securityBan->identifier_label ?? $securityBan->type;
+        $bans->upgradeToPermanent($securityBan);
+
+        return $this->redirectToTab(self::TAB_SECURITY_BANS)
+            ->with('success', "Upgraded {$label} to an unlimited permanent ban.");
     }
 
     public function destroyBan(SecurityBan $securityBan, SecurityBanService $bans): RedirectResponse
@@ -98,32 +140,48 @@ class AdminController extends Controller
         $label = $securityBan->identifier_label ?? $securityBan->type;
         $bans->unbanById((int) $securityBan->id);
 
-        return back()->with('success', "Removed security ban for {$label} and cleared cache.");
+        return $this->redirectToTab(self::TAB_SECURITY_BANS)
+            ->with('success', "Removed security ban for {$label} and restored access.");
     }
 
     public function revokeUserSessions(Request $request, User $user): RedirectResponse
     {
         if ((int) $user->id === (int) $request->user()?->id) {
-            return back()->with('error', 'Cannot force-revoke your own active admin session from here.');
+            return $this->redirectToTab(self::TAB_USERS_DIRECTORY)
+                ->with('error', 'Cannot force-revoke your own active admin session from here.');
         }
 
         SessionRevoker::revokeAllSessions($user);
 
-        return back()->with('success', "Revoked all active sessions for {$user->email}.");
+        return $this->redirectToTab(self::TAB_USERS_DIRECTORY)
+            ->with('success', "Revoked all active sessions for {$user->email}.");
+    }
+
+    public function unbanUser(User $user, SecurityBanService $bans): RedirectResponse
+    {
+        $removed = $bans->unban(SecurityBan::TYPE_USER, (string) $user->id);
+
+        return $removed
+            ? $this->redirectToTab(self::TAB_USERS_DIRECTORY)->with('success', "Unbanned account {$user->email} and cleared ban cache.")
+            : $this->redirectToTab(self::TAB_USERS_DIRECTORY)->with('error', "No active account ban was found for {$user->email}.");
     }
 
     public function refreshFx(FxRateService $fx): RedirectResponse
     {
         $fx->refresh();
+        $message = $fx->isFallback()
+            ? 'Live FX provider is currently unreachable; refreshed with offline baseline rates.'
+            : 'Foreign exchange rates synced successfully from live provider.';
 
-        return back()->with('success', 'Foreign exchange rates refreshed from live provider.');
+        return $this->redirectToTab(self::TAB_SYSTEM_CONTROLS)->with('success', $message);
     }
 
     public function runBackup(): RedirectResponse
     {
         Artisan::call('app:backup', ['--encrypt' => true]);
 
-        return back()->with('success', 'Encrypted backup snapshot created and old snapshots rotated.');
+        return $this->redirectToTab(self::TAB_SYSTEM_CONTROLS)
+            ->with('success', 'Encrypted backup snapshot created and old snapshots rotated.');
     }
 
     public function runReminders(): RedirectResponse
@@ -131,14 +189,49 @@ class AdminController extends Controller
         Artisan::call('subscriptions:remind', ['--days' => 7]);
         Artisan::call('subscriptions:remind', ['--days' => 3]);
 
-        return back()->with('success', 'Executed both 7-day and 3-day renewal reminder sweeps.');
+        return $this->redirectToTab(self::TAB_SYSTEM_CONTROLS)
+            ->with('success', 'Executed both 7-day and 3-day renewal reminder sweeps.');
     }
 
     public function clearCache(): RedirectResponse
     {
-        Cache::flush();
+        Cache::forget('fx_rates_myr');
+        Cache::forget('fx_rates_myr_updated_at');
+        Cache::forget('fx_rates_myr_is_fallback');
+        Artisan::call('view:clear');
 
-        return back()->with('success', 'Application cache cleared safely (persistent database bans remain active).');
+        return $this->redirectToTab(self::TAB_SYSTEM_CONTROLS)
+            ->with('success', 'Cleared FX & compiled view caches safely (security bans, offense counters, and user OTPs preserved).');
+    }
+
+    private function redirectToTab(string $anchor): RedirectResponse
+    {
+        return redirect()->to(route('admin.index').$anchor);
+    }
+
+    /**
+     * @return list<array{name: string, size_kb: string, created_at: string, encrypted: bool}>
+     */
+    private function recentBackups(): array
+    {
+        $backupDir = storage_path('app/backups');
+        if (! File::isDirectory($backupDir)) {
+            return [];
+        }
+
+        $files = File::glob("{$backupDir}/subshield-backup-*.json*") ?: [];
+        usort($files, static fn (string $a, string $b): int => (int) filemtime($b) <=> (int) filemtime($a));
+
+        return array_map(static function (string $filePath): array {
+            $sizeBytes = (int) (filesize($filePath) ?: 0);
+
+            return [
+                'name' => basename($filePath),
+                'size_kb' => number_format($sizeBytes / 1024, 2),
+                'created_at' => date('M d, Y H:i', (int) filemtime($filePath)),
+                'encrypted' => str_ends_with($filePath, '.enc'),
+            ];
+        }, array_slice($files, 0, 8));
     }
 
     private function targetsCurrentAdmin(Request $request, string $type, string $value): bool

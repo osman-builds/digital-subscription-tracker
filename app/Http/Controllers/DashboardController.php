@@ -6,6 +6,7 @@ use App\Models\Subscription;
 use App\Services\FinancialIntelligenceService;
 use App\Services\FxRateService;
 use App\Services\SandboxSubscriptionStore;
+use Illuminate\Support\Facades\Route;
 
 class DashboardController extends Controller
 {
@@ -15,7 +16,7 @@ class DashboardController extends Controller
         FinancialIntelligenceService $intelligenceService
     ) {
         $user = auth()->user();
-        if ($user->isAdmin() && $user->hasVerifiedEmail()) {
+        if ($user->isAdmin() && $user->hasRealVerifiedEmail() && Route::has('admin.index')) {
             return redirect()->route('admin.index');
         }
 

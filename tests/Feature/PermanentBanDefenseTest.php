@@ -196,4 +196,42 @@ class PermanentBanDefenseTest extends TestCase
 
         $this->assertFalse(app(SecurityBanService::class)->isIpBanned($targetIp));
     }
+
+    public function test_continuous_login_brute_force_escalates_to_unlimited_permanent_ban(): void
+    {
+        $attackerIp = '198.51.100.188';
+        User::factory()->create([
+            'email' => 'victim.login@gmail.com',
+            'email_verified_at' => now(),
+        ]);
+
+        // 5 failed attempts hit lockout; 3 more continued hammers while locked out trigger unlimited permanent ban
+        for ($i = 1; $i <= 8; $i++) {
+            $this->withServerVariables(['REMOTE_ADDR' => $attackerIp])
+                ->withHeaders(['User-Agent' => self::BROWSER_UA])
+                ->post(route('login'), [
+                    'email' => 'victim.login@gmail.com',
+                    'password' => 'WrongPass'.$i,
+                ]);
+        }
+
+        Cache::flush();
+        $ban = SecurityBan::where('type', SecurityBan::TYPE_IP)
+            ->where('identifier_label', $attackerIp)
+            ->firstOrFail();
+        $this->assertTrue($ban->is_permanent);
+        $this->assertNull($ban->banned_until);
+
+        // Even a subsequent temporary ban call can NEVER downgrade a permanent ban
+        app(SecurityBanService::class)->banIp($attackerIp, 'Later temp call', null, 3600);
+        $ban->refresh();
+        $this->assertTrue($ban->is_permanent);
+        $this->assertNull($ban->banned_until);
+
+        // Permanently blocked site-wide (403)
+        $this->withServerVariables(['REMOTE_ADDR' => $attackerIp])
+            ->withHeaders(['User-Agent' => self::BROWSER_UA])
+            ->get(route('splash'))
+            ->assertStatus(403);
+    }
 }

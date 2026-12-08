@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Services\SecurityBanService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
@@ -28,6 +29,12 @@ class VerifyEmailOtpController extends Controller
         ]);
 
         if (! $user->verifyEmailOtp($validated['otp'])) {
+            app(SecurityBanService::class)->recordMaliciousOffense(
+                $request,
+                'Repeated email OTP brute-force verification attempts',
+                1
+            );
+
             return back()->withErrors([
                 'otp' => 'Invalid or expired verification code. Please check your email or request a new code.',
             ]);

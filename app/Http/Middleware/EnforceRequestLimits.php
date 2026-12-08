@@ -138,6 +138,15 @@ class EnforceRequestLimits
             );
         }
 
+        if ($this->botDefense->isBreakInProbe($request)) {
+            $this->botDefense->recordViolation($ip);
+            $banned = $this->bans->recordMaliciousOffense($request, 'Repeated hacking, exploit, or admin break-in probing', 2);
+
+            return $banned
+                ? $this->reject($request, self::MSG_PERMANENTLY_RESTRICTED, 403)
+                : $this->reject($request, 'Not Found', 404);
+        }
+
         return null;
     }
 

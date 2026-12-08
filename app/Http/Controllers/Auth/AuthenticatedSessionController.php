@@ -10,6 +10,7 @@ use App\Services\SandboxService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -48,7 +49,7 @@ class AuthenticatedSessionController extends Controller
             }
         }
 
-        if ($user instanceof User && $user->isAdmin() && $user->hasVerifiedEmail()) {
+        if ($user instanceof User && $user->isAdmin() && $user->hasRealVerifiedEmail() && Route::has('admin.index')) {
             return redirect()->route('admin.index');
         }
 
