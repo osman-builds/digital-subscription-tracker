@@ -22,15 +22,16 @@ class AdminPanelTest extends TestCase
 
     public function test_guests_sandbox_and_regular_users_cannot_access_admin_panel(): void
     {
-        $this->get(route('admin.index'))->assertRedirect(route('login'));
+        // Admin panel is completely hidden (404) from guests, sandbox visitors, and non-admin users
+        $this->get(route('admin.index'))->assertNotFound();
 
         $this->post(route('demo.start'))->assertRedirect(route('dashboard'));
-        $this->get(route('admin.index'))->assertForbidden();
+        $this->get(route('admin.index'))->assertNotFound();
         $this->post(route('admin.bans.store'), [
             'type' => SecurityBan::TYPE_IP,
             'value' => self::TARGET_BAN_IP,
             'reason' => 'Unauthorized attempt',
-        ])->assertForbidden();
+        ])->assertNotFound();
 
         $this->flushSession();
 
@@ -39,9 +40,16 @@ class AdminPanelTest extends TestCase
             'email_verified_at' => now(),
         ]);
 
-        $this->actingAs($regularUser)->get(route('admin.index'))->assertForbidden();
-        $this->actingAs($regularUser)->post(route('admin.backup'))->assertForbidden();
-        $this->actingAs($regularUser)->post(route('admin.fx_refresh'))->assertForbidden();
+        $this->actingAs($regularUser)->get(route('admin.index'))->assertNotFound();
+        $this->actingAs($regularUser)->post(route('admin.backup'))->assertNotFound();
+        $this->actingAs($regularUser)->post(route('admin.fx_refresh'))->assertNotFound();
+
+        // Confirm zero admin links leak onto public onboarding, login, register, or regular user pages
+        $this->actingAs($regularUser)->get(route('dashboard'))->assertDontSee(route('admin.index'));
+        $this->post(route('logout'));
+        $this->get(route('splash'))->assertDontSee('/admin');
+        $this->get(route('login'))->assertDontSee('/admin');
+        $this->get(route('register'))->assertDontSee('/admin');
     }
 
     public function test_mass_assignment_cannot_escalate_is_admin_during_registration(): void

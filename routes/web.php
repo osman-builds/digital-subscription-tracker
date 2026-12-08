@@ -137,9 +137,13 @@ Route::middleware(['auth', 'verified', EnforceSessionSecurity::class, EnsureSand
     Route::post('/api/ai/copilot', [AiChatController::class, 'copilot'])
         ->middleware('throttle:ai-copilot')
         ->name('ai.copilot');
+});
 
-    // ── Owner Admin Security & Operations Panel (verified non-sandbox admins only) ──
-    Route::prefix('admin')->name('admin.')->middleware(EnsureUserIsAdmin::class)->group(function () {
+// ── Hidden Owner Admin Security & Operations Panel (returns 404 to everyone except verified admins) ──
+Route::prefix('admin')
+    ->name('admin.')
+    ->middleware([EnsureUserIsAdmin::class, EnforceSessionSecurity::class, EnsureSandboxSessionValid::class, 'throttle:web-authenticated'])
+    ->group(function () {
         Route::get('/', [AdminController::class, 'index'])->name('index');
         Route::post('/bans', [AdminController::class, 'storeBan'])
             ->middleware('throttle:20,1')
@@ -154,7 +158,6 @@ Route::middleware(['auth', 'verified', EnforceSessionSecurity::class, EnsureSand
             ->middleware('throttle:3,10')
             ->name('backup');
     });
-});
 
 // ── Authentication routes ──────────────────────────────────────────────────
 require __DIR__.'/auth.php';

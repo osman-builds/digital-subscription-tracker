@@ -22,11 +22,7 @@ class EnsureUserIsAdmin
         $user = $request->user();
 
         if (! $user instanceof User || ! $user->isAdmin() || ! $user->hasRealVerifiedEmail()) {
-            if ($request->expectsJson()) {
-                return response()->json(['message' => 'Forbidden.'], 403);
-            }
-
-            abort(403, 'Administrator access required.');
+            abort(404);
         }
 
         return $next($request);
