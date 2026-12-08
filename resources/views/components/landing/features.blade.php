@@ -36,11 +36,11 @@
             <p class="mx-auto mb-6 max-w-lg text-sm text-slate-200 sm:text-base">
                 Test the live 1-hour sandbox right now or create your free private account.
             </p>
-            <div class="mb-5 flex flex-col justify-center gap-3 sm:flex-row">
-                <a href="{{ route('register') }}" class="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-6 py-3 text-sm font-bold text-white shadow-[0_0_24px_rgba(99,102,241,0.45)] transition hover:-translate-y-0.5 hover:bg-indigo-500">
+            <div class="mb-5 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
+                <a href="{{ route('register') }}" class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-bold whitespace-nowrap text-white shadow-[0_0_20px_rgba(99,102,241,0.45)] transition hover:-translate-y-0.5 hover:bg-indigo-500 sm:px-5 sm:py-2.5 sm:text-sm">
                     <i class="bi bi-rocket-takeoff"></i><span>Create Free Account</span>
                 </a>
-                <a href="{{ route('demo.show') }}" class="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-500/80 bg-slate-800/80 px-6 py-3 text-sm font-bold text-white transition hover:-translate-y-0.5 hover:border-indigo-300 hover:bg-slate-800">
+                <a href="{{ route('demo.show') }}" class="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-500/80 bg-slate-800/80 px-4 py-2.5 text-xs font-bold whitespace-nowrap text-white transition hover:-translate-y-0.5 hover:border-indigo-300 hover:bg-slate-800 sm:px-5 sm:py-2.5 sm:text-sm">
                     <i class="bi bi-play-circle"></i><span>Launch 1-Hour Sandbox</span>
                 </a>
             </div>
