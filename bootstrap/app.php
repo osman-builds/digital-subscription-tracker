@@ -3,6 +3,7 @@
 use App\Exceptions\SafeExceptionRenderer;
 use App\Http\Middleware\EnforceRequestLimits;
 use App\Http\Middleware\SecurityHeaders;
+use App\Models\User;
 use App\Services\SecurityBanService;
 use App\Support\CloudflareProxies;
 use Illuminate\Foundation\Application;
@@ -17,6 +18,13 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->redirectUsersTo(static function (Request $request): string {
+            $user = $request->user();
+
+            return ($user instanceof User && $user->isAdmin() && $user->hasVerifiedEmail())
+                ? route('admin.index')
+                : route('dashboard');
+        });
         $middleware->trustProxies(
             at: CloudflareProxies::cidrs(),
             headers: Request::HEADER_X_FORWARDED_FOR

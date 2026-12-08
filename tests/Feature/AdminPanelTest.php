@@ -43,6 +43,9 @@ class AdminPanelTest extends TestCase
         $this->actingAs($regularUser)->get(route('admin.index'))->assertNotFound();
         $this->actingAs($regularUser)->post(route('admin.backup'))->assertNotFound();
         $this->actingAs($regularUser)->post(route('admin.fx_refresh'))->assertNotFound();
+        $this->actingAs($regularUser)->post(route('admin.reminders'))->assertNotFound();
+        $this->actingAs($regularUser)->post(route('admin.cache_clear'))->assertNotFound();
+        $this->actingAs($regularUser)->post(route('admin.users.revoke_sessions', $regularUser))->assertNotFound();
 
         // Confirm zero admin links leak onto public onboarding, login, register, or regular user pages
         $this->actingAs($regularUser)->get(route('dashboard'))->assertDontSee(route('admin.index'));
@@ -97,7 +100,11 @@ class AdminPanelTest extends TestCase
             ->withServerVariables(['REMOTE_ADDR' => self::ADMIN_IP])
             ->get(route('admin.index'))
             ->assertOk()
-            ->assertSee('Admin Security &amp; Operations', false);
+            ->assertSee('Site Control Console')
+            ->assertSee('Site-Wide Operations')
+            ->assertSee('Registered Accounts Directory')
+            ->assertDontSee('Add Subscription')
+            ->assertDontSee('ssAiToggleBtn');
 
         // Self-banning own IP or email is blocked cleanly
         $this->actingAs($admin)
@@ -131,5 +138,84 @@ class AdminPanelTest extends TestCase
             ->assertSessionHas('success');
 
         $this->assertFalse(app(SecurityBanService::class)->isIpBanned(self::TARGET_BAN_IP));
+    }
+
+    public function test_admin_login_and_root_redirect_straight_to_admin_console(): void
+    {
+        $admin = User::factory()->create([
+            'email' => self::ADMIN_EMAIL,
+            'password' => 'StrongAdminPass99!',
+            'email_verified_at' => now(),
+        ]);
+        $admin->forceFill(['is_admin' => true])->save();
+
+        // Signing in through standard /login routes verified admins straight to /admin (not /dashboard)
+        $this->post(route('login'), [
+            'email' => self::ADMIN_EMAIL,
+            'password' => 'StrongAdminPass99!',
+        ])->assertRedirect(route('admin.index'));
+
+        // Visiting /, /login, or /dashboard while signed in as admin also lands on /admin
+        $this->get(route('splash'))->assertRedirect(route('admin.index'));
+        $this->get(route('login'))->assertRedirect(route('admin.index'));
+        $this->get(route('dashboard'))->assertRedirect(route('admin.index'));
+    }
+
+    public function test_admin_can_manage_users_sessions_and_site_operations(): void
+    {
+        $admin = User::factory()->create([
+            'email' => self::ADMIN_EMAIL,
+            'email_verified_at' => now(),
+        ]);
+        $admin->forceFill(['is_admin' => true])->save();
+
+        $secondAdmin = User::factory()->create([
+            'email' => 'second.admin@gmail.com',
+            'email_verified_at' => now(),
+        ]);
+        $secondAdmin->forceFill(['is_admin' => true])->save();
+
+        $member = User::factory()->create([
+            'name' => 'Target Member',
+            'email' => 'member.search@gmail.com',
+            'email_verified_at' => now(),
+        ]);
+
+        // Search directory finds matching member
+        $this->actingAs($admin)
+            ->get(route('admin.index', ['q' => 'member.search']))
+            ->assertOk()
+            ->assertSee('member.search@gmail.com')
+            ->assertDontSee('second.admin@gmail.com');
+
+        // Admin can force-revoke a regular user's sessions, but cannot revoke own active session here
+        $this->actingAs($admin)
+            ->post(route('admin.users.revoke_sessions', $member))
+            ->assertSessionHas('success');
+
+        $this->actingAs($admin)
+            ->post(route('admin.users.revoke_sessions', $admin))
+            ->assertSessionHas('error');
+
+        // Admin cannot ban another admin account
+        $this->actingAs($admin)
+            ->post(route('admin.bans.store'), [
+                'type' => SecurityBan::TYPE_USER,
+                'value' => $secondAdmin->email,
+                'reason' => 'Should be rejected',
+            ])
+            ->assertSessionHas('error');
+        $this->assertFalse(app(SecurityBanService::class)->isUserBanned($secondAdmin));
+
+        // Site-wide operations: reminders sweep + app cache flush
+        $this->actingAs($admin)
+            ->post(route('admin.reminders'))
+            ->assertRedirect()
+            ->assertSessionHas('success');
+
+        $this->actingAs($admin)
+            ->post(route('admin.cache_clear'))
+            ->assertRedirect()
+            ->assertSessionHas('success');
     }
 }

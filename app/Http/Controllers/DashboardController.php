@@ -15,6 +15,10 @@ class DashboardController extends Controller
         FinancialIntelligenceService $intelligenceService
     ) {
         $user = auth()->user();
+        if ($user->isAdmin() && $user->hasVerifiedEmail()) {
+            return redirect()->route('admin.index');
+        }
+
         $userId = $user->id;
         $settings = $user->getSettings();
         $baseCurrency = $settings->base_currency ?? 'MYR';

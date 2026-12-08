@@ -38,9 +38,13 @@ Route::view('/offline', 'offline')->name('pwa.offline');
 
 // ── Public: splash landing page ───────────────────────────────────────────
 Route::get('/', function (Request $request) {
-    // Logged-in users go straight to dashboard
+    // Logged-in users go straight to their console (admins to /admin, users to /dashboard)
     if (auth()->check()) {
-        return redirect()->route('dashboard');
+        $currentUser = auth()->user();
+
+        return ($currentUser !== null && $currentUser->isAdmin() && $currentUser->hasVerifiedEmail())
+            ? redirect()->route('admin.index')
+            : redirect()->route('dashboard');
     }
 
     return view('splash', [
@@ -146,17 +150,26 @@ Route::prefix('admin')
     ->group(function () {
         Route::get('/', [AdminController::class, 'index'])->name('index');
         Route::post('/bans', [AdminController::class, 'storeBan'])
-            ->middleware('throttle:20,1')
+            ->middleware('throttle:20,1,admin-bans')
             ->name('bans.store');
         Route::delete('/bans/{securityBan}', [AdminController::class, 'destroyBan'])
-            ->middleware('throttle:20,1')
+            ->middleware('throttle:20,1,admin-bans')
             ->name('bans.destroy');
+        Route::post('/users/{user}/revoke-sessions', [AdminController::class, 'revokeUserSessions'])
+            ->middleware('throttle:20,1,admin-sessions')
+            ->name('users.revoke_sessions');
         Route::post('/fx-refresh', [AdminController::class, 'refreshFx'])
-            ->middleware('throttle:6,1')
+            ->middleware('throttle:6,1,admin-fx')
             ->name('fx_refresh');
         Route::post('/backup', [AdminController::class, 'runBackup'])
-            ->middleware('throttle:3,10')
+            ->middleware('throttle:3,10,admin-backup')
             ->name('backup');
+        Route::post('/reminders', [AdminController::class, 'runReminders'])
+            ->middleware('throttle:3,10,admin-reminders')
+            ->name('reminders');
+        Route::post('/cache-clear', [AdminController::class, 'clearCache'])
+            ->middleware('throttle:6,1,admin-cache')
+            ->name('cache_clear');
     });
 
 // ── Authentication routes ──────────────────────────────────────────────────

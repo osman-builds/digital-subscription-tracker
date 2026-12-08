@@ -10,15 +10,19 @@ use App\Models\Subscription;
 use App\Models\User;
 use App\Services\FxRateService;
 use App\Services\SecurityBanService;
+use App\Support\SessionRevoker;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
 
 class AdminController extends Controller
 {
-    public function index(FxRateService $fx): View
+    public function index(Request $request, FxRateService $fx, SecurityBanService $banService): View
     {
+        $search = mb_substr(trim((string) $request->query('q', '')), 0, 100);
+
         $metrics = [
             'total_users' => User::count(),
             'verified_users' => User::whereNotNull('email_verified_at')->count(),
@@ -31,9 +35,37 @@ class AdminController extends Controller
             'fx_updated_at' => $fx->lastUpdated(),
         ];
 
+        $systemHealth = [
+            'php_version' => PHP_VERSION,
+            'laravel_version' => app()->version(),
+            'environment' => (string) config('app.env'),
+            'sandbox_ttl_minutes' => (int) config('demo.sandbox_ttl_minutes', 10),
+            'turnstile_enabled' => (string) config('services.turnstile.site_key', '') !== ''
+                && (string) config('services.turnstile.secret_key', '') !== '',
+            'groq_configured' => (string) config('services.groq.key', '') !== '',
+            'gd_available' => function_exists('imagecreatefromstring'),
+            'session_driver' => (string) config('session.driver'),
+        ];
+
+        $usersQuery = User::withCount('subscriptions')->latest('id');
+        if ($search !== '') {
+            $escaped = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $search);
+            $usersQuery->where(function ($query) use ($escaped): void {
+                $query->where('name', 'like', "%{$escaped}%")
+                    ->orWhere('email', 'like', "%{$escaped}%");
+            });
+        }
+
+        $users = $usersQuery->limit(50)->get()->map(static function (User $user) use ($banService): array {
+            return [
+                'model' => $user,
+                'is_banned' => $banService->isUserBanned($user),
+            ];
+        });
+
         $bans = SecurityBan::orderByDesc('updated_at')->limit(100)->get();
 
-        return view('admin.index', compact('metrics', 'bans'));
+        return view('admin.index', compact('metrics', 'systemHealth', 'users', 'bans', 'search'));
     }
 
     public function storeBan(Request $request, SecurityBanService $bans): RedirectResponse
@@ -69,6 +101,17 @@ class AdminController extends Controller
         return back()->with('success', "Removed security ban for {$label} and cleared cache.");
     }
 
+    public function revokeUserSessions(Request $request, User $user): RedirectResponse
+    {
+        if ((int) $user->id === (int) $request->user()?->id) {
+            return back()->with('error', 'Cannot force-revoke your own active admin session from here.');
+        }
+
+        SessionRevoker::revokeAllSessions($user);
+
+        return back()->with('success', "Revoked all active sessions for {$user->email}.");
+    }
+
     public function refreshFx(FxRateService $fx): RedirectResponse
     {
         $fx->refresh();
@@ -81,6 +124,21 @@ class AdminController extends Controller
         Artisan::call('app:backup', ['--encrypt' => true]);
 
         return back()->with('success', 'Encrypted backup snapshot created and old snapshots rotated.');
+    }
+
+    public function runReminders(): RedirectResponse
+    {
+        Artisan::call('subscriptions:remind', ['--days' => 7]);
+        Artisan::call('subscriptions:remind', ['--days' => 3]);
+
+        return back()->with('success', 'Executed both 7-day and 3-day renewal reminder sweeps.');
+    }
+
+    public function clearCache(): RedirectResponse
+    {
+        Cache::flush();
+
+        return back()->with('success', 'Application cache cleared safely (persistent database bans remain active).');
     }
 
     private function targetsCurrentAdmin(Request $request, string $type, string $value): bool
@@ -123,6 +181,8 @@ class AdminController extends Controller
             ? User::find((int) $value)
             : User::where('email', strtolower($value))->first();
 
-        return $target instanceof User ? $bans->banUser($target, $reason, null, $durationSeconds) : null;
+        return ($target instanceof User && ! $target->isAdmin())
+            ? $bans->banUser($target, $reason, null, $durationSeconds)
+            : null;
     }
 }

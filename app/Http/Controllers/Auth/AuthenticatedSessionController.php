@@ -31,7 +31,7 @@ class AuthenticatedSessionController extends Controller
         $demoEmail = strtolower((string) config('demo.email', 'demo@subtracker.test'));
         if (strtolower((string) $request->input('email')) === $demoEmail && ! config('demo.allow_password_login')) {
             throw ValidationException::withMessages([
-                'email' => 'Direct password login for the demo account is disabled. Please launch the 1-hour Interactive Sandbox instead.',
+                'email' => 'Direct password login for the demo account is disabled. Please launch the 10-minute Demo Sandbox instead.',
             ]);
         }
 
@@ -46,6 +46,10 @@ class AuthenticatedSessionController extends Controller
             if ($user->isSandbox()) {
                 $sandbox->startSession($user->id);
             }
+        }
+
+        if ($user instanceof User && $user->isAdmin() && $user->hasVerifiedEmail()) {
+            return redirect()->route('admin.index');
         }
 
         return redirect()->intended(route('dashboard', absolute: false));

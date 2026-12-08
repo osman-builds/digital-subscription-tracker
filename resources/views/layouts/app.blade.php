@@ -69,11 +69,6 @@
             <a href="{{ route('settings.index') }}" class="sidebar-nav-link {{ request()->routeIs('settings.*') ? 'active' : '' }}">
                 <i class="bi bi-gear text-base"></i><span>Settings</span>
             </a>
-            @if(auth()->user()->isAdmin())
-                <a href="{{ route('admin.index') }}" class="sidebar-nav-link {{ request()->routeIs('admin.*') ? 'active' : '' }}">
-                    <i class="bi bi-shield-lock text-base"></i><span>Admin</span>
-                </a>
-            @endif
 
             <div class="pt-3">
                 <a href="{{ route('subscriptions.create') }}" class="ss-btn ss-btn-primary w-full py-2.5 text-xs">
@@ -116,12 +111,6 @@
                         class="hidden items-center gap-1 rounded-lg bg-indigo-600 px-2.5 py-1.5 text-xs font-semibold text-white shadow-xs hover:bg-indigo-500 cursor-pointer">
                     <i class="bi bi-download"></i><span>Install</span>
                 </button>
-                @if(auth()->user()->isAdmin())
-                    <a href="{{ route('admin.index') }}" title="Admin Panel" aria-label="Admin Panel"
-                       class="flex h-8.5 w-8.5 items-center justify-center rounded-xl border transition {{ request()->routeIs('admin.*') ? 'border-indigo-400/60 bg-indigo-500/25 text-white' : 'border-white/15 bg-white/8 text-slate-100 hover:bg-white/15' }}">
-                        <i class="bi bi-shield-lock text-sm"></i>
-                    </a>
-                @endif
                 <a href="{{ route('categories.index') }}" title="Categories" aria-label="Categories"
                    class="flex h-8.5 w-8.5 items-center justify-center rounded-xl border transition {{ request()->routeIs('categories.*') ? 'border-indigo-400/60 bg-indigo-500/25 text-white' : 'border-white/15 bg-white/8 text-slate-100 hover:bg-white/15' }}">
                     <i class="bi bi-tags text-sm"></i>
