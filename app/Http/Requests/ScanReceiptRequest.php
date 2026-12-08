@@ -30,7 +30,7 @@ class ScanReceiptRequest extends FormRequest
         $presence = $this->user()?->isSandbox() ? 'nullable' : 'required';
 
         return [
-            'receipt' => [$presence, 'file', 'max:4096', 'mimes:jpg,jpeg,png,webp'],
+            'receipt' => [$presence, 'file', 'max:4096', 'mimes:jpg,jpeg,png,webp,pdf'],
         ];
     }
 }

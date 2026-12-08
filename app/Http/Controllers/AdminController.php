@@ -8,6 +8,7 @@ use App\Models\AiExtractionAudit;
 use App\Models\SecurityBan;
 use App\Models\Subscription;
 use App\Models\User;
+use App\Services\Ai\ResilientAiProvider;
 use App\Services\FxRateService;
 use App\Services\SecurityBanService;
 use App\Support\SessionRevoker;
@@ -61,6 +62,7 @@ class AdminController extends Controller
             'sandbox_ttl_minutes' => (int) config('demo.sandbox_ttl_minutes', 10),
             'turnstile_enabled' => (string) config('services.turnstile.site_key', '') !== ''
                 && (string) config('services.turnstile.secret_key', '') !== '',
+            'cloudflare_ai_configured' => ResilientAiProvider::isCloudflareConfigured(),
             'groq_configured' => (string) config('services.groq.key', '') !== '',
             'gd_available' => function_exists('imagecreatefromstring'),
             'session_driver' => (string) config('session.driver'),

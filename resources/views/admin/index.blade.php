@@ -206,7 +206,13 @@
                         </dd>
                     </div>
                     <div>
-                        <dt class="text-slate-500 dark:text-slate-400">Groq Vision AI</dt>
+                        <dt class="text-slate-500 dark:text-slate-400">Cloudflare Vision AI</dt>
+                        <dd class="font-semibold {{ $systemHealth['cloudflare_ai_configured'] ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-300' }}">
+                            {{ $systemHealth['cloudflare_ai_configured'] ? 'Active (Primary)' : 'Not Set' }}
+                        </dd>
+                    </div>
+                    <div>
+                        <dt class="text-slate-500 dark:text-slate-400">Groq AI Fallback</dt>
                         <dd class="font-semibold {{ $systemHealth['groq_configured'] ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-300' }}">
                             {{ $systemHealth['groq_configured'] ? 'Configured' : 'Not Set' }}
                         </dd>

@@ -3,10 +3,10 @@
     <div class="mb-3 flex flex-wrap items-start justify-between gap-2">
         <div>
             <h2 class="flex items-center gap-2 text-base font-bold text-slate-900 dark:text-white">
-                <i class="bi bi-image text-indigo-500"></i><span>AI Receipt Image Scanner</span>
+                <i class="bi bi-file-earmark-richtext text-indigo-500"></i><span>AI Receipt Scanner (Images &amp; PDFs)</span>
             </h2>
             <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-                Upload a billing screenshot or receipt photo to auto-fill your subscription details and detect price changes.
+                Upload a billing screenshot, receipt photo, or PDF invoice to auto-fill your subscription details and detect price changes.
             </p>
         </div>
         <span class="ss-badge border border-emerald-500/30 bg-emerald-500/12 text-emerald-700 dark:text-emerald-300">
@@ -17,8 +17,8 @@
     <div class="flex flex-wrap items-center gap-2">
         <input type="file" id="receiptFileInput"
                class="block w-full cursor-pointer rounded-xl border border-slate-300 bg-white text-xs text-slate-600 file:mr-3 file:border-0 file:bg-indigo-50 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-indigo-700 hover:file:bg-indigo-100 sm:max-w-xs dark:border-slate-700 dark:bg-[#0d1320] dark:text-slate-300 dark:file:bg-indigo-500/20 dark:file:text-indigo-300"
-               accept="image/jpeg,image/png,image/webp"
-               aria-label="Upload subscription receipt image">
+               accept="image/jpeg,image/png,image/webp,application/pdf"
+               aria-label="Upload subscription receipt image or PDF invoice">
         <button type="button" id="btnScanReceipt" class="ss-btn ss-btn-primary flex-1 px-3 py-2 text-xs whitespace-nowrap sm:flex-none">
             <i class="bi bi-stars"></i><span>Scan &amp; Pre-Fill</span>
         </button>
@@ -32,7 +32,7 @@
             <span>Analyzing receipt...</span>
         </span>
     </div>
-    <p class="mt-2 text-xs text-slate-500 dark:text-slate-400">Allowed: JPG, PNG, or WebP images up to 4 MB. Uploaded images are deleted immediately once details are extracted.</p>
+    <p class="mt-2 text-xs text-slate-500 dark:text-slate-400">Allowed: JPG, PNG, WebP screenshots or PDF invoices up to 4 MB. Uploaded files are deleted immediately once details are extracted.</p>
 
     {{-- Error Alert --}}
     <div id="scanErrorAlert" class="mt-3 hidden rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-xs font-medium text-rose-700 dark:text-rose-300" role="alert"></div>
@@ -305,7 +305,7 @@ document.addEventListener('DOMContentLoaded', function () {
         let file = fileInput.files && fileInput.files[0];
 
         if (!file && !allowEmptyForSandbox) {
-            errorAlert.textContent = 'Please select a receipt image (JPG, PNG, or WebP) first.';
+            errorAlert.textContent = 'Please select a receipt image (JPG, PNG, WebP) or PDF invoice first.';
             errorAlert.classList.remove('hidden');
             return;
         }

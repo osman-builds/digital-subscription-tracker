@@ -6,6 +6,7 @@ use App\Http\Requests\ApplyReceiptRequest;
 use App\Http\Requests\ScanReceiptRequest;
 use App\Models\Subscription;
 use App\Models\User;
+use App\Services\Ai\ResilientAiProvider;
 use App\Services\BotDefenseService;
 use App\Services\FxRateService;
 use App\Services\ReceiptScannerService;
@@ -62,7 +63,7 @@ class ReceiptScanController extends Controller
         $uploadedFile = $request->file('receipt');
         $tempPath = $uploadedFile?->getRealPath();
 
-        if (empty(config('services.groq.key'))) {
+        if (! ResilientAiProvider::hasAnyConfiguredProvider()) {
             if (is_string($tempPath) && $tempPath !== '' && is_file($tempPath)) {
                 @unlink($tempPath);
             }

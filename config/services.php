@@ -48,7 +48,19 @@ return [
         'hostnames' => array_values(array_filter(array_map('trim', explode(',', (string) env('TURNSTILE_HOSTNAMES', ''))))),
     ],
 
-    // Groq Cloud AI (OpenAI-compatible fast inference for Chat + Vision Receipt Scanner)
+    // Cloudflare Workers AI (Primary High-Accuracy Vision + Edge PDF-to-Markdown + Chat — 10,000 free Neurons/day)
+    'cloudflare_ai' => [
+        'account_id' => trim((string) env('CLOUDFLARE_ACCOUNT_ID', '')),
+        'api_token' => trim((string) env('CLOUDFLARE_AI_API_TOKEN', '')),
+        'chat_model' => env('CLOUDFLARE_AI_CHAT_MODEL', '@cf/meta/llama-4-scout-17b-16e-instruct'),
+        'chat_fallback_model' => env('CLOUDFLARE_AI_CHAT_FALLBACK_MODEL', '@cf/google/gemma-4-26b-a4b-it'),
+        'vision_model' => env('CLOUDFLARE_AI_VISION_MODEL', '@cf/google/gemma-4-26b-a4b-it'),
+        'vision_fallback_model' => env('CLOUDFLARE_AI_VISION_FALLBACK_MODEL', '@cf/meta/llama-4-scout-17b-16e-instruct'),
+        'base_url' => rtrim((string) env('CLOUDFLARE_AI_BASE_URL', 'https://api.cloudflare.com/client/v4/accounts'), '/'),
+        'timeout' => (int) env('CLOUDFLARE_AI_TIMEOUT', 30),
+    ],
+
+    // Groq Cloud AI (OpenAI-compatible fast inference — automatic fallback when Cloudflare AI is primary)
     'groq' => [
         'key' => env('GROQ_API_KEY', ''),
         'chat_model' => env('GROQ_CHAT_MODEL', 'openai/gpt-oss-20b'),
