@@ -1,4 +1,4 @@
-@props(['action' => 'auth'])
+@props(['action' => 'auth', 'theme' => 'light'])
 
 @php
     $turnstileSiteKey = config('services.turnstile.site_key');
@@ -14,7 +14,7 @@
 
 @if($turnstileEnabled)
     <div class="mb-3">
-        <div class="cf-turnstile" data-sitekey="{{ $turnstileSiteKey }}" data-action="{{ $action }}" data-theme="light"></div>
+        <div class="cf-turnstile" data-sitekey="{{ $turnstileSiteKey }}" data-action="{{ $action }}" data-theme="{{ $theme }}"></div>
     </div>
     @once
         <script nonce="{{ Vite::cspNonce() }}" src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>

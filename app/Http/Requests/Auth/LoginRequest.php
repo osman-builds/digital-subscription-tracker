@@ -8,6 +8,7 @@ use Illuminate\Auth\Events\Lockout;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -51,16 +52,16 @@ class LoginRequest extends FormRequest
         $this->ensureIsNotRateLimited();
 
         $normalizedEmail = Str::lower(trim($this->string('email')->toString()));
-        $isAdminAccount = User::where('email', $normalizedEmail)->where('is_admin', true)->exists();
-        $remember = ! $isAdminAccount && $this->boolean('remember');
+        $candidate = User::where('email', $normalizedEmail)->first();
 
-        if (! Auth::attempt($this->only('email', 'password'), $remember)) {
-            RateLimiter::hit($this->throttleKey());
-            RateLimiter::hit($this->accountThrottleKey(), self::ACCOUNT_DECAY_SECONDS);
+        if ($candidate instanceof User && $candidate->isAdmin()) {
+            // Constant-time password check prevents timing oracles while strictly blocking admin login on public /login
+            Hash::check($this->string('password')->toString(), (string) $candidate->password);
+            $this->recordFailedLoginAttempt();
+        }
 
-            throw ValidationException::withMessages([
-                'email' => trans('auth.failed'),
-            ]);
+        if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
+            $this->recordFailedLoginAttempt();
         }
 
         $authenticatedUser = Auth::user();
@@ -128,5 +129,18 @@ class LoginRequest extends FormRequest
     public function accountThrottleKey(): string
     {
         return 'login-account:'.hash('sha256', Str::lower(trim($this->string('email')->toString())));
+    }
+
+    /**
+     * @throws ValidationException
+     */
+    private function recordFailedLoginAttempt(): never
+    {
+        RateLimiter::hit($this->throttleKey());
+        RateLimiter::hit($this->accountThrottleKey(), self::ACCOUNT_DECAY_SECONDS);
+
+        throw ValidationException::withMessages([
+            'email' => trans('auth.failed'),
+        ]);
     }
 }

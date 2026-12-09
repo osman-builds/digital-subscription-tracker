@@ -19,6 +19,8 @@ class AdminPanelTest extends TestCase
 
     private const ADMIN_EMAIL = 'owner.admin@gmail.com';
 
+    private const ADMIN_PASSWORD = 'StrongAdminPass99!';
+
     private const TARGET_BAN_IP = '203.0.113.77';
 
     private const ADMIN_IP = '198.51.100.15';
@@ -236,25 +238,164 @@ class AdminPanelTest extends TestCase
         $this->assertFalse(app(SecurityBanService::class)->isIpBanned(self::TARGET_BAN_IP));
     }
 
-    public function test_admin_login_and_root_redirect_straight_to_admin_console(): void
+    public function test_public_login_silently_blocks_admin_and_isolated_admin_portal_authenticates_and_isolates_admin(): void
     {
         $admin = User::factory()->create([
             'email' => self::ADMIN_EMAIL,
-            'password' => 'StrongAdminPass99!',
+            'password' => self::ADMIN_PASSWORD,
             'email_verified_at' => now(),
         ]);
         $admin->forceFill(['is_admin' => true])->save();
 
-        // Signing in through standard /login routes verified admins straight to stealth console (not /dashboard)
-        $this->post(route('login'), [
-            'email' => self::ADMIN_EMAIL,
-            'password' => 'StrongAdminPass99!',
-        ])->assertRedirect(route('admin.index'));
+        // 1. Public /login strictly rejects admin credentials identically to invalid user credentials (zero leak)
+        $this->withServerVariables(['REMOTE_ADDR' => self::ADMIN_IP])
+            ->post(route('login'), [
+                'email' => self::ADMIN_EMAIL,
+                'password' => self::ADMIN_PASSWORD,
+            ])
+            ->assertSessionHasErrors('email');
+        $this->assertGuest();
 
-        // Visiting /, /login, or /dashboard while signed in as admin also lands on stealth console
-        $this->get(route('splash'))->assertRedirect(route('admin.index'));
-        $this->get(route('login'))->assertRedirect(route('admin.index'));
-        $this->get(route('dashboard'))->assertRedirect(route('admin.index'));
+        // 2. Public /forgot-password silently ignores admin accounts without leaking existence
+        $this->withServerVariables(['REMOTE_ADDR' => self::ADMIN_IP])
+            ->post(route('password.email'), ['email' => self::ADMIN_EMAIL])
+            ->assertSessionHas('status', __('passwords.sent'));
+        $this->assertDatabaseMissing('password_reset_tokens', ['email' => self::ADMIN_EMAIL]);
+
+        // 3. Isolated admin login page renders standalone console UI with strict isolation headers
+        $this->withServerVariables(['REMOTE_ADDR' => self::ADMIN_IP])
+            ->get(route('admin.login'))
+            ->assertOk()
+            ->assertHeader('X-Robots-Tag', 'noindex, nofollow, noarchive')
+            ->assertHeader('Referrer-Policy', 'no-referrer')
+            ->assertSee('Admin Console')
+            ->assertDontSee('name="remember"', false)
+            ->assertDontSee(route('register'))
+            ->assertDontSee(route('demo.show'));
+
+        // 4. Signing in through isolated admin login authenticates strictly to admin console
+        $this->withServerVariables(['REMOTE_ADDR' => self::ADMIN_IP])
+            ->post(route('admin.login.store'), [
+                'email' => self::ADMIN_EMAIL,
+                'password' => self::ADMIN_PASSWORD,
+            ])
+            ->assertRedirect(route('admin.index'));
+        $this->assertAuthenticatedAs($admin);
+
+        // 5. Signed-in admin is strictly isolated from ALL end-user pages and user AI APIs
+        foreach ([
+            route('splash'),
+            route('login'),
+            route('dashboard'),
+            route('subscriptions.index'),
+            route('categories.index'),
+            route('expenditure.index'),
+            route('settings.index'),
+        ] as $userRoute) {
+            $this->withServerVariables(['REMOTE_ADDR' => self::ADMIN_IP])
+                ->get($userRoute)
+                ->assertRedirect(route('admin.index'));
+        }
+
+        $this->withServerVariables(['REMOTE_ADDR' => self::ADMIN_IP])
+            ->postJson(route('ai.copilot'), ['query' => 'Summarize my spending'])
+            ->assertForbidden();
+
+        // 6. Admin logout returns strictly to the isolated admin login screen
+        $this->withServerVariables(['REMOTE_ADDR' => self::ADMIN_IP])
+            ->post(route('admin.logout'))
+            ->assertRedirect(route('admin.login'));
+        $this->assertGuest();
+    }
+
+    public function test_isolated_admin_login_actively_bans_brute_force_non_admin_and_hammering_ips(): void
+    {
+        $admin = User::factory()->create([
+            'email' => self::ADMIN_EMAIL,
+            'password' => self::ADMIN_PASSWORD,
+            'email_verified_at' => now(),
+        ]);
+        $admin->forceFill(['is_admin' => true])->save();
+
+        $regularUser = User::factory()->create([
+            'email' => 'standard.user@gmail.com',
+            'password' => 'UserPass123!',
+            'email_verified_at' => now(),
+        ]);
+
+        // 1. 3 consecutive failed credential attempts on isolated admin login actively issue unlimited permanent IP ban
+        $bruteForceIp = '198.51.100.250';
+        for ($attempt = 1; $attempt <= 2; $attempt++) {
+            $this->withServerVariables(['REMOTE_ADDR' => $bruteForceIp])
+                ->post(route('admin.login.store'), [
+                    'email' => self::ADMIN_EMAIL,
+                    'password' => 'WrongAdminPass'.$attempt,
+                ])
+                ->assertSessionHasErrors('email');
+        }
+
+        $this->withServerVariables(['REMOTE_ADDR' => $bruteForceIp])
+            ->post(route('admin.login.store'), [
+                'email' => self::ADMIN_EMAIL,
+                'password' => 'WrongAdminPass3',
+            ])
+            ->assertForbidden();
+
+        Cache::flush();
+        $bruteBan = SecurityBan::where('type', SecurityBan::TYPE_IP)
+            ->where('identifier_label', $bruteForceIp)
+            ->firstOrFail();
+        $this->assertTrue($bruteBan->is_permanent);
+        $this->assertNull($bruteBan->banned_until);
+
+        // Banned IP is actively blocked at the edge on subsequent requests
+        $this->withServerVariables(['REMOTE_ADDR' => $bruteForceIp])
+            ->get(route('splash'))
+            ->assertForbidden();
+
+        // 2. Regular user credentials cannot sign into isolated admin portal
+        $nonAdminIp = '198.51.100.252';
+        $this->withServerVariables(['REMOTE_ADDR' => $nonAdminIp])
+            ->post(route('admin.login.store'), [
+                'email' => $regularUser->email,
+                'password' => 'UserPass123!',
+            ])
+            ->assertSessionHasErrors('email');
+        $this->assertGuest();
+
+        // 3. Logged-in regular user probing isolated admin login gets 404 then permanent IP + account ban
+        $snoopingIp = '198.51.100.251';
+        $this->actingAs($regularUser)
+            ->withServerVariables(['REMOTE_ADDR' => $snoopingIp])
+            ->get(route('admin.login'))
+            ->assertNotFound();
+        $this->actingAs($regularUser)
+            ->withServerVariables(['REMOTE_ADDR' => $snoopingIp])
+            ->post(route('admin.login.store'), [])
+            ->assertNotFound();
+        $this->actingAs($regularUser)
+            ->withServerVariables(['REMOTE_ADDR' => $snoopingIp])
+            ->get(route('admin.login'))
+            ->assertForbidden();
+
+        Cache::flush();
+        $this->assertTrue(app(SecurityBanService::class)->isIpBanned($snoopingIp));
+        $this->assertTrue(app(SecurityBanService::class)->isUserBanned($regularUser));
+
+        // 4. Rapid hammering (>6 POSTs/min, even malformed) triggers instant permanent IP ban
+        $this->flushSession();
+        auth()->logout();
+        $hammerIp = '198.51.100.253';
+        for ($i = 1; $i <= 6; $i++) {
+            $this->withServerVariables(['REMOTE_ADDR' => $hammerIp])
+                ->post(route('admin.login.store'), []);
+        }
+        $this->withServerVariables(['REMOTE_ADDR' => $hammerIp])
+            ->post(route('admin.login.store'), [])
+            ->assertForbidden();
+
+        Cache::flush();
+        $this->assertTrue(app(SecurityBanService::class)->isIpBanned($hammerIp));
     }
 
     public function test_admin_can_manage_users_sessions_unban_and_site_operations_safely(): void

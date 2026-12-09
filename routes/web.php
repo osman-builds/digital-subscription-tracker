@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AdminAuthController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AiChatController;
 use App\Http\Controllers\CategoryController;
@@ -11,6 +12,7 @@ use App\Http\Controllers\ReceiptScanController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\SubscriptionController;
 use App\Http\Middleware\EnforceSessionSecurity;
+use App\Http\Middleware\EnsureNotAdmin;
 use App\Http\Middleware\EnsureSandboxSessionValid;
 use App\Http\Middleware\EnsureUserIsAdmin;
 use App\Http\Middleware\RejectBotSubmissions;
@@ -70,8 +72,8 @@ Route::post('/api/ai/concierge', [AiChatController::class, 'concierge'])
     ->middleware('throttle:ai-concierge')
     ->name('ai.concierge');
 
-// ── Protected routes (require login) ─────────────────────────────────────
-Route::middleware(['auth', 'verified', EnforceSessionSecurity::class, EnsureSandboxSessionValid::class, 'throttle:web-authenticated'])->group(function () {
+// ── Protected end-user routes (require login; strictly isolated from site admins) ──
+Route::middleware(['auth', 'verified', EnsureNotAdmin::class, EnforceSessionSecurity::class, EnsureSandboxSessionValid::class, 'throttle:web-authenticated'])->group(function () {
 
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
@@ -151,36 +153,49 @@ $adminPanelPath = (string) config('admin.path', '');
 if ($adminPanelPath !== '') {
     Route::prefix($adminPanelPath)
         ->name('admin.')
-        ->middleware([EnsureUserIsAdmin::class, EnforceSessionSecurity::class, EnsureSandboxSessionValid::class, 'throttle:web-authenticated'])
         ->group(function () {
-            Route::get('/', [AdminController::class, 'index'])->name('index');
-            Route::post('/bans', [AdminController::class, 'storeBan'])
-                ->middleware('throttle:20,1,admin-bans')
-                ->name('bans.store');
-            Route::patch('/bans/{securityBan}/permanent', [AdminController::class, 'makeBanPermanent'])
-                ->middleware('throttle:20,1,admin-bans')
-                ->name('bans.make_permanent');
-            Route::delete('/bans/{securityBan}', [AdminController::class, 'destroyBan'])
-                ->middleware('throttle:20,1,admin-bans')
-                ->name('bans.destroy');
-            Route::post('/users/{user}/revoke-sessions', [AdminController::class, 'revokeUserSessions'])
-                ->middleware('throttle:20,1,admin-sessions')
-                ->name('users.revoke_sessions');
-            Route::post('/users/{user}/unban', [AdminController::class, 'unbanUser'])
-                ->middleware('throttle:20,1,admin-bans')
-                ->name('users.unban');
-            Route::post('/fx-refresh', [AdminController::class, 'refreshFx'])
-                ->middleware('throttle:6,1,admin-fx')
-                ->name('fx_refresh');
-            Route::post('/backup', [AdminController::class, 'runBackup'])
-                ->middleware('throttle:3,10,admin-backup')
-                ->name('backup');
-            Route::post('/reminders', [AdminController::class, 'runReminders'])
-                ->middleware('throttle:3,10,admin-reminders')
-                ->name('reminders');
-            Route::post('/cache-clear', [AdminController::class, 'clearCache'])
-                ->middleware('throttle:6,1,admin-cache')
-                ->name('cache_clear');
+            // Dedicated isolated administrator sign-in portal (completely separate from public /login)
+            Route::get('/login', [AdminAuthController::class, 'showLogin'])
+                ->middleware('throttle:admin-login-view')
+                ->name('login');
+            Route::post('/login', [AdminAuthController::class, 'login'])
+                ->middleware([RejectBotSubmissions::class.':admin-login', 'throttle:admin-login'])
+                ->name('login.store');
+
+            Route::middleware([EnsureUserIsAdmin::class, EnforceSessionSecurity::class, EnsureSandboxSessionValid::class, 'throttle:web-authenticated'])
+                ->group(function () {
+                    Route::get('/', [AdminController::class, 'index'])->name('index');
+                    Route::post('/logout', [AdminAuthController::class, 'logout'])
+                        ->middleware('throttle:30,1,admin-logout')
+                        ->name('logout');
+                    Route::post('/bans', [AdminController::class, 'storeBan'])
+                        ->middleware('throttle:20,1,admin-bans')
+                        ->name('bans.store');
+                    Route::patch('/bans/{securityBan}/permanent', [AdminController::class, 'makeBanPermanent'])
+                        ->middleware('throttle:20,1,admin-bans')
+                        ->name('bans.make_permanent');
+                    Route::delete('/bans/{securityBan}', [AdminController::class, 'destroyBan'])
+                        ->middleware('throttle:20,1,admin-bans')
+                        ->name('bans.destroy');
+                    Route::post('/users/{user}/revoke-sessions', [AdminController::class, 'revokeUserSessions'])
+                        ->middleware('throttle:20,1,admin-sessions')
+                        ->name('users.revoke_sessions');
+                    Route::post('/users/{user}/unban', [AdminController::class, 'unbanUser'])
+                        ->middleware('throttle:20,1,admin-bans')
+                        ->name('users.unban');
+                    Route::post('/fx-refresh', [AdminController::class, 'refreshFx'])
+                        ->middleware('throttle:6,1,admin-fx')
+                        ->name('fx_refresh');
+                    Route::post('/backup', [AdminController::class, 'runBackup'])
+                        ->middleware('throttle:3,10,admin-backup')
+                        ->name('backup');
+                    Route::post('/reminders', [AdminController::class, 'runReminders'])
+                        ->middleware('throttle:3,10,admin-reminders')
+                        ->name('reminders');
+                    Route::post('/cache-clear', [AdminController::class, 'clearCache'])
+                        ->middleware('throttle:6,1,admin-cache')
+                        ->name('cache_clear');
+                });
         });
 }
 

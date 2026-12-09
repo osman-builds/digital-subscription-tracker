@@ -39,6 +39,22 @@ class SecurityOffenseTracker
         return $this->incrementCounters($request, self::FLOOD_PREFIX, 1, $ttlSeconds);
     }
 
+    /**
+     * Clear IP and device offense counters after a verified administrator authenticates cleanly.
+     */
+    public function clearIpAndDeviceOffenses(Request $request): void
+    {
+        $ip = (string) $request->ip();
+        if ($ip !== '') {
+            Cache::forget(self::OFFENSE_PREFIX.'ip:'.$this->hashIdentifier(SecurityBan::TYPE_IP, $ip));
+        }
+
+        $deviceId = SignedDeviceCookie::resolve($request);
+        if ($deviceId !== null) {
+            Cache::forget(self::OFFENSE_PREFIX.'dev:'.$this->hashIdentifier(SecurityBan::TYPE_DEVICE, $deviceId));
+        }
+    }
+
     public function resolveOffendingUser(Request $request, ?string $deviceId): ?User
     {
         $user = $request->user();

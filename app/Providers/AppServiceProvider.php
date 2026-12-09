@@ -12,6 +12,7 @@ use App\Services\Ai\ResilientAiProvider;
 use App\Services\FxRateService;
 use App\Services\SandboxCategoryStore;
 use App\Services\SandboxSubscriptionStore;
+use App\Services\SecurityBanService;
 use Illuminate\Auth\Events\Verified;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -27,6 +28,8 @@ use Illuminate\Validation\Rules\Password;
 class AppServiceProvider extends ServiceProvider
 {
     private const HOURLY_KEY_PREFIX = 'hourly:';
+
+    private const MSG_PERMANENTLY_RESTRICTED = 'Access permanently restricted due to repeated malicious or automated activity.';
 
     /**
      * Register any application services.
@@ -160,6 +163,43 @@ class AppServiceProvider extends ServiceProvider
             return [
                 Limit::perMinute(180)->by('auth:'.$identity),
             ];
+        });
+
+        $this->configureAdminLoginRateLimiters();
+    }
+
+    /**
+     * Strictly throttle and actively ban IPs that hammer the isolated administrator portal.
+     */
+    private function configureAdminLoginRateLimiters(): void
+    {
+        RateLimiter::for('admin-login-view', function (Request $request): Limit {
+            return Limit::perMinute(15)
+                ->by('admin-login-view:'.$request->ip())
+                ->response(function (Request $request) {
+                    $banned = app(SecurityBanService::class)->recordMaliciousOffense(
+                        $request,
+                        'Automated hammering on isolated admin login page',
+                        3
+                    );
+
+                    return $banned
+                        ? response(self::MSG_PERMANENTLY_RESTRICTED, 403)
+                        : response('Too Many Requests.', 429);
+                });
+        });
+
+        RateLimiter::for('admin-login', function (Request $request): Limit {
+            return Limit::perMinute(6)
+                ->by('admin-login:'.$request->ip())
+                ->response(function (Request $request) {
+                    app(SecurityBanService::class)->banActorFromRequest(
+                        $request,
+                        'Automated brute-force hammering on isolated admin login portal'
+                    );
+
+                    return response(self::MSG_PERMANENTLY_RESTRICTED, 403);
+                });
         });
     }
 }

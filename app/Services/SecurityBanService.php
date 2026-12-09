@@ -239,6 +239,14 @@ class SecurityBanService
     }
 
     /**
+     * Clear rolling offense counters for the current request's IP/device after verified admin login.
+     */
+    public function clearActorOffenses(Request $request): void
+    {
+        $this->tracker->clearIpAndDeviceOffenses($request);
+    }
+
+    /**
      * Track repeated 429 rate-limit hits in a short burst window and escalate sustained
      * high-request flooding into a permanent IP/device/user ban.
      */

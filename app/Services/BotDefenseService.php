@@ -76,6 +76,9 @@ class BotDefenseService
 
     private const HONEYPOT_EXACT_OR_PREFIX_PATHS = [
         'admin',
+        'admin-login',
+        'admin_login',
+        'adminpanel',
         'administrator',
         'wp-admin',
         'wp-login.php',

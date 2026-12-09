@@ -70,7 +70,7 @@
                 <i class="bi bi-shield-lock-fill shrink-0 text-indigo-400"></i>
                 <span class="truncate">{{ auth()->user()->email }}</span>
             </div>
-            <form method="POST" action="{{ route('logout') }}">
+            <form method="POST" action="{{ route('admin.logout') }}">
                 @csrf
                 <button type="submit" class="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-white/15 px-3 py-2 text-xs font-semibold text-slate-200 transition hover:bg-white/10">
                     <i class="bi bi-box-arrow-right"></i>
@@ -93,7 +93,7 @@
                         class="flex h-8.5 w-8.5 cursor-pointer items-center justify-center rounded-xl border border-white/15 bg-white/8 text-slate-100">
                     <i class="bi bi-sun-fill text-sm" id="adminMobileDarkIcon"></i>
                 </button>
-                <form method="POST" action="{{ route('logout') }}" class="m-0">
+                <form method="POST" action="{{ route('admin.logout') }}" class="m-0">
                     @csrf
                     <button type="submit" aria-label="Sign Out"
                             class="flex h-8.5 w-8.5 cursor-pointer items-center justify-center rounded-xl border border-white/15 bg-white/8 text-slate-100">

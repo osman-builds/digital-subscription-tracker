@@ -39,8 +39,10 @@ class PasswordResetLinkController extends Controller
 
         $email = strtolower(trim((string) $request->input('email')));
         $emailKey = 'forgot-password:email:'.hash('sha256', $email);
+        $isAdminEmail = User::where('email', $email)->where('is_admin', true)->exists();
 
-        if (! User::isNonRoutableEmail($email)
+        if (! $isAdminEmail
+            && ! User::isNonRoutableEmail($email)
             && ! RateLimiter::tooManyAttempts($emailKey, self::MAX_RESETS_PER_EMAIL)) {
             RateLimiter::hit($emailKey, self::EMAIL_DECAY_SECONDS);
             Password::sendResetLink(['email' => $email]);
