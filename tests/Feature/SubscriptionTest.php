@@ -6,6 +6,7 @@ use App\Models\Category;
 use App\Models\Subscription;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Tests\TestCase;
 
 class SubscriptionTest extends TestCase
@@ -220,5 +221,93 @@ class SubscriptionTest extends TestCase
 
         $response = $this->actingAs($user)->post(route('subscriptions.renew', $sub));
         $response->assertForbidden();
+    }
+
+    public function test_user_can_edit_and_destroy_own_subscription_and_anti_idor_blocks_other_users(): void
+    {
+        $owner = User::factory()->create();
+        $intruder = User::factory()->create();
+
+        $sub = Subscription::create([
+            'user_id' => $owner->id,
+            'name' => 'Owner Private Service',
+            'amount' => '29.00',
+            'currency' => 'MYR',
+            'amount_myr' => '29.00',
+            'billing_cycle' => 'monthly',
+            'status' => 'active',
+            'start_date' => now()->subMonth()->toDateString(),
+            'next_billing_date' => now()->addDays(10)->toDateString(),
+        ]);
+
+        // Anti-IDOR across show, edit, update, and destroy
+        $this->actingAs($intruder)->get(route('subscriptions.show', $sub))->assertForbidden();
+        $this->actingAs($intruder)->get(route('subscriptions.edit', $sub))->assertForbidden();
+        $this->actingAs($intruder)->put(route('subscriptions.update', $sub), [
+            'name' => 'Hijacked Service',
+            'amount' => '1.00',
+            'currency' => 'MYR',
+            'billing_cycle' => 'monthly',
+            'status' => 'active',
+            'start_date' => $sub->start_date->toDateString(),
+            'next_billing_date' => $sub->next_billing_date->toDateString(),
+        ])->assertForbidden();
+        $this->actingAs($intruder)->delete(route('subscriptions.destroy', $sub))->assertForbidden();
+        $this->assertDatabaseHas('subscriptions', ['id' => $sub->id, 'name' => 'Owner Private Service']);
+
+        // Owner happy-path edit view and destroy
+        $this->actingAs($owner)
+            ->get(route('subscriptions.edit', $sub))
+            ->assertOk()
+            ->assertSee('Owner Private Service');
+
+        $this->actingAs($owner)
+            ->delete(route('subscriptions.destroy', $sub))
+            ->assertRedirect(route('subscriptions.index'));
+
+        $this->assertDatabaseMissing('subscriptions', ['id' => $sub->id]);
+    }
+
+    public function test_advance_billing_cycle_clamps_month_end_dates_without_skipping_february(): void
+    {
+        $user = User::factory()->create();
+
+        // Non-leap year: 2026-01-31 + 1 month must clamp to 2026-02-28 (never overflow to 2026-03-03)
+        Carbon::setTestNow(Carbon::parse('2026-01-15'));
+
+        try {
+            $nonLeapSub = Subscription::create([
+                'user_id' => $user->id,
+                'name' => 'Month End Non-Leap',
+                'amount' => '20.00',
+                'currency' => 'MYR',
+                'billing_cycle' => 'monthly',
+                'status' => 'active',
+                'start_date' => '2025-12-31',
+                'next_billing_date' => '2026-01-31',
+            ]);
+
+            $nonLeapSub->advanceBillingCycle();
+            $this->assertSame('2026-02-28', $nonLeapSub->fresh()->next_billing_date->toDateString());
+
+            // Leap year: 2028-01-31 + 1 month must clamp to 2028-02-29
+            Carbon::setTestNow(Carbon::parse('2028-01-15'));
+
+            $leapSub = Subscription::create([
+                'user_id' => $user->id,
+                'name' => 'Month End Leap',
+                'amount' => '20.00',
+                'currency' => 'MYR',
+                'billing_cycle' => 'monthly',
+                'status' => 'active',
+                'start_date' => '2027-12-31',
+                'next_billing_date' => '2028-01-31',
+            ]);
+
+            $leapSub->advanceBillingCycle();
+            $this->assertSame('2028-02-29', $leapSub->fresh()->next_billing_date->toDateString());
+        } finally {
+            Carbon::setTestNow();
+        }
     }
 }

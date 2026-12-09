@@ -44,19 +44,38 @@ class EnforceSessionSecurity
     {
         $user = $request->user();
 
-        if ($user instanceof User && app(SecurityBanService::class)->isUserBanned($user)) {
-            return $this->terminateBannedUserSession($request, $user);
-        }
-
-        if ($user instanceof User && ! $this->initializeMissingSessionBindings($request, $user)) {
-            $violation = $this->detectViolation($request, $user);
-
-            if ($violation !== null) {
-                return $this->terminateSession($request, $user, $violation['reason'], $violation['message']);
+        if ($user instanceof User) {
+            $blocked = $this->enforceAuthenticatedPolicy($request, $user);
+            if ($blocked !== null) {
+                return $blocked;
             }
         }
 
         return $next($request);
+    }
+
+    private function enforceAuthenticatedPolicy(Request $request, User $user): ?Response
+    {
+        if (app(SecurityBanService::class)->isUserBanned($user)) {
+            return $this->terminateBannedUserSession($request, $user);
+        }
+
+        if ($user->isAdmin() && Auth::guard('web')->viaRemember()) {
+            return $this->terminateSession(
+                $request,
+                $user,
+                'admin_remember_me_blocked',
+                'Administrator sessions require interactive sign-in. Please sign in again.'
+            );
+        }
+
+        $violation = ! $this->initializeMissingSessionBindings($request, $user)
+            ? $this->detectViolation($request, $user)
+            : null;
+
+        return $violation !== null
+            ? $this->terminateSession($request, $user, $violation['reason'], $violation['message'])
+            : null;
     }
 
     /**

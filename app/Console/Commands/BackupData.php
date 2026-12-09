@@ -12,7 +12,7 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\File;
 
-#[Signature('app:backup {--encrypt : Encrypt the JSON snapshot payload at rest using APP_KEY} {--keep=14 : Maximum number of recent backup files to retain}')]
+#[Signature('app:backup {--encrypt : Encrypt the JSON snapshot payload at rest using APP_KEY (default in production)} {--plain : Output an unencrypted JSON snapshot} {--keep=14 : Maximum number of recent backup files to retain}')]
 #[Description('Create an offline timestamped JSON snapshot of all application data')]
 class BackupData extends Command
 {
@@ -36,7 +36,8 @@ class BackupData extends Command
         }
         @chmod($backupDir, 0700);
 
-        $encrypt = (bool) $this->option('encrypt');
+        $encrypt = (bool) $this->option('encrypt')
+            || (app()->isProduction() && ! (bool) $this->option('plain'));
         $timestamp = now()->format('Y-m-d_H-i-s');
         $filename = $encrypt
             ? "subshield-backup-{$timestamp}.json.enc"

@@ -19,7 +19,18 @@ final class CloudflareProxies
             return $override;
         }
 
-        return self::loadFromConfigFile();
+        return self::loadGroups(['loopback', 'cloudflare_ipv4', 'cloudflare_ipv6']);
+    }
+
+    /**
+     * Load strictly Cloudflare edge IPv4/IPv6 CIDR ranges (excluding local loopback)
+     * for authenticating CF-Connecting-IP headers.
+     *
+     * @return array<int, string>
+     */
+    public static function edgeCidrs(): array
+    {
+        return self::loadGroups(['cloudflare_ipv4', 'cloudflare_ipv6']);
     }
 
     /**
@@ -39,9 +50,10 @@ final class CloudflareProxies
     }
 
     /**
+     * @param  list<string>  $groups
      * @return array<int, string>
      */
-    private static function loadFromConfigFile(): array
+    private static function loadGroups(array $groups): array
     {
         $path = dirname(__DIR__, 2).'/config/cloudflare-proxies.json';
         $raw = is_file($path) ? file_get_contents($path) : false;
@@ -52,7 +64,7 @@ final class CloudflareProxies
         }
 
         $cidrs = [];
-        foreach (['loopback', 'cloudflare_ipv4', 'cloudflare_ipv6'] as $group) {
+        foreach ($groups as $group) {
             $cidrs = array_merge($cidrs, self::extractGroupCidrs($decoded[$group] ?? null));
         }
 

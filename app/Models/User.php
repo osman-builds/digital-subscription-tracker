@@ -194,35 +194,38 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     /**
-     * Verify the entered 6-digit email OTP without extending expiration on failed attempts.
+     * Verify the entered 6-digit email OTP atomically without extending expiration on failed attempts.
      */
     public function verifyEmailOtp(string $enteredOtp): bool
     {
-        $key = 'email_otp_'.$this->id;
-        $data = Cache::get($key);
+        return (bool) Cache::lock('email_otp_lock:'.$this->id, 5)->block(5, function () use ($enteredOtp): bool {
+            $key = 'email_otp_'.$this->id;
+            $data = Cache::get($key);
+            $expiresAt = is_array($data) ? (int) ($data['expires_at'] ?? 0) : 0;
 
-        if (! is_array($data) || ! isset($data['hash'])) {
-            return false;
-        }
+            if (! is_array($data)
+                || ! isset($data['hash'])
+                || ($data['attempts'] ?? 0) >= 5
+                || ($expiresAt > 0 && $expiresAt < now()->timestamp)) {
+                Cache::forget($key);
 
-        $expiresAt = (int) ($data['expires_at'] ?? 0);
-        if (($data['attempts'] ?? 0) >= 5 || ($expiresAt > 0 && $expiresAt < now()->timestamp)) {
-            Cache::forget($key);
+                return false;
+            }
 
-            return false;
-        }
-
-        $isValid = Hash::check($enteredOtp, $data['hash']);
-        if (! $isValid) {
             $data['attempts'] = ($data['attempts'] ?? 0) + 1;
             $remainingSeconds = $expiresAt > 0 ? max(1, $expiresAt - now()->timestamp) : 600;
             Cache::put($key, $data, now()->addSeconds($remainingSeconds));
-        } else {
-            Cache::forget($key);
-            $this->markEmailAsVerified();
-            event(new Verified($this));
-        }
 
-        return $isValid;
+            $isValid = Hash::check($enteredOtp, (string) $data['hash']);
+            if ($isValid) {
+                Cache::forget($key);
+                $this->markEmailAsVerified();
+                event(new Verified($this));
+            } elseif ($data['attempts'] >= 5) {
+                Cache::forget($key);
+            }
+
+            return $isValid;
+        });
     }
 }

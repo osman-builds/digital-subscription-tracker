@@ -43,18 +43,16 @@ class SecurityOffenseTracker
     {
         $user = $request->user();
         if ($user instanceof User) {
-            return $user;
+            return $user->isAdmin() ? null : $user;
         }
 
-        $cachedId = 0;
-        if ($deviceId !== null) {
-            $cachedId = (int) Cache::get(self::OFFENSE_USER_PREFIX.'dev:'.$this->hashIdentifier(SecurityBan::TYPE_DEVICE, $deviceId), 0);
-        }
-        if ($cachedId <= 0 && $ip !== '') {
-            $cachedId = (int) Cache::get(self::OFFENSE_USER_PREFIX.'ip:'.$this->hashIdentifier(SecurityBan::TYPE_IP, $ip), 0);
-        }
+        $cachedId = $deviceId !== null
+            ? (int) Cache::get(self::OFFENSE_USER_PREFIX.'dev:'.$this->hashIdentifier(SecurityBan::TYPE_DEVICE, $deviceId), 0)
+            : 0;
 
-        return $cachedId > 0 ? User::find($cachedId) : null;
+        $resolved = $cachedId > 0 ? User::find($cachedId) : null;
+
+        return ($resolved instanceof User && ! $resolved->isAdmin()) ? $resolved : null;
     }
 
     private function incrementCounters(Request $request, string $prefix, int $weight, int $ttlSeconds): int
@@ -71,9 +69,9 @@ class SecurityOffenseTracker
         }
 
         $user = $request->user();
-        if ($user instanceof User && ! $user->isSandbox()) {
+        if ($user instanceof User && ! $user->isSandbox() && ! $user->isAdmin()) {
             $keys[] = $prefix.'usr:'.$this->hashIdentifier(SecurityBan::TYPE_USER, (string) $user->id);
-            $this->rememberOffendingUser($ip, $deviceId, (int) $user->id, $ttlSeconds);
+            $this->rememberOffendingUser($deviceId, (int) $user->id, $ttlSeconds);
         }
 
         $maxScore = 0;
@@ -86,12 +84,8 @@ class SecurityOffenseTracker
         return $maxScore;
     }
 
-    private function rememberOffendingUser(string $ip, ?string $deviceId, int $userId, int $ttlSeconds): void
+    private function rememberOffendingUser(?string $deviceId, int $userId, int $ttlSeconds): void
     {
-        if ($ip !== '') {
-            Cache::put(self::OFFENSE_USER_PREFIX.'ip:'.$this->hashIdentifier(SecurityBan::TYPE_IP, $ip), $userId, $ttlSeconds);
-        }
-
         if ($deviceId !== null) {
             Cache::put(self::OFFENSE_USER_PREFIX.'dev:'.$this->hashIdentifier(SecurityBan::TYPE_DEVICE, $deviceId), $userId, $ttlSeconds);
         }

@@ -48,6 +48,11 @@ final class CurrencyCatalog
             'MXN' => 'MXN – Mexican Peso',
             'PKR' => 'PKR – Pakistani Rupee',
             'BDT' => 'BDT – Bangladeshi Taka',
+            'VND' => 'VND – Vietnamese Dong',
+            'PLN' => 'PLN – Polish Zloty',
+            'CLP' => 'CLP – Chilean Peso',
+            'COP' => 'COP – Colombian Peso',
+            'ARS' => 'ARS – Argentine Peso',
         ];
     }
 }

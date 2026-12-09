@@ -8,6 +8,7 @@ use App\Models\Category;
 use App\Models\Subscription;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
@@ -23,6 +24,14 @@ class AiChatTest extends TestCase
     private const COPILOT_ROUTE = 'ai.copilot';
 
     private const NETFLIX_4K = 'Netflix 4K';
+
+    private const CF_ACCOUNT_ID = 'cf_chat_acc_001';
+
+    private const CF_API_TOKEN = 'cf_chat_tok_secret';
+
+    private const CF_CHAT_URL = '*api.cloudflare.com/*/ai/v1/chat/completions';
+
+    private const GROQ_API_URL = '*api.groq.com/*';
 
     protected function setUp(): void
     {
@@ -74,7 +83,7 @@ class AiChatTest extends TestCase
             $this->assertStringContainsString('I am the SubShield AI assistant', $res->json('reply'));
         }
 
-        // Verify zero external API calls were made to Gemini
+        // Verify zero external API calls were made to AI providers
         Http::assertNothingSent();
     }
 
@@ -105,7 +114,7 @@ class AiChatTest extends TestCase
             $this->assertStringContainsString('I cannot generate code', $res->json('reply'));
         }
 
-        // Verify zero external API calls were made to Gemini
+        // Verify zero external API calls were made to AI providers
         Http::assertNothingSent();
     }
 
@@ -362,5 +371,91 @@ class AiChatTest extends TestCase
         ]);
         $safeRes->assertOk()->assertJson(['ok' => true, 'flagged' => false]);
         $this->assertStringContainsString('RM 15.90', $safeRes->json('reply'));
+    }
+
+    public function test_cloudflare_workers_ai_powers_concierge_chat_with_primary_to_fallback_model_failover(): void
+    {
+        config()->set('services.cloudflare_ai.account_id', self::CF_ACCOUNT_ID);
+        config()->set('services.cloudflare_ai.api_token', self::CF_API_TOKEN);
+        config()->set('services.cloudflare_ai.chat_model', '@cf/meta/llama-4-scout-17b-16e-instruct');
+        config()->set('services.cloudflare_ai.chat_fallback_model', '@cf/google/gemma-4-26b-a4b-it');
+        config()->set('services.groq.key', '');
+
+        $modelsTried = [];
+
+        Http::fake([
+            self::CF_CHAT_URL => function ($request) use (&$modelsTried) {
+                $body = json_decode($request->body(), true);
+                $modelsTried[] = $body['model'] ?? '';
+
+                if (count($modelsTried) === 1) {
+                    return Http::response(['errors' => [['message' => 'Rate limit exceeded']]], 429);
+                }
+
+                if (count($modelsTried) === 2) {
+                    return Http::response([
+                        'choices' => [['message' => ['content' => 'SubShield tracks all recurring bills with zero bank logins.']]],
+                    ], 200);
+                }
+
+                if (count($modelsTried) === 3) {
+                    return Http::response([
+                        'choices' => [['message' => ['content' => '   ']]],
+                    ], 200);
+                }
+
+                return Http::response([
+                    'choices' => [['message' => ['content' => 'SubShield exports clean CSV and A4 PDF financial reports.']]],
+                ], 200);
+            },
+        ]);
+
+        // 1. Primary 429 automatically fails over to Cloudflare fallback model
+        $res1 = $this->postJson(route(self::CONCIERGE_ROUTE), [
+            'query' => 'Does SubShield ever require my bank login?',
+        ]);
+        $res1->assertOk()->assertJson(['ok' => true, 'flagged' => false, 'cached' => false]);
+        $this->assertStringContainsString('zero bank logins', (string) $res1->json('reply'));
+
+        // 2. Primary empty content also fails over to Cloudflare fallback model
+        $res2 = $this->postJson(route(self::CONCIERGE_ROUTE), [
+            'query' => 'What report export formats are supported?',
+        ]);
+        $res2->assertOk()->assertJson(['ok' => true, 'flagged' => false, 'cached' => false]);
+        $this->assertStringContainsString('CSV and A4 PDF', (string) $res2->json('reply'));
+
+        $this->assertSame([
+            '@cf/meta/llama-4-scout-17b-16e-instruct',
+            '@cf/google/gemma-4-26b-a4b-it',
+            '@cf/meta/llama-4-scout-17b-16e-instruct',
+            '@cf/google/gemma-4-26b-a4b-it',
+        ], $modelsTried);
+    }
+
+    public function test_resilient_ai_provider_fails_over_chat_from_cloudflare_to_groq_on_outage(): void
+    {
+        config()->set('services.cloudflare_ai.account_id', self::CF_ACCOUNT_ID);
+        config()->set('services.cloudflare_ai.api_token', self::CF_API_TOKEN);
+        config()->set('services.cloudflare_ai.chat_model', '@cf/meta/llama-4-scout-17b-16e-instruct');
+        config()->set('services.cloudflare_ai.chat_fallback_model', '@cf/google/gemma-4-26b-a4b-it');
+        config()->set('services.groq.key', self::FAKE_KEY);
+
+        Http::fake([
+            self::CF_CHAT_URL => static function (): never {
+                throw new ConnectionException('Cloudflare edge connection reset');
+            },
+            self::GROQ_API_URL => Http::response([
+                'choices' => [['message' => ['content' => 'Groq failover handled your SubShield question smoothly.']]],
+            ], 200),
+        ]);
+
+        $user = User::factory()->create(['email' => 'cf.failover@gmail.com']);
+
+        $res = $this->actingAs($user)->postJson(route(self::COPILOT_ROUTE), [
+            'query' => 'How is my monthly spending looking?',
+        ]);
+
+        $res->assertOk()->assertJson(['ok' => true, 'flagged' => false]);
+        $this->assertStringContainsString('Groq failover handled', (string) $res->json('reply'));
     }
 }

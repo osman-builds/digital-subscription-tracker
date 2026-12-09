@@ -1,9 +1,14 @@
-@props(['workspace' => false])
+@props(['workspace' => false, 'sidebar' => null])
 
 @php
-    $positionClasses = $workspace
-        ? 'fixed bottom-[calc(68px+env(safe-area-inset-bottom,0px))] left-3 z-40 open:z-[45] md:bottom-6 md:left-[16.25rem]'
-        : 'fixed bottom-3.5 left-3.5 z-40 open:z-[45] sm:bottom-6 sm:left-5';
+    $hasSidebar = $sidebar ?? $workspace;
+    $mobilePosition = $workspace
+        ? 'bottom-[calc(68px+env(safe-area-inset-bottom,0px))] left-3'
+        : 'bottom-3.5 left-3.5 sm:bottom-6 sm:left-5';
+    $desktopPosition = $hasSidebar
+        ? 'md:bottom-4 md:left-[15.75rem]'
+        : 'md:bottom-6 md:left-5';
+    $positionClasses = "fixed {$mobilePosition} {$desktopPosition} z-40 open:z-[45]";
 @endphp
 
 {{-- Full-viewport uniform monochrome compositor veil (active only when html.ss-grayscale is set) --}}

@@ -111,7 +111,7 @@
 
     <div class="report-page mx-auto my-5 max-w-6xl rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
         {{-- Branded Executive Header --}}
-        <div class="mb-4 flex items-center justify-between gap-4 border-b border-slate-200 pb-3">
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-3">
             <div class="flex items-center gap-3">
                 <img src="/favicon.svg?v=2" width="38" height="38" alt="SubShield Brand Icon" class="h-9.5 w-9.5 shrink-0">
                 <div>
@@ -156,7 +156,8 @@
                 <h2 class="mb-1.5 text-[11px] font-bold tracking-wide text-slate-800 uppercase">
                     Monthly Spend Breakdown ({{ $year }})
                 </h2>
-                <table class="pdf-table border border-slate-200 text-[10.5px]">
+                <div class="pdf-scroll-wrap overflow-x-auto">
+                    <table class="pdf-table min-w-[520px] border border-slate-200 text-[10.5px] print:min-w-0">
                     <colgroup>
                         <col style="width: 14%;">
                         <col style="width: 24%;">
@@ -201,13 +202,15 @@
                         </tr>
                     </tfoot>
                 </table>
+                </div>
             </div>
 
             <div class="print-col-5 md:col-span-5">
                 <h2 class="mb-1.5 text-[11px] font-bold tracking-wide text-slate-800 uppercase">
                     Yearly Category Distribution
                 </h2>
-                <table class="pdf-table border border-slate-200 text-[10.5px]">
+                <div class="pdf-scroll-wrap overflow-x-auto">
+                    <table class="pdf-table min-w-[340px] border border-slate-200 text-[10.5px] print:min-w-0">
                     <colgroup>
                         <col style="width: 38%;">
                         <col style="width: 28%;">
@@ -241,6 +244,7 @@
                         @endforelse
                     </tbody>
                 </table>
+                </div>
             </div>
         </div>
 
@@ -250,7 +254,7 @@
                 Annual Commitment per Subscription
             </h2>
             <div class="pdf-scroll-wrap overflow-x-auto">
-                <table class="pdf-table border border-slate-200 text-[11px]">
+                <table class="pdf-table min-w-[780px] border border-slate-200 text-[11px] print:min-w-0">
                     <colgroup>
                         <col style="width: 4%;">
                         <col style="width: 28%;">
@@ -297,7 +301,7 @@
                     Recent Billing Ledger Events (FX Snapshots)
                 </h2>
                 <div class="pdf-scroll-wrap overflow-x-auto">
-                    <table class="pdf-table border border-slate-200 text-[10.5px]">
+                    <table class="pdf-table min-w-[780px] border border-slate-200 text-[10.5px] print:min-w-0">
                         <colgroup>
                             <col style="width: 13%;">
                             <col style="width: 27%;">

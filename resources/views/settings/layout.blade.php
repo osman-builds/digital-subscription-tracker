@@ -34,7 +34,7 @@
             @endphp
             @foreach($navItems as $item)
                 @php $isActive = request()->routeIs($item['route']); @endphp
-                <a href="{{ route($item['route']) }}"
+                <a href="{{ route($item['route']) }}" @if($isActive) aria-current="page" @endif
                    class="flex items-center gap-2.5 rounded-xl border px-3 py-2.5 transition {{ $isActive ? 'border-indigo-500/30 bg-indigo-500/12 text-indigo-700 dark:border-indigo-400/35 dark:bg-indigo-500/18 dark:text-indigo-200' : 'border-transparent text-slate-700 hover:border-indigo-500/20 hover:bg-indigo-500/5 dark:text-slate-300 dark:hover:bg-white/5' }}">
                     <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg {{ $item['tint'] }} lg:h-9 lg:w-9">
                         <i class="bi {{ $item['icon'] }} text-sm lg:text-base"></i>

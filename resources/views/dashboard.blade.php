@@ -88,7 +88,7 @@
         <div class="flex flex-1 items-center justify-center p-5">
             @if($categoryBreakdown->isNotEmpty())
                 <div class="relative mx-auto w-full max-w-[260px]">
-                    <canvas id="categoryChart" class="max-h-[230px]"></canvas>
+                    <canvas id="categoryChart" class="max-h-[230px]" role="img" aria-label="Monthly subscription spending by category doughnut chart"></canvas>
                 </div>
             @else
                 <p class="py-6 text-center text-xs text-slate-400">No data yet</p>
@@ -230,14 +230,21 @@ document.addEventListener('DOMContentLoaded', function() {
         return document.documentElement.getAttribute('data-bs-theme') === 'dark';
     }
 
+    function isHighContrast() {
+        return document.documentElement.classList.contains('ss-high-contrast');
+    }
+
     function chartColors() {
+        const dark = isDark();
+        const hc = isHighContrast();
         return {
-            text: isDark() ? '#94a3b8' : '#64748b',
-            border: isDark() ? '#131a29' : '#ffffff',
+            text: hc ? (dark ? '#ffffff' : '#000000') : (dark ? '#94a3b8' : '#64748b'),
+            border: hc ? (dark ? '#070b14' : '#ffffff') : (dark ? '#131a29' : '#ffffff'),
         };
     }
 
     let donutChart = null;
+    const categoryCount = {{ $categoryBreakdown->count() }};
 
     function buildDonut() {
         const c = chartColors();
@@ -251,7 +258,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 labels: @json($categoryBreakdown->keys()->values()),
                 datasets: [{
                     data: @json($categoryBreakdown->values()),
-                    backgroundColor: palette.slice(0, {{ $categoryBreakdown->count() }}),
+                    backgroundColor: Array.from({ length: categoryCount }, (_, i) => palette[i % palette.length]),
                     borderColor: c.border,
                     borderWidth: 2,
                 }]
@@ -275,10 +282,10 @@ document.addEventListener('DOMContentLoaded', function() {
 
     var observer = new MutationObserver(function(mutations) {
         mutations.forEach(function(m) {
-            if (m.attributeName === 'data-bs-theme') buildDonut();
+            if (m.attributeName === 'data-bs-theme' || m.attributeName === 'class') buildDonut();
         });
     });
-    observer.observe(document.documentElement, { attributes: true });
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-bs-theme', 'class'] });
 
     window.addEventListener('pagehide', function() {
         observer.disconnect();

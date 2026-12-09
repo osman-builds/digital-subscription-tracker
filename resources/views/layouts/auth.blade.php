@@ -38,14 +38,14 @@
             <p class="mt-1 text-xs text-slate-500">@yield('subheading')</p>
         </div>
 
-        @if(session('status'))
-            <div class="mb-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2.5 text-xs font-medium text-emerald-700">
+        @if(session('status') && session('status') !== 'verification-link-sent')
+            <div role="status" class="mb-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2.5 text-xs font-medium text-emerald-700">
                 {{ session('status') }}
             </div>
         @endif
 
         @if($errors->any())
-            <div class="mb-4 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-xs font-medium text-rose-700">
+            <div role="alert" class="mb-4 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-xs font-medium text-rose-700">
                 @foreach($errors->all() as $error)
                     <div>{{ $error }}</div>
                 @endforeach

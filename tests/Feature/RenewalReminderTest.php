@@ -6,8 +6,11 @@ use App\Models\Category;
 use App\Models\Subscription;
 use App\Models\User;
 use App\Notifications\RenewalReminderNotification;
+use App\Services\SecurityBanService;
+use Illuminate\Contracts\Notifications\Dispatcher;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
+use RuntimeException;
 use Tests\TestCase;
 
 class RenewalReminderTest extends TestCase
@@ -127,7 +130,7 @@ class RenewalReminderTest extends TestCase
         Notification::fake();
 
         $realUser = User::factory()->create([
-            'email' => 'abdullahiosman6543@gmail.com',
+            'email' => 'verified.owner@gmail.com',
             'email_verified_at' => now(),
         ]);
 
@@ -157,7 +160,7 @@ class RenewalReminderTest extends TestCase
         ]);
 
         $this->artisan('subscriptions:remind --days=3')
-            ->expectsOutputToContain('Sent reminder email to: abdullahiosman6543@gmail.com')
+            ->expectsOutputToContain('Sent reminder email to: verified.owner@gmail.com')
             ->assertSuccessful();
 
         Notification::assertSentTo($realUser, RenewalReminderNotification::class);
@@ -224,5 +227,104 @@ class RenewalReminderTest extends TestCase
         Notification::assertSentToTimes($sevenOnly, RenewalReminderNotification::class, 1);
         Notification::assertSentToTimes($threeOnly, RenewalReminderNotification::class, 1);
         Notification::assertSentToTimes($bothEnabled, RenewalReminderNotification::class, 1);
+    }
+
+    public function test_remind_command_skips_permanently_banned_users(): void
+    {
+        Notification::fake();
+
+        $bannedUser = User::factory()->create([
+            'email' => 'banned.member@gmail.com',
+            'email_verified_at' => now(),
+        ]);
+        $bannedUser->settings()->create(['base_currency' => 'USD', 'alert_3_days' => true, 'alert_7_days' => true]);
+
+        app(SecurityBanService::class)->banUser($bannedUser, 'Abuse ban for reminder test');
+
+        Subscription::create([
+            'user_id' => $bannedUser->id,
+            'name' => 'Banned User Service',
+            'amount' => 15.00,
+            'currency' => 'USD',
+            'amount_myr' => 67.05,
+            'billing_cycle' => 'monthly',
+            'status' => 'active',
+            'start_date' => now()->subMonth()->toDateString(),
+            'next_billing_date' => now()->addDay()->toDateString(),
+        ]);
+
+        $this->artisan('subscriptions:remind --days=3')
+            ->expectsOutputToContain('Skipping permanently banned user banned.member@gmail.com')
+            ->assertSuccessful();
+
+        Notification::assertNothingSent();
+    }
+
+    public function test_remind_command_isolates_per_user_dispatch_failures_so_remaining_users_still_notify(): void
+    {
+        $failingUser = User::factory()->create([
+            'email' => 'failing.mail@gmail.com',
+            'email_verified_at' => now(),
+        ]);
+        $failingUser->settings()->create(['base_currency' => 'USD', 'alert_3_days' => true, 'alert_7_days' => true]);
+
+        $healthyUser = User::factory()->create([
+            'email' => 'healthy.mail@gmail.com',
+            'email_verified_at' => now(),
+        ]);
+        $healthyUser->settings()->create(['base_currency' => 'USD', 'alert_3_days' => true, 'alert_7_days' => true]);
+
+        foreach ([$failingUser, $healthyUser] as $idx => $target) {
+            Subscription::create([
+                'user_id' => $target->id,
+                'name' => "Plan {$idx}",
+                'amount' => 12.00,
+                'currency' => 'USD',
+                'amount_myr' => 53.64,
+                'billing_cycle' => 'monthly',
+                'status' => 'active',
+                'start_date' => now()->subMonth()->toDateString(),
+                'next_billing_date' => now()->addDay()->toDateString(),
+            ]);
+        }
+
+        $notifiedEmails = [];
+        $dispatcher = new class($failingUser->email, $notifiedEmails) implements Dispatcher
+        {
+            /** @var array<int, string> */
+            public array $sent;
+
+            public function __construct(
+                private readonly string $failEmail,
+                array &$sentRef,
+            ) {
+                $this->sent = &$sentRef;
+            }
+
+            public function send($notifiables, $notification): void
+            {
+                $this->sendNow($notifiables, $notification);
+            }
+
+            public function sendNow($notifiables, $notification, ?array $channels = null): void
+            {
+                $target = is_iterable($notifiables) ? collect($notifiables)->first() : $notifiables;
+                if ($target instanceof User && $target->email === $this->failEmail) {
+                    throw new RuntimeException('Simulated SMTP failure');
+                }
+                if ($target instanceof User) {
+                    $this->sent[] = $target->email;
+                }
+            }
+        };
+
+        $this->app->instance(Dispatcher::class, $dispatcher);
+
+        $this->artisan('subscriptions:remind --days=3')
+            ->expectsOutputToContain('Failed to notify failing.mail@gmail.com')
+            ->expectsOutputToContain('Completed. Successfully notified 1 user(s).')
+            ->assertSuccessful();
+
+        $this->assertSame(['healthy.mail@gmail.com'], $notifiedEmails);
     }
 }

@@ -96,15 +96,29 @@ class DemoSandboxIsolationTest extends TestCase
         $this->assertDatabaseCount('user_settings', 0);
     }
 
-    public function test_sandbox_session_expires_automatically_after_one_hour(): void
+    public function test_sandbox_session_expires_automatically_after_configured_ttl_and_returns_json_401(): void
     {
+        config()->set('demo.sandbox_ttl_minutes', 10);
+
         $this->post(route('demo.start'))->assertRedirect(route('dashboard'));
         $this->assertAuthenticated();
 
-        $this->travel(61)->minutes();
+        // Still valid at 9 minutes (just before the 10-minute TTL boundary)
+        $this->travel(9)->minutes();
+        $this->get(route('dashboard'))->assertOk();
+        $this->assertAuthenticated();
 
-        $response = $this->get(route('dashboard'));
-        $response->assertRedirect(route('demo.show'));
+        // Expired at 11 minutes: HTML request redirects to demo launchpad and logs out
+        $this->travel(2)->minutes();
+        $this->get(route('dashboard'))->assertRedirect(route('demo.show'));
+        $this->assertGuest();
+
+        // Expired JSON/API request returns 401 JSON without leaking data
+        $this->post(route('demo.start'))->assertRedirect(route('dashboard'));
+        $this->travel(11)->minutes();
+        $this->postJson(route('ai.copilot'), ['query' => 'What is my monthly spend?'])
+            ->assertStatus(401)
+            ->assertJson(['ok' => false]);
         $this->assertGuest();
     }
 

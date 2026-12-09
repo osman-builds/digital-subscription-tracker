@@ -25,7 +25,7 @@
 
 <div id="subshieldAiWidget" class="ss-ai-root ss-ai-mode-{{ $mode }}" data-endpoint="{{ $endpoint }}" data-mode="{{ $mode }}">
     {{-- Floating Action Bubble --}}
-    <button type="button" id="ssAiToggleBtn" class="ss-ai-bubble-btn" aria-label="Open SubShield AI Chat" title="{{ $title }}">
+    <button type="button" id="ssAiToggleBtn" class="ss-ai-bubble-btn" aria-label="Open SubShield AI Chat" aria-expanded="false" aria-controls="ssAiWindow" title="{{ $title }}">
         <div class="ss-ai-bubble-pulse"></div>
         <div class="ss-ai-bubble-inner">
             <i class="bi bi-stars ss-ai-bubble-icon" id="ssAiBubbleIcon"></i>
@@ -34,7 +34,7 @@
     </button>
 
     {{-- Chat Window Pane --}}
-    <div id="ssAiWindow" class="ss-ai-window" style="display: none;" aria-label="{{ $title }}">
+    <div id="ssAiWindow" class="ss-ai-window" style="display: none;" role="dialog" aria-label="{{ $title }}">
         {{-- Header --}}
         <div class="ss-ai-header">
             <div class="flex items-center gap-2">
@@ -58,7 +58,7 @@
         </div>
 
         {{-- Messages Container --}}
-        <div class="ss-ai-body" id="ssAiMessages">
+        <div class="ss-ai-body" id="ssAiMessages" role="log" aria-live="polite">
             <div class="ss-ai-msg ss-ai-msg-ai">
                 <div class="ss-ai-bubble-ai">
                     {!! nl2br(e($welcome)) !!}
@@ -143,6 +143,13 @@
 }
 .ss-ai-bubble-btn:active {
     transform: scale(0.95);
+}
+.ss-ai-bubble-btn:focus-visible,
+.ss-ai-header-btn:focus-visible,
+.ss-ai-chip-btn:focus-visible,
+.ss-ai-send-btn:focus-visible {
+    outline: 2px solid #818cf8;
+    outline-offset: 2px;
 }
 .ss-ai-bubble-pulse {
     position: absolute;
@@ -335,7 +342,7 @@
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    color: #64748b;
+    color: #94a3b8;
     margin-bottom: 0.45rem;
 }
 .ss-ai-chips-list {
@@ -428,7 +435,7 @@
     background: #192338;
 }
 .ss-ai-input::placeholder {
-    color: #64748b;
+    color: #94a3b8;
     font-size: 0.82rem;
 }
 .ss-ai-send-btn {
@@ -455,11 +462,11 @@
 }
 .ss-ai-disclaimer {
     font-size: 0.68rem;
-    color: #64748b;
+    color: #94a3b8;
 }
 .ss-ai-char-counter {
     font-size: 0.68rem;
-    color: #64748b;
+    color: #94a3b8;
 }
 
 /* Mobile Responsive — clears bottom PWA tab bar in copilot mode and prevents iOS input zoom */
@@ -553,6 +560,7 @@
     function toggleChat(open) {
         isOpen = (open !== undefined) ? open : !isOpen;
         widget.classList.toggle('ss-ai-open', isOpen);
+        if (toggleBtn) toggleBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
         if (isOpen) {
             var a11yDetails = document.getElementById('a11yWidgetDetails');
             if (a11yDetails) a11yDetails.removeAttribute('open');
@@ -575,6 +583,13 @@
 
     window.addEventListener('subshield:a11y-opened', function() {
         if (isOpen) toggleChat(false);
+    });
+
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && isOpen) {
+            toggleChat(false);
+            if (toggleBtn) toggleBtn.focus();
+        }
     });
 
     function scrollToBottom() {
@@ -685,7 +700,9 @@
             typing.style.display = 'none';
             isSending = false;
             input.disabled = false;
-            input.focus();
+            if (window.innerWidth >= 768) {
+                input.focus();
+            }
             updateCounter();
 
             if (data && data.reply) {
@@ -698,7 +715,9 @@
             typing.style.display = 'none';
             isSending = false;
             input.disabled = false;
-            input.focus();
+            if (window.innerWidth >= 768) {
+                input.focus();
+            }
             updateCounter();
             appendAiMessage("Connection error. Please check your internet or retry shortly.");
         });

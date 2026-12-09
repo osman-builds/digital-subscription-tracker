@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support;
 
+use App\Exceptions\ReceiptScanException;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -51,6 +52,10 @@ final class ReceiptImageSanitizer
         $dimensions = self::validateDimensions($bytes);
 
         if (! function_exists('imagecreatefromstring')) {
+            if (app()->isProduction()) {
+                throw new ReceiptScanException('Image sanitization engine (GD) is unavailable on this environment.');
+            }
+
             return [$mime, $bytes];
         }
 

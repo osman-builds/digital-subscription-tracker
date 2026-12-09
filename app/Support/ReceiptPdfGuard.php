@@ -13,6 +13,10 @@ use Illuminate\Validation\ValidationException;
  */
 final class ReceiptPdfGuard
 {
+    private const FIELD_RECEIPT = 'receipt';
+
+    private const FIELD_SECURITY = 'receipt_security';
+
     /** @var array<int, string> */
     private const BLOCKED_PDF_TOKENS = [
         '/javascript',
@@ -27,6 +31,10 @@ final class ReceiptPdfGuard
         '/xfa',
         '/aa ',
         '/aa<',
+        '/objstm',
+        '/submitform',
+        '/gotor',
+        '/importdata',
         'javascript:',
         "\x3c?php",
         '<script',
@@ -40,19 +48,37 @@ final class ReceiptPdfGuard
         $header = substr($rawBytes, 0, 16);
         if (! str_contains($header, '%PDF-')) {
             throw ValidationException::withMessages([
-                'receipt' => 'Uploaded file is not a valid PDF document.',
-                'receipt_security' => 'invalid_pdf_header',
+                self::FIELD_RECEIPT => 'Uploaded file is not a valid PDF document.',
+                self::FIELD_SECURITY => 'invalid_pdf_header',
             ]);
         }
 
-        $lower = strtolower($rawBytes);
+        if (! str_contains($rawBytes, '%%EOF')) {
+            throw ValidationException::withMessages([
+                self::FIELD_RECEIPT => 'Uploaded PDF document is incomplete or missing a valid EOF trailer.',
+                self::FIELD_SECURITY => 'invalid_pdf_trailer',
+            ]);
+        }
+
+        $decoded = self::decodeHexEscapes($rawBytes);
+        $normalized = strtolower((string) preg_replace('/[\x00\x09\x0A\x0C\x0D ]+/', ' ', $decoded));
+
         foreach (self::BLOCKED_PDF_TOKENS as $token) {
-            if (str_contains($lower, $token)) {
+            if (str_contains($normalized, $token)) {
                 throw ValidationException::withMessages([
-                    'receipt' => 'PDF rejected because it contains active scripts, auto-launch actions, or embedded payloads.',
-                    'receipt_security' => 'malicious_pdf_payload',
+                    self::FIELD_RECEIPT => 'PDF rejected because it contains active scripts, auto-launch actions, or embedded payloads.',
+                    self::FIELD_SECURITY => 'malicious_pdf_payload',
                 ]);
             }
         }
+    }
+
+    private static function decodeHexEscapes(string $rawBytes): string
+    {
+        return (string) preg_replace_callback(
+            '/#([0-9a-fA-F]{2})/',
+            static fn (array $matches): string => chr((int) hexdec($matches[1])),
+            $rawBytes
+        );
     }
 }

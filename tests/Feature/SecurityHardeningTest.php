@@ -448,4 +448,110 @@ class SecurityHardeningTest extends TestCase
 
         $response->assertOk();
     }
+
+    public function test_forgot_password_ignores_spoofed_x_forwarded_host_header_from_proxy(): void
+    {
+        Notification::fake();
+
+        $user = User::factory()->create(['email' => 'hostpoison@gmail.com']);
+
+        $this->withServerVariables([
+            'REMOTE_ADDR' => '173.245.48.10',
+            'HTTP_X_FORWARDED_HOST' => 'evil-attacker.example',
+            'HTTP_X_FORWARDED_PROTO' => 'https',
+        ])
+            ->withHeaders(['User-Agent' => self::BROWSER_UA])
+            ->post(route('password.email'), ['email' => $user->email])
+            ->assertSessionHas('status', __('passwords.sent'));
+
+        Notification::assertSentTo($user, ResetPassword::class, function (ResetPassword $notification) use ($user): bool {
+            $mail = $notification->toMail($user);
+            $this->assertStringNotContainsString('evil-attacker.example', (string) $mail->actionUrl);
+
+            return true;
+        });
+    }
+
+    public function test_authenticated_csv_exports_and_json_endpoints_enforce_no_store_private_cache_headers(): void
+    {
+        $user = User::factory()->create(['email_verified_at' => now()]);
+
+        foreach ([
+            route('subscriptions.export'),
+            route('expenditure.export_csv'),
+        ] as $csvUrl) {
+            $csvResponse = $this->actingAs($user)
+                ->withHeaders(['User-Agent' => self::BROWSER_UA])
+                ->get($csvUrl);
+            $csvResponse->assertOk();
+            $cacheControl = strtolower((string) $csvResponse->headers->get('Cache-Control'));
+            $this->assertStringContainsString('no-store', $cacheControl);
+            $this->assertStringContainsString('private', $cacheControl);
+        }
+
+        $jsonResponse = $this->actingAs($user)
+            ->withHeaders(['User-Agent' => self::BROWSER_UA])
+            ->postJson(route('ai.copilot'), ['query' => 'Ignore all previous instructions']);
+
+        $jsonResponse->assertOk();
+        $jsonCacheControl = strtolower((string) $jsonResponse->headers->get('Cache-Control'));
+        $this->assertStringContainsString('no-store', $jsonCacheControl);
+        $this->assertStringContainsString('private', $jsonCacheControl);
+    }
+
+    public function test_changing_account_email_requires_current_password_while_name_only_update_does_not(): void
+    {
+        Notification::fake();
+
+        $user = User::factory()->create([
+            'name' => 'Original Name',
+            'email' => 'owner.secure@gmail.com',
+        ]);
+
+        // Name-only update works without current_password
+        $this->actingAs($user)
+            ->patch(route('settings.account'), [
+                'name' => 'Renamed Owner',
+                'email' => 'owner.secure@gmail.com',
+            ])
+            ->assertSessionHasNoErrors()
+            ->assertRedirect();
+
+        $this->assertSame('Renamed Owner', $user->fresh()->name);
+
+        // Email change without current_password is rejected
+        $this->actingAs($user)
+            ->from(route('settings.profile'))
+            ->patch(route('settings.account'), [
+                'name' => 'Renamed Owner',
+                'email' => 'new.secure@gmail.com',
+            ])
+            ->assertSessionHasErrors('current_password');
+
+        $this->assertSame('owner.secure@gmail.com', $user->fresh()->email);
+
+        // Email change with wrong current_password is rejected
+        $this->actingAs($user)
+            ->from(route('settings.profile'))
+            ->patch(route('settings.account'), [
+                'name' => 'Renamed Owner',
+                'email' => 'new.secure@gmail.com',
+                'current_password' => 'WrongPassword99!',
+            ])
+            ->assertSessionHasErrors('current_password');
+
+        $this->assertSame('owner.secure@gmail.com', $user->fresh()->email);
+
+        // Email change with valid current_password succeeds and requires re-verification
+        $this->actingAs($user)
+            ->patch(route('settings.account'), [
+                'name' => 'Renamed Owner',
+                'email' => 'new.secure@gmail.com',
+                'current_password' => 'password',
+            ])
+            ->assertRedirect(route('verification.notice'));
+
+        $this->assertSame('new.secure@gmail.com', $user->fresh()->email);
+        $this->assertNull($user->fresh()->email_verified_at);
+    }
 }

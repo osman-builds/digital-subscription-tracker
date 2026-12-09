@@ -53,7 +53,7 @@
         }
     </style>
 </head>
-<body x-data="splashShell" class="bg-[#0b0f19] text-slate-100 antialiased selection:bg-indigo-500/40 selection:text-white">
+<body x-data="splashShell" @keydown.escape.window="handleEscape" class="bg-[#0b0f19] text-slate-100 antialiased selection:bg-indigo-500/40 selection:text-white">
 
 {{-- Keyboard Accessibility Skip Link --}}
 <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-xl focus:bg-amber-300 focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-slate-950 focus:shadow-lg">
@@ -69,9 +69,9 @@
         </a>
 
         <nav class="hidden items-center gap-7 text-sm font-semibold text-slate-200 lg:flex" aria-label="Primary navigation">
-            <a href="#features" class="rounded-lg px-1.5 py-1 transition hover:text-white focus-visible:outline-2 focus-visible:outline-amber-300">Features</a>
-            <a href="#intelligence" class="rounded-lg px-1.5 py-1 transition hover:text-white focus-visible:outline-2 focus-visible:outline-amber-300">AI Intelligence</a>
+            <a href="#intelligence" class="rounded-lg px-1.5 py-1 transition hover:text-white focus-visible:outline-2 focus-visible:outline-amber-300">Features &amp; AI</a>
             <a href="#how-it-works" class="rounded-lg px-1.5 py-1 transition hover:text-white focus-visible:outline-2 focus-visible:outline-amber-300">Fast Onboarding</a>
+            <a href="#security" class="rounded-lg px-1.5 py-1 transition hover:text-white focus-visible:outline-2 focus-visible:outline-amber-300">Privacy</a>
             <a href="{{ route('demo.show') }}" class="rounded-lg px-1.5 py-1 transition hover:text-white focus-visible:outline-2 focus-visible:outline-amber-300">Try Demo</a>
         </nav>
 
@@ -92,7 +92,7 @@
                     class="hidden cursor-pointer items-center gap-1.5 rounded-xl border border-indigo-400/50 bg-indigo-500/25 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-indigo-500/35">
                 <i class="bi bi-download"></i><span>Install App</span>
             </button>
-            <button type="button" @click="toggleNav" aria-label="Toggle navigation"
+            <button type="button" @click="toggleNav" :aria-expanded="navOpen" aria-controls="splashMobileNav" aria-label="Toggle navigation"
                     class="flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border border-slate-600/80 bg-white/8 text-white">
                 <i class="bi bi-list text-lg"></i>
             </button>
@@ -100,11 +100,11 @@
     </div>
 
     {{-- Mobile Dropdown Nav --}}
-    <div x-show="navOpen" x-cloak class="border-t border-slate-700/80 bg-[#0d1322] px-4 py-4 lg:hidden">
+    <div id="splashMobileNav" x-show="navOpen" x-cloak class="border-t border-slate-700/80 bg-[#0d1322] px-4 py-4 lg:hidden">
         <div class="flex flex-col gap-2 text-sm font-semibold text-slate-100">
-            <a href="#features" @click="closeNav" class="rounded-lg px-3 py-2 hover:bg-white/10">Features</a>
-            <a href="#intelligence" @click="closeNav" class="rounded-lg px-3 py-2 hover:bg-white/10">AI Intelligence</a>
+            <a href="#intelligence" @click="closeNav" class="rounded-lg px-3 py-2 hover:bg-white/10">Features &amp; AI</a>
             <a href="#how-it-works" @click="closeNav" class="rounded-lg px-3 py-2 hover:bg-white/10">Fast Onboarding</a>
+            <a href="#security" @click="closeNav" class="rounded-lg px-3 py-2 hover:bg-white/10">Privacy</a>
             <a href="{{ route('demo.show') }}" class="rounded-lg px-3 py-2 hover:bg-white/10">Try Demo</a>
             <div class="mt-2 flex flex-wrap items-center justify-center gap-2.5 border-t border-slate-700/80 pt-3">
                 <a href="{{ route('login') }}" class="inline-flex items-center justify-center rounded-xl border border-slate-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-white/10">Sign In</a>
@@ -125,13 +125,13 @@
 {{-- ── Mobile PWA Install Guide Modal (Semantic <dialog> + CSP-Safe Alpine) ── --}}
 <dialog id="pwaInstallGuideModal" x-show="installGuideOpen" x-cloak open aria-modal="true" aria-labelledby="pwaInstallGuideLabel"
         class="fixed inset-0 z-50 m-0 flex h-dvh max-h-none w-screen max-w-none items-center justify-center border-0 bg-transparent p-4">
-    <button type="button" @click="closeInstallGuide" aria-label="Close install guide"
+    <button type="button" @click="closeInstallGuide" data-modal-backdrop aria-label="Close install guide"
             class="fixed inset-0 h-full w-full cursor-default border-0 bg-slate-950/80 backdrop-blur-xs"></button>
     <div class="relative z-10 w-full max-w-sm rounded-2xl border border-slate-600 bg-[#111827] p-5 text-white shadow-2xl">
         <div class="mb-3 flex items-center justify-between">
-            <h6 id="pwaInstallGuideLabel" class="flex items-center gap-2 text-sm font-bold">
+            <h2 id="pwaInstallGuideLabel" class="flex items-center gap-2 text-sm font-bold">
                 <i class="bi bi-phone text-indigo-300"></i><span>Install SubShield App</span>
-            </h6>
+            </h2>
             <button type="button" @click="closeInstallGuide" aria-label="Close" class="cursor-pointer rounded-lg p-1 text-slate-300 hover:bg-white/10">
                 <i class="bi bi-x-lg text-xs"></i>
             </button>

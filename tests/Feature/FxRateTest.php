@@ -6,8 +6,10 @@ use App\Models\Subscription;
 use App\Models\User;
 use App\Services\FxRateService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Tests\TestCase;
 
 class FxRateTest extends TestCase
@@ -132,5 +134,90 @@ class FxRateTest extends TestCase
         Cache::forget('fx_rates_myr');
         // Still served from request-scoped in-memory cache without re-querying cache backend
         $this->assertEquals(45.00, $second->convert(10.00, 'USD', 'MYR'));
+    }
+
+    public function test_fx_fallback_rates_expire_after_retry_cooldown_and_recover_live_rates(): void
+    {
+        config([self::CONFIG_FX_KEY => '']);
+
+        Http::fake([
+            'https://open.er-api.com/v6/latest/USD' => Http::sequence()
+                ->push('Service Unavailable', 503)
+                ->push([
+                    'result' => 'success',
+                    'rates' => [
+                        'USD' => 1,
+                        'MYR' => 4.15,
+                        'EUR' => 0.83,
+                    ],
+                ], 200),
+        ]);
+
+        Cache::flush();
+
+        // First request fails upstream and enters 10-minute fallback retry cooldown
+        $initial = new FxRateService;
+        $fallbackRates = $initial->getRates();
+        $this->assertEquals(4.47, $fallbackRates['USD']);
+        $this->assertTrue($initial->isFallback());
+
+        // Still cached during the 10-minute cooldown window (no extra HTTP call at 5 min)
+        $this->travel(5)->minutes();
+        $midCooldown = new FxRateService;
+        $this->assertEquals(4.47, $midCooldown->getRates()['USD']);
+        $this->assertTrue($midCooldown->isFallback());
+        Http::assertSentCount(1);
+
+        // After 11 minutes (> 600s retry TTL), fresh request retries upstream and recovers live rates
+        $this->travel(6)->minutes();
+        $recovered = new FxRateService;
+        $liveRates = $recovered->getRates();
+        $this->assertEquals(4.15, $liveRates['USD']);
+        $this->assertEquals(5.00, $liveRates['EUR']);
+        $this->assertFalse($recovered->isFallback());
+        Http::assertSentCount(2);
+    }
+
+    public function test_keyed_api_failure_falls_back_to_open_endpoint_and_redacts_api_key_in_logs(): void
+    {
+        $secretKey = 'fx-secret-key-998877';
+        config([
+            self::CONFIG_FX_KEY => $secretKey,
+            'services.exchangerate.base_url' => 'https://v6.exchangerate-api.com/v6',
+        ]);
+
+        Log::spy();
+
+        Http::fake([
+            'https://v6.exchangerate-api.com/*' => static function () use ($secretKey): never {
+                throw new ConnectionException("cURL error 28: Operation timed out for https://v6.exchangerate-api.com/v6/{$secretKey}/latest/USD");
+            },
+            'https://open.er-api.com/v6/latest/USD' => Http::response([
+                'result' => 'success',
+                'rates' => [
+                    'USD' => 1,
+                    'MYR' => 4.25,
+                    'SGD' => 1.25,
+                ],
+            ], 200),
+        ]);
+
+        Cache::flush();
+
+        $service = new FxRateService;
+        $rates = $service->getRates();
+
+        $this->assertEquals(4.25, $rates['USD']);
+        $this->assertEquals(3.40, $rates['SGD']);
+        $this->assertFalse($service->isFallback());
+
+        Log::shouldHaveReceived('warning')
+            ->withArgs(static function (string $message, array $context = []) use ($secretKey): bool {
+                $serialized = $message.' '.json_encode($context);
+
+                return str_contains($message, 'Keyed HTTP request failed')
+                    && ! str_contains($serialized, $secretKey);
+            })
+            ->once();
     }
 }

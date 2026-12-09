@@ -23,8 +23,10 @@
         <div class="relative">
             <i class="bi bi-lock pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-slate-400"></i>
             <input id="password" type="password" name="password" required autocomplete="new-password"
+                   placeholder="Min. 8 chars (mixed case + number)"
                    class="ss-input pl-10 @error('password') ss-input-invalid @enderror">
         </div>
+        <p class="mt-1 text-[11px] text-slate-500">Use at least 8 characters with uppercase, lowercase, and a number.</p>
     </div>
 
     <div>
@@ -32,6 +34,7 @@
         <div class="relative">
             <i class="bi bi-lock-fill pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-slate-400"></i>
             <input id="password_confirmation" type="password" name="password_confirmation" required autocomplete="new-password"
+                   placeholder="Repeat new password"
                    class="ss-input pl-10 @error('password_confirmation') ss-input-invalid @enderror">
         </div>
     </div>

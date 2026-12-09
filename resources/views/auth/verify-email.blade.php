@@ -6,7 +6,7 @@
 
 @section('content')
 @if(session('status') == 'verification-link-sent')
-    <div class="mb-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2.5 text-center text-xs font-medium text-emerald-700">
+    <div role="status" class="mb-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2.5 text-center text-xs font-medium text-emerald-700">
         <i class="bi bi-check-circle mr-1"></i>A fresh 6-digit code has been sent to your email address.
     </div>
 @endif

@@ -78,7 +78,15 @@
                 <div class="mt-0.5 text-lg font-bold text-slate-900 dark:text-white">{{ $subscription->next_billing_date->format('M d, Y') }}</div>
                 @php $days = $subscription->daysUntilRenewal(); @endphp
                 <div class="text-xs {{ $days <= 3 ? 'font-semibold text-rose-500' : 'text-slate-500 dark:text-slate-400' }}">
-                    {{ $days === 0 ? 'Due today!' : ($days === 1 ? 'Due tomorrow' : "In {$days} days") }}
+                    @if($days < 0)
+                        Overdue by {{ abs($days) }} {{ abs($days) === 1 ? 'day' : 'days' }}
+                    @elseif($days === 0)
+                        Due today!
+                    @elseif($days === 1)
+                        Due tomorrow
+                    @else
+                        In {{ $days }} days
+                    @endif
                 </div>
             </div>
             <div>

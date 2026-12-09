@@ -20,6 +20,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -41,6 +42,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        $appUrl = trim((string) config('app.url', ''));
+        if ($this->app->isProduction() && $appUrl !== '') {
+            URL::forceRootUrl($appUrl);
+        }
+
         $this->configureRateLimiters();
 
         Auth::provider('sandbox-eloquent', function ($app, array $config): SandboxUserProvider {

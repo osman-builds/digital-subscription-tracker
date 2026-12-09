@@ -31,7 +31,7 @@ class SecurityHeaders
             $response->headers->set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
         }
 
-        if ($request->user() !== null && str_contains((string) $response->headers->get('Content-Type', ''), 'text/html')) {
+        if ($request->user() !== null) {
             $response->headers->set('Cache-Control', 'no-store, no-cache, must-revalidate, private');
             $response->headers->set('Pragma', 'no-cache');
         }

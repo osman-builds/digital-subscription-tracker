@@ -24,53 +24,11 @@
                     <div>
                         <label for="base_currency" class="ss-label">Base Tracking Currency</label>
                         <select id="base_currency" name="base_currency" class="ss-select">
-                            <optgroup label="Popular Global Currencies">
-                                <option value="USD" {{ $settings->base_currency === 'USD' ? 'selected' : '' }}>USD – US Dollar ($)</option>
-                                <option value="EUR" {{ $settings->base_currency === 'EUR' ? 'selected' : '' }}>EUR – Euro (€)</option>
-                                <option value="GBP" {{ $settings->base_currency === 'GBP' ? 'selected' : '' }}>GBP – British Pound (£)</option>
-                                <option value="MYR" {{ $settings->base_currency === 'MYR' ? 'selected' : '' }}>MYR – Malaysian Ringgit (RM)</option>
-                                <option value="SGD" {{ $settings->base_currency === 'SGD' ? 'selected' : '' }}>SGD – Singapore Dollar (S$)</option>
-                                <option value="AUD" {{ $settings->base_currency === 'AUD' ? 'selected' : '' }}>AUD – Australian Dollar (A$)</option>
-                                <option value="CAD" {{ $settings->base_currency === 'CAD' ? 'selected' : '' }}>CAD – Canadian Dollar (C$)</option>
-                                <option value="JPY" {{ $settings->base_currency === 'JPY' ? 'selected' : '' }}>JPY – Japanese Yen (¥)</option>
-                                <option value="CNY" {{ $settings->base_currency === 'CNY' ? 'selected' : '' }}>CNY – Chinese Yuan (¥)</option>
-                                <option value="INR" {{ $settings->base_currency === 'INR' ? 'selected' : '' }}>INR – Indian Rupee (₹)</option>
-                            </optgroup>
-                            <optgroup label="Asia &amp; Pacific">
-                                <option value="IDR" {{ $settings->base_currency === 'IDR' ? 'selected' : '' }}>IDR – Indonesian Rupiah (Rp)</option>
-                                <option value="PHP" {{ $settings->base_currency === 'PHP' ? 'selected' : '' }}>PHP – Philippine Peso (₱)</option>
-                                <option value="THB" {{ $settings->base_currency === 'THB' ? 'selected' : '' }}>THB – Thai Baht (฿)</option>
-                                <option value="VND" {{ $settings->base_currency === 'VND' ? 'selected' : '' }}>VND – Vietnamese Dong (₫)</option>
-                                <option value="KRW" {{ $settings->base_currency === 'KRW' ? 'selected' : '' }}>KRW – South Korean Won (₩)</option>
-                                <option value="HKD" {{ $settings->base_currency === 'HKD' ? 'selected' : '' }}>HKD – Hong Kong Dollar (HK$)</option>
-                                <option value="TWD" {{ $settings->base_currency === 'TWD' ? 'selected' : '' }}>TWD – New Taiwan Dollar (NT$)</option>
-                                <option value="NZD" {{ $settings->base_currency === 'NZD' ? 'selected' : '' }}>NZD – New Zealand Dollar (NZ$)</option>
-                                <option value="PKR" {{ $settings->base_currency === 'PKR' ? 'selected' : '' }}>PKR – Pakistani Rupee (₨)</option>
-                                <option value="BDT" {{ $settings->base_currency === 'BDT' ? 'selected' : '' }}>BDT – Bangladeshi Taka (৳)</option>
-                            </optgroup>
-                            <optgroup label="Middle East &amp; Africa">
-                                <option value="SAR" {{ $settings->base_currency === 'SAR' ? 'selected' : '' }}>SAR – Saudi Riyal (SAR)</option>
-                                <option value="AED" {{ $settings->base_currency === 'AED' ? 'selected' : '' }}>AED – UAE Dirham (AED)</option>
-                                <option value="QAR" {{ $settings->base_currency === 'QAR' ? 'selected' : '' }}>QAR – Qatari Riyal (QAR)</option>
-                                <option value="KWD" {{ $settings->base_currency === 'KWD' ? 'selected' : '' }}>KWD – Kuwaiti Dinar (KWD)</option>
-                                <option value="EGP" {{ $settings->base_currency === 'EGP' ? 'selected' : '' }}>EGP – Egyptian Pound (EGP)</option>
-                                <option value="ZAR" {{ $settings->base_currency === 'ZAR' ? 'selected' : '' }}>ZAR – South African Rand (R)</option>
-                                <option value="NGN" {{ $settings->base_currency === 'NGN' ? 'selected' : '' }}>NGN – Nigerian Naira (₦)</option>
-                                <option value="KES" {{ $settings->base_currency === 'KES' ? 'selected' : '' }}>KES – Kenyan Shilling (KES)</option>
-                            </optgroup>
-                            <optgroup label="Europe &amp; Americas">
-                                <option value="CHF" {{ $settings->base_currency === 'CHF' ? 'selected' : '' }}>CHF – Swiss Franc (CHF)</option>
-                                <option value="SEK" {{ $settings->base_currency === 'SEK' ? 'selected' : '' }}>SEK – Swedish Krona (SEK)</option>
-                                <option value="NOK" {{ $settings->base_currency === 'NOK' ? 'selected' : '' }}>NOK – Norwegian Krone (NOK)</option>
-                                <option value="DKK" {{ $settings->base_currency === 'DKK' ? 'selected' : '' }}>DKK – Danish Krone (DKK)</option>
-                                <option value="PLN" {{ $settings->base_currency === 'PLN' ? 'selected' : '' }}>PLN – Polish Zloty (zł)</option>
-                                <option value="TRY" {{ $settings->base_currency === 'TRY' ? 'selected' : '' }}>TRY – Turkish Lira (₺)</option>
-                                <option value="BRL" {{ $settings->base_currency === 'BRL' ? 'selected' : '' }}>BRL – Brazilian Real (R$)</option>
-                                <option value="MXN" {{ $settings->base_currency === 'MXN' ? 'selected' : '' }}>MXN – Mexican Peso ($)</option>
-                                <option value="CLP" {{ $settings->base_currency === 'CLP' ? 'selected' : '' }}>CLP – Chilean Peso ($)</option>
-                                <option value="COP" {{ $settings->base_currency === 'COP' ? 'selected' : '' }}>COP – Colombian Peso ($)</option>
-                                <option value="ARS" {{ $settings->base_currency === 'ARS' ? 'selected' : '' }}>ARS – Argentine Peso ($)</option>
-                            </optgroup>
+                            @foreach(\App\Support\CurrencyCatalog::all() as $code => $optionLabel)
+                                <option value="{{ $code }}" {{ old('base_currency', $settings->base_currency) === $code ? 'selected' : '' }}>
+                                    {{ $optionLabel }}
+                                </option>
+                            @endforeach
                         </select>
                         <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">All dashboard spend charts and expenditure reports will automatically convert and display in this currency.</p>
                     </div>
@@ -80,7 +38,6 @@
                         <div class="rounded-xl border border-slate-200/80 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-900/60">
                             <label for="darkModeToggle" class="inline-flex items-center gap-2.5 text-sm font-semibold text-slate-800 dark:text-slate-100 cursor-pointer">
                                 <input type="checkbox" role="switch" id="darkModeToggle"
-                                       aria-checked="{{ $settings->dark_mode ? 'true' : 'false' }}"
                                        {{ $settings->dark_mode ? 'checked' : '' }}
                                        class="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
                                 <span id="darkModeLabel">{{ $settings->dark_mode ? 'Dark' : 'Light' }} mode</span>
@@ -126,25 +83,23 @@
                     <div class="space-y-2.5">
                         <label for="alert7" class="flex items-start gap-3 rounded-xl border border-slate-200/80 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-900/50 cursor-pointer">
                             <input type="checkbox" role="switch" name="alert_7_days" id="alert7" value="1"
-                                   aria-checked="{{ $settings->alert_7_days ? 'true' : 'false' }}"
                                    {{ $settings->alert_7_days ? 'checked' : '' }}
                                    {{ auth()->user()->isSandbox() ? 'disabled' : '' }}
                                    class="mt-0.5 h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
                             <span class="text-xs">
-                                <strong class="text-slate-900 dark:text-white">7-day reminder</strong>
-                                <span class="block text-slate-500 sm:ml-1 sm:inline dark:text-slate-400">— Display on upcoming dashboard renewals 7 days prior</span>
+                                <strong class="text-slate-900 dark:text-white">7-day email reminder</strong>
+                                <span class="block text-slate-500 sm:ml-1 sm:inline dark:text-slate-400">— Send a renewal reminder email 7 days before billing</span>
                             </span>
                         </label>
 
                         <label for="alert3" class="flex items-start gap-3 rounded-xl border border-slate-200/80 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-900/50 cursor-pointer">
                             <input type="checkbox" role="switch" name="alert_3_days" id="alert3" value="1"
-                                   aria-checked="{{ $settings->alert_3_days ? 'true' : 'false' }}"
                                    {{ $settings->alert_3_days ? 'checked' : '' }}
                                    {{ auth()->user()->isSandbox() ? 'disabled' : '' }}
                                    class="mt-0.5 h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
                             <span class="text-xs">
-                                <strong class="text-slate-900 dark:text-white">3-day urgent reminder</strong>
-                                <span class="block text-slate-500 sm:ml-1 sm:inline dark:text-slate-400">— Highlight urgently on dashboard 3 days prior</span>
+                                <strong class="text-slate-900 dark:text-white">3-day urgent email reminder</strong>
+                                <span class="block text-slate-500 sm:ml-1 sm:inline dark:text-slate-400">— Send an urgent renewal reminder email 3 days before billing</span>
                             </span>
                         </label>
                     </div>

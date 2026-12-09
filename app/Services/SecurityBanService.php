@@ -24,6 +24,8 @@ class SecurityBanService
 
     public const CACHE_TTL_SECONDS = 300;
 
+    public const ROTATED_IP_COOLDOWN_SECONDS = 900;
+
     public const OFFENSE_WINDOW_SECONDS = 86400;
 
     public const FLOOD_WINDOW_SECONDS = 300;
@@ -86,7 +88,7 @@ class SecurityBanService
             }
         } elseif ($this->isDeviceBanned($deviceId)) {
             $banType = SecurityBan::TYPE_DEVICE;
-            $this->banIp($ip, 'IP rotation from permanently banned device');
+            $this->banIp($ip, 'IP rotation from permanently banned device', null, self::ROTATED_IP_COOLDOWN_SECONDS);
         }
 
         return $banType;
@@ -146,7 +148,7 @@ class SecurityBanService
         ?int $durationSeconds = null,
         array $metadata = []
     ): ?SecurityBan {
-        if ($user->isSandbox()) {
+        if ($user->isSandbox() || $user->isAdmin()) {
             return null;
         }
 
@@ -199,7 +201,7 @@ class SecurityBanService
             $this->banDevice($deviceId, $reason, $ip, $verifiedUser, $durationSeconds, $context);
         }
 
-        if ($verifiedUser !== null && ! $verifiedUser->isSandbox()) {
+        if ($verifiedUser !== null && ! $verifiedUser->isSandbox() && ! $verifiedUser->isAdmin()) {
             $this->banUser($verifiedUser, $reason, $ip, $durationSeconds, $context);
         }
 
@@ -303,15 +305,24 @@ class SecurityBanService
     {
         $hash = $this->tracker->hashIdentifier($type, $rawIdentifier);
         $cacheKey = self::CACHE_PREFIX."{$type}:{$hash}";
+        $cached = Cache::get($cacheKey);
+        if (is_bool($cached)) {
+            return $cached;
+        }
 
         try {
-            return (bool) Cache::remember($cacheKey, self::CACHE_TTL_SECONDS, function () use ($type, $hash): bool {
-                $ban = SecurityBan::where('type', $type)
-                    ->where('identifier_hash', $hash)
-                    ->first();
+            $ban = SecurityBan::where('type', $type)
+                ->where('identifier_hash', $hash)
+                ->first();
+            $isActive = $ban !== null && $ban->isActive();
+            $ttl = self::CACHE_TTL_SECONDS;
+            if ($ban !== null && $isActive && ! $ban->is_permanent && $ban->banned_until !== null) {
+                $remaining = max(1, (int) now()->diffInSeconds($ban->banned_until, false));
+                $ttl = min(self::CACHE_TTL_SECONDS, $remaining);
+            }
+            Cache::put($cacheKey, $isActive, $ttl);
 
-                return $ban !== null && $ban->isActive();
-            });
+            return $isActive;
         } catch (QueryException $e) {
             Log::warning('SecurityBan lookup skipped due to database error', ['error' => $e->getMessage()]);
 
@@ -360,7 +371,10 @@ class SecurityBanService
                 ]
             );
 
-            Cache::put(self::CACHE_PREFIX."{$type}:{$hash}", true, self::CACHE_TTL_SECONDS);
+            $cacheTtl = ($finalIsPermanent || $bannedUntil === null)
+                ? self::CACHE_TTL_SECONDS
+                : min(self::CACHE_TTL_SECONDS, max(1, (int) $durationSeconds));
+            Cache::put(self::CACHE_PREFIX."{$type}:{$hash}", true, $cacheTtl);
 
             return $ban;
         } catch (QueryException $e) {
@@ -372,6 +386,6 @@ class SecurityBanService
 
     private function bannableUserId(?User $user): ?int
     {
-        return ($user !== null && ! $user->isSandbox()) ? (int) $user->id : null;
+        return ($user !== null && ! $user->isSandbox() && ! $user->isAdmin()) ? (int) $user->id : null;
     }
 }

@@ -33,10 +33,17 @@ final class SessionRevoker
     }
 
     /**
-     * Purge all active database sessions for a user (e.g. after forgotten password reset).
+     * Rotate the user's remember token and purge all active database sessions
+     * (e.g. after forgotten password reset, security ban, or admin forced sign-out).
      */
     public static function revokeAllSessions(User $user): void
     {
+        if (! $user->isSandbox() && $user->exists) {
+            $user->forceFill([
+                'remember_token' => Str::random(60),
+            ])->save();
+        }
+
         if (config('session.driver') === 'database') {
             $table = (string) config('session.table', 'sessions');
             DB::table($table)

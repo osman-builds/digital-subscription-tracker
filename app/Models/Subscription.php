@@ -149,11 +149,11 @@ class Subscription extends Model
 
         $nextDate = match ($this->billing_cycle) {
             'weekly' => $base->copy()->addWeek(),
-            'monthly' => $base->copy()->addMonth(),
-            'quarterly' => $base->copy()->addMonths(3),
-            'semi_annual' => $base->copy()->addMonths(6),
+            'monthly' => $base->copy()->addMonthNoOverflow(),
+            'quarterly' => $base->copy()->addMonthsNoOverflow(3),
+            'semi_annual' => $base->copy()->addMonthsNoOverflow(6),
             'annual' => $base->copy()->addYear(),
-            default => $base->copy()->addMonth(),
+            default => $base->copy()->addMonthNoOverflow(),
         };
 
         $this->next_billing_date = $nextDate;

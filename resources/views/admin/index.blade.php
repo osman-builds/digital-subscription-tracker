@@ -169,7 +169,7 @@
                             {{ $metrics['fx_is_fallback'] ? 'Offline Fallback' : 'Live Synced' }} · {{ $metrics['fx_updated_at'] ?? 'Pending' }}
                         </span>
                     </div>
-                    <div class="grid grid-cols-4 gap-2 text-center text-xs">
+                    <div class="grid grid-cols-2 gap-2 text-center text-xs sm:grid-cols-4">
                         @foreach($fxPreview as $code => $rate)
                             <div class="rounded-lg bg-white px-2 py-1.5 dark:bg-slate-950/70">
                                 <div class="text-[10px] font-bold text-slate-400">1 {{ $code }}</div>
@@ -399,12 +399,12 @@
                 <h2 class="text-sm font-bold text-slate-900 dark:text-white">Registered Accounts Directory</h2>
                 <p class="text-[11px] text-slate-500 dark:text-slate-400">Inspect verification status, subscription counts, revoke live sessions, or issue unlimited permanent bans.</p>
             </div>
-            <form method="GET" action="{{ route('admin.index') }}#users-directory" class="flex items-center gap-2">
+            <form method="GET" action="{{ route('admin.index') }}#users-directory" class="flex w-full flex-wrap items-center gap-2 sm:w-auto">
                 <label for="admin_user_search" class="sr-only">Search users</label>
-                <input id="admin_user_search" name="q" type="search" value="{{ $search }}" placeholder="Search name or email..." class="ss-input w-52 py-1.5 text-xs">
-                <button type="submit" class="ss-btn-sm ss-btn-secondary px-3 py-1.5 text-xs">Search</button>
+                <input id="admin_user_search" name="q" type="search" value="{{ $search }}" placeholder="Search name or email..." class="ss-input min-w-0 flex-1 py-1.5 text-xs sm:w-52 sm:flex-none">
+                <button type="submit" class="ss-btn-sm ss-btn-secondary shrink-0 px-3 py-1.5 text-xs">Search</button>
                 @if($search !== '')
-                    <a href="{{ route('admin.index') }}#users-directory" class="ss-btn-sm ss-btn-outline-primary px-2.5 py-1.5 text-xs">Clear</a>
+                    <a href="{{ route('admin.index') }}#users-directory" class="ss-btn-sm ss-btn-outline-primary shrink-0 px-2.5 py-1.5 text-xs">Clear</a>
                 @endif
             </form>
         </div>

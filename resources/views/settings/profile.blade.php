@@ -40,8 +40,19 @@
                         <input type="email" id="account_email" name="email" value="{{ old('email', $user->email) }}" required
                                class="ss-input @error('email') ss-input-invalid @enderror">
                         @error('email')<p class="mt-1 text-xs font-medium text-rose-500">{{ $message }}</p>@enderror
-                        <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Changing your email will require completing an email verification check.</p>
+                        <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Changing your email requires your current password and a fresh email verification check.</p>
                     </div>
+                    @if(! $user->isSandbox())
+                        <div class="md:col-span-2">
+                            <label for="account_current_password" class="ss-label">
+                                Current Password <span class="font-normal text-slate-400">(Required only when changing email)</span>
+                            </label>
+                            <input type="password" id="account_current_password" name="current_password"
+                                   autocomplete="current-password" placeholder="Enter your current password to confirm an email change"
+                                   class="ss-input @error('current_password') ss-input-invalid @enderror">
+                            @error('current_password')<p class="mt-1 text-xs font-medium text-rose-500">{{ $message }}</p>@enderror
+                        </div>
+                    @endif
                 </div>
                 <button type="submit" class="ss-btn ss-btn-primary px-5">
                     <i class="bi bi-save"></i><span>Update Profile</span>
@@ -60,8 +71,8 @@
         <div class="grid gap-3 p-5 sm:grid-cols-3">
             @php
                 $subCount = $user->isSandbox()
-                    ? app(\App\Services\SandboxSubscriptionStore::class)->all($user->id)->count()
-                    : $user->subscriptions()->count();
+                    ? app(\App\Services\SandboxSubscriptionStore::class)->active($user->id)->count()
+                    : $user->subscriptions()->where('status', 'active')->count();
                 $catCount = $user->isSandbox()
                     ? app(\App\Services\SandboxCategoryStore::class)->all($user->id)->whereNotNull('user_id')->count()
                     : $user->categories()->count();
@@ -111,9 +122,9 @@
     </div>
 
     {{-- Delete Account Confirmation Modal --}}
-    <dialog id="deleteAccountModal" x-show="open" x-cloak open aria-modal="true" aria-labelledby="deleteAccountModalLabel"
+    <dialog id="deleteAccountModal" x-show="open" x-cloak @keydown.escape.window="hide" open aria-modal="true" aria-labelledby="deleteAccountModalLabel"
             class="fixed inset-0 z-50 m-0 flex h-dvh max-h-none w-screen max-w-none items-center justify-center border-0 bg-transparent p-4">
-        <button type="button" @click="hide" aria-label="Close modal"
+        <button type="button" @click="hide" data-modal-backdrop aria-label="Close modal"
                 class="fixed inset-0 h-full w-full cursor-default border-0 bg-slate-950/75 backdrop-blur-xs"></button>
         <div class="relative z-10 w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-700 dark:bg-[#131a29]">
             <div class="mb-4 flex items-center justify-between">

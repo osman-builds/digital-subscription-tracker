@@ -3,6 +3,7 @@
 use App\Exceptions\SafeExceptionRenderer;
 use App\Http\Middleware\EnforceRequestLimits;
 use App\Http\Middleware\SecurityHeaders;
+use App\Http\Middleware\TrustCloudflareConnectingIp;
 use App\Models\User;
 use App\Services\SecurityBanService;
 use App\Support\CloudflareProxies;
@@ -29,12 +30,29 @@ return Application::configure(basePath: dirname(__DIR__))
                 ? route('admin.index')
                 : route('dashboard');
         });
+        $middleware->prepend(TrustCloudflareConnectingIp::class);
         $middleware->trustProxies(
             at: CloudflareProxies::cidrs(),
             headers: Request::HEADER_X_FORWARDED_FOR
-                | Request::HEADER_X_FORWARDED_HOST
                 | Request::HEADER_X_FORWARDED_PORT
                 | Request::HEADER_X_FORWARDED_PROTO
+        );
+        $middleware->trustHosts(
+            at: static function (): array {
+                $patterns = [];
+                $appHost = parse_url((string) config('app.url', ''), PHP_URL_HOST);
+                if (is_string($appHost) && $appHost !== '') {
+                    $patterns[] = '^'.preg_quote($appHost, '/').'$';
+                }
+
+                if (! app()->isProduction()) {
+                    $patterns[] = '^localhost$';
+                    $patterns[] = '^127\.0\.0\.1$';
+                }
+
+                return array_values(array_unique($patterns));
+            },
+            subdomains: false
         );
         $middleware->encryptCookies(except: [
             SecurityBanService::DEVICE_COOKIE_NAME,

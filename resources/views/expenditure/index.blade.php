@@ -102,7 +102,7 @@
         </div>
         <div class="p-5">
             <div class="relative h-[260px] w-full">
-                <canvas id="monthlyChart"></canvas>
+                <canvas id="monthlyChart" role="img" aria-label="Monthly subscription spending bar chart for {{ $year }}"></canvas>
             </div>
         </div>
     </div>
@@ -116,7 +116,7 @@
         <div class="flex flex-1 items-center justify-center p-5">
             @if($categoryBreakdown->isNotEmpty())
                 <div class="relative mx-auto w-full max-w-[260px]">
-                    <canvas id="categoryChart" class="max-h-[240px]"></canvas>
+                    <canvas id="categoryChart" class="max-h-[240px]" role="img" aria-label="Yearly subscription spending by category doughnut chart"></canvas>
                 </div>
             @else
                 <p class="text-xs text-slate-400">No data</p>
@@ -348,11 +348,16 @@ document.addEventListener('DOMContentLoaded', function () {
     function isDark() {
         return document.documentElement.getAttribute('data-bs-theme') === 'dark';
     }
+    function isHighContrast() {
+        return document.documentElement.classList.contains('ss-high-contrast');
+    }
     function cc() {
+        const dark = isDark();
+        const hc = isHighContrast();
         return {
-            text: isDark() ? '#94a3b8' : '#64748b',
-            grid: isDark() ? 'rgba(255,255,255,.07)' : 'rgba(15,23,42,.07)',
-            border: isDark() ? '#131a29' : '#ffffff',
+            text: hc ? (dark ? '#ffffff' : '#000000') : (dark ? '#94a3b8' : '#64748b'),
+            grid: dark ? 'rgba(255,255,255,.07)' : 'rgba(15,23,42,.07)',
+            border: hc ? (dark ? '#070b14' : '#ffffff') : (dark ? '#131a29' : '#ffffff'),
         };
     }
 
@@ -397,6 +402,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     @if($categoryBreakdown->isNotEmpty())
+    const categoryCount = {{ $categoryBreakdown->count() }};
     function buildDonut() {
         const c = cc();
         const ctx = document.getElementById('categoryChart');
@@ -409,7 +415,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 labels: @json($categoryBreakdown->keys()->values()),
                 datasets: [{
                     data: @json($categoryBreakdown->values()),
-                    backgroundColor: palette.slice(0, {{ $categoryBreakdown->count() }}),
+                    backgroundColor: Array.from({ length: categoryCount }, (_, i) => palette[i % palette.length]),
                     borderColor: c.border,
                     borderWidth: 2,
                 }]
@@ -433,13 +439,13 @@ document.addEventListener('DOMContentLoaded', function () {
 
     var observer = new MutationObserver(function(mutations) {
         mutations.forEach(function(m) {
-            if (m.attributeName === 'data-bs-theme') {
+            if (m.attributeName === 'data-bs-theme' || m.attributeName === 'class') {
                 buildBar();
                 @if($categoryBreakdown->isNotEmpty()) buildDonut(); @endif
             }
         });
     });
-    observer.observe(document.documentElement, { attributes: true });
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-bs-theme', 'class'] });
 
     window.addEventListener('pagehide', function () {
         observer.disconnect();

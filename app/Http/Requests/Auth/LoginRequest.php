@@ -50,7 +50,11 @@ class LoginRequest extends FormRequest
     {
         $this->ensureIsNotRateLimited();
 
-        if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
+        $normalizedEmail = Str::lower(trim($this->string('email')->toString()));
+        $isAdminAccount = User::where('email', $normalizedEmail)->where('is_admin', true)->exists();
+        $remember = ! $isAdminAccount && $this->boolean('remember');
+
+        if (! Auth::attempt($this->only('email', 'password'), $remember)) {
             RateLimiter::hit($this->throttleKey());
             RateLimiter::hit($this->accountThrottleKey(), self::ACCOUNT_DECAY_SECONDS);
 

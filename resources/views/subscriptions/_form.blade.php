@@ -19,7 +19,7 @@
                    value="{{ old('website_url', $subscription->website_url ?? '') }}"
                    placeholder="e.g. calm.com, strava.com, or any domain"
                    autocomplete="off">
-            <button type="button" id="btnFetchIcon" title="Fetch Brand Icon"
+            <button type="button" id="btnFetchIcon" title="Fetch Brand Icon" aria-label="Fetch Brand Icon"
                     class="border-l border-slate-200 px-3 text-slate-500 transition hover:bg-slate-50 hover:text-indigo-600 dark:border-slate-700 dark:hover:bg-slate-800 cursor-pointer">
                 <i class="bi bi-arrow-clockwise"></i>
             </button>
@@ -175,7 +175,7 @@
     </div>
 
     {{-- Optional Custom Logo URL Override --}}
-    <div id="customLogoWrapper" class="hidden md:col-span-12">
+    <div id="customLogoWrapper" class="{{ $errors->has('logo_url') ? '' : 'hidden' }} md:col-span-12">
         <label for="sub_logo_url" class="ss-label">Custom Brand Icon URL <span class="font-normal text-slate-400">(Optional)</span></label>
         <input type="url" id="sub_logo_url" name="logo_url"
                class="ss-input @error('logo_url') ss-input-invalid @enderror"
@@ -221,7 +221,8 @@ document.addEventListener('DOMContentLoaded', function() {
         MYR: 'RM', USD: '$', EUR: '€', GBP: '£', SGD: 'S$', AUD: 'A$',
         CAD: 'C$', JPY: '¥', CNY: '¥', HKD: 'HK$', INR: '₹', KRW: '₩',
         THB: '฿', PHP: '₱', IDR: 'Rp', VND: '₫', TWD: 'NT$', NZD: 'NZ$',
-        CHF: 'CHF', SAR: 'SAR', AED: 'AED', TRY: '₺', BRL: 'R$', MXN: 'MX$'
+        CHF: 'CHF', SAR: 'SAR', AED: 'AED', TRY: '₺', BRL: 'R$', MXN: 'MX$',
+        PLN: 'zł', CLP: '$', COP: '$', ARS: '$', ZAR: 'R', NGN: '₦', PKR: '₨', BDT: '৳'
     };
 
     function syncCurrencySymbol() {
@@ -280,11 +281,25 @@ document.addEventListener('DOMContentLoaded', function() {
     const isSandboxSession = @json(auth()->user()?->isSandbox() ?? false);
     const defaultPlaceholderSvg = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='%2394a3b8' viewBox='0 0 16 16'><path d='M8 0a8 8 0 1 0 0 16A8 8 0 0 0 8 0zm0 14A6 6 0 1 1 8 2a6 6 0 0 1 0 12z'/></svg>";
 
+    const isEditMode = @json(isset($subscription) && $subscription->exists);
     let currentPendingCorrection = null;
     let typoDismissedFor = '';
     let activeFetchController = null;
     let previewFallbackQueue = [];
-    let userEditedLogoManually = false;
+    let userEditedLogoManually = isEditMode && Boolean(logoInput && logoInput.value.trim());
+    let userEditedCategoryManually = isEditMode || Boolean(categorySelect && categorySelect.value);
+    let userEditedCycleManually = isEditMode;
+
+    if (categorySelect) {
+        categorySelect.addEventListener('change', function() {
+            userEditedCategoryManually = true;
+        });
+    }
+    if (cycleSelect) {
+        cycleSelect.addEventListener('change', function() {
+            userEditedCycleManually = true;
+        });
+    }
 
     function levenshtein(a, b) {
         if (!a || !b) return (a || '').length + (b || '').length;
@@ -355,8 +370,8 @@ document.addEventListener('DOMContentLoaded', function() {
         previewImg.src = initial;
     }
 
-    function applyCategoryAndCycle(service) {
-        if (categorySelect && service.category) {
+    function applyCategoryAndCycle(service, force = false) {
+        if (categorySelect && service.category && (force || !userEditedCategoryManually)) {
             for (let i = 0; i < categorySelect.options.length; i++) {
                 const opt = categorySelect.options[i];
                 if (opt.getAttribute('data-name') === service.category || opt.text.trim() === service.category) {
@@ -365,19 +380,27 @@ document.addEventListener('DOMContentLoaded', function() {
                 }
             }
         }
-        if (cycleSelect && service.cycle) cycleSelect.value = service.cycle;
+        if (cycleSelect && service.cycle && (force || !userEditedCycleManually)) {
+            cycleSelect.value = service.cycle;
+        }
     }
 
-    function applyService(service, overwriteUrl = true) {
+    function applyService(service, overwriteUrl = true, forceFields = true) {
         currentPendingCorrection = null;
         typoAlert.classList.add('hidden');
         if (tldWrapper) tldWrapper.classList.add('hidden');
 
-        nameInput.value = service.name;
+        if (forceFields || !nameInput.value.trim()) {
+            nameInput.value = service.name;
+        }
         if (overwriteUrl) urlInput.value = 'https://' + service.domain;
-        userEditedLogoManually = false;
-        setPreviewWithFallbacks(getGoogleFaviconUrl(service.domain), service.domain);
-        applyCategoryAndCycle(service);
+        if (forceFields) {
+            userEditedLogoManually = false;
+        }
+        if (!userEditedLogoManually) {
+            setPreviewWithFallbacks(getGoogleFaviconUrl(service.domain), service.domain);
+        }
+        applyCategoryAndCycle(service, forceFields);
 
         if (detectedAlert && detectedNameText) {
             detectedNameText.textContent = service.name;
@@ -480,13 +503,13 @@ document.addEventListener('DOMContentLoaded', function() {
 
         const exactCatalogBrand = findExactServiceByDomain(domain);
         if (exactCatalogBrand) {
-            applyService(exactCatalogBrand, normalizeUrlInput);
+            applyService(exactCatalogBrand, normalizeUrlInput, false);
             return;
         }
 
         if (!isValidDomain(domain)) {
             const match = checkFuzzyMatch(domain, false);
-            if (match && match.type === 'exact') applyService(match.service, normalizeUrlInput);
+            if (match && match.type === 'exact') applyService(match.service, normalizeUrlInput, false);
             else if (match && match.type === 'typo') showTypoSuggestion(match.service);
             return;
         }
@@ -526,7 +549,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
             const match = checkFuzzyMatch(val, false);
             if (match && match.type === 'exact') {
-                applyService(match.service, !urlInput.value.trim() || urlInput.dataset.autoInferred === 'true');
+                applyService(match.service, !urlInput.value.trim() || urlInput.dataset.autoInferred === 'true', false);
                 if (tldWrapper) tldWrapper.classList.add('hidden');
             } else if (match && match.type === 'typo') {
                 showTypoSuggestion(match.service);
@@ -635,12 +658,22 @@ document.addEventListener('DOMContentLoaded', function() {
 
     if (btnPlusMonth && startDateInput && nextDateInput) {
         btnPlusMonth.addEventListener('click', function() {
-            const base = startDateInput.value ? new Date(startDateInput.value) : new Date();
-            base.setMonth(base.getMonth() + 1);
-            const y = base.getFullYear();
-            const m = String(base.getMonth() + 1).padStart(2, '0');
-            const d = String(base.getDate()).padStart(2, '0');
-            nextDateInput.value = `${y}-${m}-${d}`;
+            let year, month, day;
+            if (/^\d{4}-\d{2}-\d{2}$/.test(startDateInput.value)) {
+                [year, month, day] = startDateInput.value.split('-').map(Number);
+            } else {
+                const now = new Date();
+                year = now.getFullYear();
+                month = now.getMonth() + 1;
+                day = now.getDate();
+            }
+            const targetYear = month === 12 ? year + 1 : year;
+            const targetMonth = month === 12 ? 1 : month + 1;
+            const maxDay = new Date(targetYear, targetMonth, 0).getDate();
+            const clampedDay = Math.min(day, maxDay);
+            const m = String(targetMonth).padStart(2, '0');
+            const d = String(clampedDay).padStart(2, '0');
+            nextDateInput.value = `${targetYear}-${m}-${d}`;
         });
     }
 });

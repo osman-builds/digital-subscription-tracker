@@ -14,7 +14,7 @@ class SecurePublicUrlTest extends TestCase
 
     public function test_secure_public_url_accepts_valid_existing_https_domains(): void
     {
-        $rule = new SecurePublicUrl;
+        $rule = new SecurePublicUrl(static fn (): array => ['93.184.216.34']);
 
         $validUrls = [
             'https://netflix.com',
@@ -32,7 +32,7 @@ class SecurePublicUrlTest extends TestCase
 
     public function test_secure_public_url_rejects_insecure_or_malicious_schemes(): void
     {
-        $rule = new SecurePublicUrl;
+        $rule = new SecurePublicUrl(static fn (): array => ['93.184.216.34']);
 
         $insecureUrls = [
             sprintf('%s://%s', 'http', 'netflix.com'),
@@ -50,7 +50,7 @@ class SecurePublicUrlTest extends TestCase
 
     public function test_secure_public_url_rejects_local_private_and_internal_addresses(): void
     {
-        $rule = new SecurePublicUrl;
+        $rule = new SecurePublicUrl(static fn (): array => ['93.184.216.34']);
 
         $internalUrls = [
             'https://localhost',
@@ -71,7 +71,7 @@ class SecurePublicUrlTest extends TestCase
 
     public function test_secure_public_url_rejects_non_existent_unverified_domains(): void
     {
-        $rule = new SecurePublicUrl;
+        $rule = new SecurePublicUrl(static fn (): array => []);
 
         $fakeUrl = 'https://fake-unverified-nonexistent-domain-xyz9876543210.com';
         $validator = Validator::make(['url' => $fakeUrl], ['url' => [$rule]]);
@@ -92,7 +92,7 @@ class SecurePublicUrlTest extends TestCase
             'status' => 'active',
             'start_date' => now()->toDateString(),
             'next_billing_date' => now()->addMonth()->toDateString(),
-            'website_url' => 'https://fake-unverified-nonexistent-domain-xyz9876543210.com',
+            'website_url' => 'https://ghost-service.internal',
         ]);
 
         $response->assertSessionHasErrors(['website_url']);

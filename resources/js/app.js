@@ -1,11 +1,26 @@
 import Alpine from '@alpinejs/csp';
 
 // ── CSP-safe Alpine UI components (strict property/method bindings only) ──
+function focusFirstInDialog(root) {
+    if (!root) return;
+    let dialog = null;
+    if (root.matches?.('dialog')) {
+        dialog = root;
+    } else if (root.querySelectorAll) {
+        const dialogs = Array.from(root.querySelectorAll('dialog'));
+        dialog = dialogs.find((d) => window.getComputedStyle(d).display !== 'none') || null;
+    }
+    if (!dialog) return;
+    const focusable = dialog.querySelector('input:not([type="hidden"]):not([disabled]), select:not([disabled]), textarea:not([disabled]), button:not([data-modal-backdrop]):not([disabled]), a[href]');
+    focusable?.focus?.();
+}
+
 Alpine.data('appShell', () => ({
     installGuideOpen: false,
     isIosGuide: false,
     isOtherGuide: true,
     isOffline: typeof navigator !== 'undefined' ? !navigator.onLine : false,
+    lastTrigger: null,
     init() {
         window.addEventListener('online', () => {
             this.isOffline = false;
@@ -14,14 +29,19 @@ Alpine.data('appShell', () => ({
             this.isOffline = true;
         });
         window.addEventListener('subshield:open-install-guide', (event) => {
+            this.lastTrigger = document.activeElement;
             const ios = event.detail?.mode === 'ios';
             this.isIosGuide = ios;
             this.isOtherGuide = !ios;
             this.installGuideOpen = true;
+            this.$nextTick(() => focusFirstInDialog(document.getElementById('appInstallGuideModal')));
         });
     },
     closeInstallGuide() {
+        if (!this.installGuideOpen) return;
         this.installGuideOpen = false;
+        this.lastTrigger?.focus?.();
+        this.lastTrigger = null;
     },
 }));
 
@@ -30,12 +50,15 @@ Alpine.data('splashShell', () => ({
     installGuideOpen: false,
     isIosGuide: false,
     isOtherGuide: true,
+    lastTrigger: null,
     init() {
         window.addEventListener('subshield:open-install-guide', (event) => {
+            this.lastTrigger = document.activeElement;
             const ios = event.detail?.mode === 'ios';
             this.isIosGuide = ios;
             this.isOtherGuide = !ios;
             this.installGuideOpen = true;
+            this.$nextTick(() => focusFirstInDialog(document.getElementById('pwaInstallGuideModal')));
         });
     },
     toggleNav() {
@@ -45,7 +68,18 @@ Alpine.data('splashShell', () => ({
         this.navOpen = false;
     },
     closeInstallGuide() {
+        if (!this.installGuideOpen) return;
         this.installGuideOpen = false;
+        this.lastTrigger?.focus?.();
+        this.lastTrigger = null;
+    },
+    handleEscape() {
+        if (this.installGuideOpen) {
+            this.closeInstallGuide();
+        }
+        if (this.navOpen) {
+            this.navOpen = false;
+        }
     },
 }));
 
@@ -58,27 +92,50 @@ Alpine.data('dismissible', () => ({
 
 Alpine.data('disclosure', () => ({
     open: false,
+    lastTrigger: null,
     toggle() {
-        this.open = !this.open;
+        if (this.open) {
+            this.hide();
+        } else {
+            this.show();
+        }
     },
     show() {
+        this.lastTrigger = document.activeElement;
         this.open = true;
+        this.$nextTick(() => focusFirstInDialog(this.$el));
     },
     hide() {
+        if (!this.open) return;
         this.open = false;
+        this.lastTrigger?.focus?.();
+        this.lastTrigger = null;
     },
 }));
 
 Alpine.data('openDisclosure', () => ({
     open: true,
+    lastTrigger: null,
+    init() {
+        this.$nextTick(() => focusFirstInDialog(this.$el));
+    },
     toggle() {
-        this.open = !this.open;
+        if (this.open) {
+            this.hide();
+        } else {
+            this.show();
+        }
     },
     show() {
+        this.lastTrigger = document.activeElement;
         this.open = true;
+        this.$nextTick(() => focusFirstInDialog(this.$el));
     },
     hide() {
+        if (!this.open) return;
         this.open = false;
+        this.lastTrigger?.focus?.();
+        this.lastTrigger = null;
     },
 }));
 

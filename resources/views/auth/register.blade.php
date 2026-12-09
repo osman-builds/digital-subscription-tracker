@@ -24,7 +24,6 @@
                    placeholder="Alex Rivera"
                    class="ss-input pl-10 @error('name') ss-input-invalid @enderror">
         </div>
-        @error('name')<p class="mt-1 text-xs text-rose-600">{{ $message }}</p>@enderror
     </div>
 
     <div>
@@ -35,7 +34,6 @@
                    placeholder="you@example.com"
                    class="ss-input pl-10 @error('email') ss-input-invalid @enderror">
         </div>
-        @error('email')<p class="mt-1 text-xs text-rose-600">{{ $message }}</p>@enderror
     </div>
 
     <div>
@@ -43,10 +41,10 @@
         <div class="relative">
             <i class="bi bi-lock pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-slate-400"></i>
             <input type="password" name="password" id="password" required autocomplete="new-password"
-                   placeholder="Min. 8 characters"
+                   placeholder="Min. 8 chars (mixed case + number)"
                    class="ss-input pl-10 @error('password') ss-input-invalid @enderror">
         </div>
-        @error('password')<p class="mt-1 text-xs text-rose-600">{{ $message }}</p>@enderror
+        <p class="mt-1 text-[11px] text-slate-500">Use at least 8 characters with uppercase, lowercase, and a number.</p>
     </div>
 
     <div>

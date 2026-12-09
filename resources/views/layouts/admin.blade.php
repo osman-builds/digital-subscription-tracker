@@ -103,16 +103,16 @@
             </div>
         </div>
         <nav class="flex gap-1 overflow-x-auto border-t border-white/10 px-3 py-1.5" aria-label="Mobile admin sections">
-            <a href="#overview" data-admin-tab="overview" class="admin-mobile-tab shrink-0 rounded-lg bg-indigo-600 px-2.5 py-1 text-[11px] font-semibold text-white">Overview</a>
-            <a href="#system-controls" data-admin-tab="system-controls" class="admin-mobile-tab shrink-0 rounded-lg px-2.5 py-1 text-[11px] font-semibold text-slate-300">Controls</a>
-            <a href="#security-bans" data-admin-tab="security-bans" class="admin-mobile-tab shrink-0 rounded-lg px-2.5 py-1 text-[11px] font-semibold text-slate-300">Bans</a>
-            <a href="#users-directory" data-admin-tab="users-directory" class="admin-mobile-tab shrink-0 rounded-lg px-2.5 py-1 text-[11px] font-semibold text-slate-300">Users</a>
+            <a href="#overview" data-admin-tab="overview" aria-current="page" class="admin-mobile-tab inline-flex min-h-[38px] shrink-0 items-center rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white">Overview</a>
+            <a href="#system-controls" data-admin-tab="system-controls" class="admin-mobile-tab inline-flex min-h-[38px] shrink-0 items-center rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-300">Controls</a>
+            <a href="#security-bans" data-admin-tab="security-bans" class="admin-mobile-tab inline-flex min-h-[38px] shrink-0 items-center rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-300">Bans</a>
+            <a href="#users-directory" data-admin-tab="users-directory" class="admin-mobile-tab inline-flex min-h-[38px] shrink-0 items-center rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-300">Users</a>
         </nav>
     </header>
 
     {{-- Main Admin Workspace --}}
-    <main id="main-content" class="min-w-0 flex-1 px-3.5 pt-3 pb-16 md:ml-60 md:px-7 md:py-7">
-        <div class="h-24 md:hidden" aria-hidden="true"></div>
+    <main id="main-content" class="min-w-0 flex-1 px-3.5 pt-3 pb-24 md:ml-60 md:px-7 md:pt-7 md:pb-24">
+        <div class="h-[calc(6.5rem+env(safe-area-inset-top,0px))] md:hidden" aria-hidden="true"></div>
 
         @if(session('success'))
             <div x-data="dismissible" x-show="open" role="alert"
@@ -165,7 +165,9 @@
 
         ['adminDarkIcon', 'adminMobileDarkIcon'].forEach(function (id) {
             var el = document.getElementById(id);
-            if (el) el.className = dark ? 'bi bi-sun-fill' : 'bi bi-moon-stars-fill';
+            if (!el) return;
+            var base = dark ? 'bi bi-sun-fill' : 'bi bi-moon-stars-fill';
+            el.className = id === 'adminMobileDarkIcon' ? (base + ' text-sm') : base;
         });
         var lbl = document.getElementById('adminDarkLabel');
         if (lbl) lbl.textContent = dark ? 'Light mode' : 'Dark mode';
@@ -196,7 +198,10 @@
 
         document.querySelectorAll('aside [data-admin-tab]').forEach(function (link) {
             if (!link.classList.contains('sidebar-nav-link')) return;
-            link.classList.toggle('active', link.getAttribute('data-admin-tab') === target);
+            var active = link.getAttribute('data-admin-tab') === target;
+            link.classList.toggle('active', active);
+            if (active) link.setAttribute('aria-current', 'page');
+            else link.removeAttribute('aria-current');
         });
 
         document.querySelectorAll('.admin-mobile-tab').forEach(function (link) {
@@ -204,6 +209,8 @@
             link.classList.toggle('bg-indigo-600', active);
             link.classList.toggle('text-white', active);
             link.classList.toggle('text-slate-300', !active);
+            if (active) link.setAttribute('aria-current', 'page');
+            else link.removeAttribute('aria-current');
         });
 
         if (updateHash && window.history && window.history.replaceState) {
@@ -260,6 +267,6 @@
     });
 })();
 </script>
-<x-accessibility-widget :workspace="true" />
+<x-accessibility-widget :workspace="false" :sidebar="true" />
 </body>
 </html>

@@ -3,7 +3,7 @@
 @section('title', 'Categories — SubShield')
 
 @section('content')
-<div x-data="{{ $errors->any() ? 'openDisclosure' : 'disclosure' }}">
+<div x-data="{{ $errors->default->any() ? 'openDisclosure' : 'disclosure' }}">
     <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div>
             <h1 class="text-xl font-bold tracking-tight text-slate-900 dark:text-white">Categories</h1>
@@ -16,7 +16,10 @@
 
     <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         @forelse($categories as $category)
-            <div x-data="disclosure" class="ss-card p-4">
+            @php
+                $isEditingThis = (int) session('edit_category_id') === (int) $category->id && $errors->updateCategory->any();
+            @endphp
+            <div x-data="{{ $isEditingThis ? 'openDisclosure' : 'disclosure' }}" class="ss-card p-4">
                 <div class="flex items-center gap-3">
                     <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-base font-bold"
                          style="background:{{ $category->color }}22;color:{{ $category->color }};">
@@ -38,13 +41,13 @@
 
                     @if(! $category->isSystem())
                         <div class="flex shrink-0 items-center gap-1">
-                            <button type="button" @click="show" class="ss-btn-sm ss-btn-outline-primary px-2" title="Edit category">
+                            <button type="button" @click="show" class="ss-btn-sm ss-btn-outline-primary px-2" title="Edit category" aria-label="Edit category {{ $category->name }}">
                                 <i class="bi bi-pencil"></i>
                             </button>
                             <form action="{{ route('categories.destroy', $category) }}" method="POST"
                                   data-confirm="Delete category {{ $category->name }}? Your subscriptions in this category will become uncategorised.">
                                 @csrf @method('DELETE')
-                                <button type="submit" class="ss-btn-sm ss-btn-outline-danger px-2" title="Delete category">
+                                <button type="submit" class="ss-btn-sm ss-btn-outline-danger px-2" title="Delete category" aria-label="Delete category {{ $category->name }}">
                                     <i class="bi bi-trash"></i>
                                 </button>
                             </form>
@@ -54,9 +57,9 @@
 
                 @if(! $category->isSystem())
                     {{-- Edit Category Modal --}}
-                    <dialog x-show="open" x-cloak open aria-modal="true" aria-label="Edit Category"
+                    <dialog x-show="open" x-cloak @keydown.escape.window="hide" open aria-modal="true" aria-label="Edit Category"
                             class="fixed inset-0 z-50 m-0 flex h-dvh max-h-none w-screen max-w-none items-center justify-center border-0 bg-transparent p-4">
-                        <button type="button" @click="hide" aria-label="Close modal"
+                        <button type="button" @click="hide" data-modal-backdrop aria-label="Close modal"
                                 class="fixed inset-0 h-full w-full cursor-default border-0 bg-slate-950/70 backdrop-blur-xs"></button>
                         <div class="relative z-10 w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl dark:border-slate-700 dark:bg-[#131a29]">
                             <div class="mb-4 flex items-center justify-between">
@@ -69,11 +72,21 @@
                                 @csrf @method('PUT')
                                 <div>
                                     <label for="category_name_{{ $category->id }}" class="ss-label">Name</label>
-                                    <input type="text" name="name" id="category_name_{{ $category->id }}" class="ss-input" value="{{ $category->name }}" required>
+                                    <input type="text" name="name" id="category_name_{{ $category->id }}"
+                                           class="ss-input {{ $isEditingThis && $errors->updateCategory->has('name') ? 'ss-input-invalid' : '' }}"
+                                           value="{{ $isEditingThis ? old('name', $category->name) : $category->name }}" required>
+                                    @if($isEditingThis)
+                                        @error('name', 'updateCategory')<p class="mt-1 text-xs font-medium text-rose-500">{{ $message }}</p>@enderror
+                                    @endif
                                 </div>
                                 <div>
                                     <label for="category_color_{{ $category->id }}" class="ss-label">Color</label>
-                                    <input type="color" name="color" id="category_color_{{ $category->id }}" class="h-10 w-full cursor-pointer rounded-xl border border-slate-300 bg-white p-1 dark:border-slate-700 dark:bg-slate-900" value="{{ $category->color }}" required>
+                                    <input type="color" name="color" id="category_color_{{ $category->id }}"
+                                           class="h-10 w-full cursor-pointer rounded-xl border border-slate-300 bg-white p-1 dark:border-slate-700 dark:bg-slate-900"
+                                           value="{{ $isEditingThis ? old('color', $category->color) : $category->color }}" required>
+                                    @if($isEditingThis)
+                                        @error('color', 'updateCategory')<p class="mt-1 text-xs font-medium text-rose-500">{{ $message }}</p>@enderror
+                                    @endif
                                 </div>
                                 <div class="flex justify-end gap-2 pt-2">
                                     <button type="button" @click="hide" class="ss-btn-sm ss-btn-secondary">Cancel</button>
@@ -94,9 +107,9 @@
     </div>
 
     {{-- New Category Modal --}}
-    <dialog id="addCategoryModal" x-show="open" x-cloak open aria-modal="true" aria-label="New Category"
+    <dialog id="addCategoryModal" x-show="open" x-cloak @keydown.escape.window="hide" open aria-modal="true" aria-label="New Category"
             class="fixed inset-0 z-50 m-0 flex h-dvh max-h-none w-screen max-w-none items-center justify-center border-0 bg-transparent p-4">
-        <button type="button" @click="hide" aria-label="Close modal"
+        <button type="button" @click="hide" data-modal-backdrop aria-label="Close modal"
                 class="fixed inset-0 h-full w-full cursor-default border-0 bg-slate-950/70 backdrop-blur-xs"></button>
         <div class="relative z-10 w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl dark:border-slate-700 dark:bg-[#131a29]">
             <div class="mb-4 flex items-center justify-between">
@@ -109,14 +122,15 @@
                 @csrf
                 <div>
                     <label for="new_category_name" class="ss-label">Name <span class="text-rose-500">*</span></label>
-                    <input type="text" name="name" id="new_category_name" value="{{ old('name') }}" placeholder="e.g. Health & Fitness" required
+                    <input type="text" name="name" id="new_category_name" value="{{ $errors->default->any() ? old('name') : '' }}" placeholder="e.g. Health & Fitness" required
                            class="ss-input @error('name') ss-input-invalid @enderror">
                     @error('name')<p class="mt-1 text-xs font-medium text-rose-500">{{ $message }}</p>@enderror
                 </div>
                 <div>
                     <label for="new_category_color" class="ss-label">Color <span class="text-rose-500">*</span></label>
-                    <input type="color" name="color" id="new_category_color" value="{{ old('color', '#6366f1') }}" required
+                    <input type="color" name="color" id="new_category_color" value="{{ $errors->default->any() ? old('color', '#6366f1') : '#6366f1' }}" required
                            class="h-10 w-full cursor-pointer rounded-xl border border-slate-300 bg-white p-1 dark:border-slate-700 dark:bg-slate-900">
+                    @error('color')<p class="mt-1 text-xs font-medium text-rose-500">{{ $message }}</p>@enderror
                 </div>
                 <div class="flex justify-end gap-2 pt-2">
                     <button type="button" @click="hide" class="ss-btn-sm ss-btn-secondary">Cancel</button>

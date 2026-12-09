@@ -53,6 +53,7 @@ class SettingsTest extends TestCase
             ->patch(route(self::ROUTE_SETTINGS_ACCOUNT), [
                 'name' => self::NEW_NAME,
                 'email' => 'new@example.com',
+                'current_password' => 'password',
             ])
             ->assertRedirect(route('verification.notice'));
 

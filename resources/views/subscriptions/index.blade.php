@@ -244,17 +244,17 @@
                                 @if($sub->status === 'active')
                                     <form action="{{ route('subscriptions.renew', $sub) }}" method="POST" class="inline">
                                         @csrf
-                                        <button type="submit" class="ss-btn-sm ss-btn-success px-2" title="Mark as Paid & Advance Cycle"><i class="bi bi-arrow-repeat"></i></button>
+                                        <button type="submit" class="ss-btn-sm ss-btn-success px-2" title="Mark as Paid & Advance Cycle" aria-label="Mark {{ $sub->name }} as paid and advance cycle"><i class="bi bi-arrow-repeat"></i></button>
                                     </form>
                                 @endif
                                 @if($sub->cancellation_url)
-                                    <a href="{{ $sub->cancellation_url }}" target="_blank" rel="noopener noreferrer" class="ss-btn-sm ss-btn-outline-warning px-2" title="Direct Cancellation Page"><i class="bi bi-box-arrow-up-right"></i></a>
+                                    <a href="{{ $sub->cancellation_url }}" target="_blank" rel="noopener noreferrer" class="ss-btn-sm ss-btn-outline-warning px-2" title="Direct Cancellation Page" aria-label="Open cancellation page for {{ $sub->name }}"><i class="bi bi-box-arrow-up-right"></i></a>
                                 @endif
-                                <a href="{{ route('subscriptions.show', $sub) }}" class="ss-btn-sm ss-btn-secondary px-2" title="View"><i class="bi bi-eye"></i></a>
-                                <a href="{{ route('subscriptions.edit', $sub) }}" class="ss-btn-sm ss-btn-outline-primary px-2" title="Edit"><i class="bi bi-pencil"></i></a>
+                                <a href="{{ route('subscriptions.show', $sub) }}" class="ss-btn-sm ss-btn-secondary px-2" title="View" aria-label="View {{ $sub->name }}"><i class="bi bi-eye"></i></a>
+                                <a href="{{ route('subscriptions.edit', $sub) }}" class="ss-btn-sm ss-btn-outline-primary px-2" title="Edit" aria-label="Edit {{ $sub->name }}"><i class="bi bi-pencil"></i></a>
                                 <form action="{{ route('subscriptions.destroy', $sub) }}" method="POST" class="inline" data-confirm="Delete {{ $sub->name }}?">
                                     @csrf @method('DELETE')
-                                    <button type="submit" class="ss-btn-sm ss-btn-outline-danger px-2" title="Delete"><i class="bi bi-trash"></i></button>
+                                    <button type="submit" class="ss-btn-sm ss-btn-outline-danger px-2" title="Delete" aria-label="Delete {{ $sub->name }}"><i class="bi bi-trash"></i></button>
                                 </form>
                             </div>
                         </td>

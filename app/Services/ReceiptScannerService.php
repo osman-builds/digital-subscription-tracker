@@ -187,7 +187,7 @@ class ReceiptScannerService
             'currency' => $currency,
             'billing_cycle' => $cycle,
             'start_date' => now()->toDateString(),
-            'next_billing_date' => now()->addMonth()->toDateString(),
+            'next_billing_date' => now()->addMonthNoOverflow()->toDateString(),
             'is_trial' => false,
             'trial_ends_at' => null,
             'website_url' => ($target !== null && $target->website_url !== null) ? $target->website_url : 'https://netflix.com',
@@ -415,10 +415,10 @@ class ReceiptScannerService
 
         return match ($cycle) {
             'weekly' => $base->addWeek()->toDateString(),
-            'quarterly' => $base->addMonths(3)->toDateString(),
-            'semi_annual' => $base->addMonths(6)->toDateString(),
+            'quarterly' => $base->addMonthsNoOverflow(3)->toDateString(),
+            'semi_annual' => $base->addMonthsNoOverflow(6)->toDateString(),
             'annual' => $base->addYear()->toDateString(),
-            default => $base->addMonth()->toDateString(),
+            default => $base->addMonthNoOverflow()->toDateString(),
         };
     }
 

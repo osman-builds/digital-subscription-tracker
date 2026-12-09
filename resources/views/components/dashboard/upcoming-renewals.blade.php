@@ -40,7 +40,7 @@
                     </div>
                     <form action="{{ route('subscriptions.renew', $sub) }}" method="POST">
                         @csrf
-                        <button type="submit" title="Mark as Paid & Advance Cycle" class="ss-btn-sm ss-btn-success whitespace-nowrap">
+                        <button type="submit" title="Mark as Paid & Advance Cycle" aria-label="Mark {{ $sub->name }} as paid and advance cycle" class="ss-btn-sm ss-btn-success whitespace-nowrap">
                             <i class="bi bi-check2"></i><span class="hidden sm:inline">Paid</span>
                         </button>
                     </form>

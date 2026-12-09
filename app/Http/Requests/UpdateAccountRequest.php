@@ -25,7 +25,11 @@ class UpdateAccountRequest extends FormRequest
             return [];
         }
 
-        return [
+        $submittedEmail = strtolower(trim((string) $this->input('email', '')));
+        $currentEmail = strtolower(trim((string) $user->email));
+        $isEmailChanging = $submittedEmail !== '' && $submittedEmail !== $currentEmail;
+
+        $rules = [
             'name' => ['required', 'string', 'max:255'],
             'email' => [
                 'required',
@@ -41,5 +45,11 @@ class UpdateAccountRequest extends FormRequest
                 },
             ],
         ];
+
+        if ($isEmailChanging) {
+            $rules['current_password'] = ['required', 'string', 'max:128', 'current_password'];
+        }
+
+        return $rules;
     }
 }

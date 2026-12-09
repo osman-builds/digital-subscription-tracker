@@ -51,9 +51,29 @@ class FxRateService
 
         $rates = $restricted
             ? $this->loadCachedOrFallbackRates()
-            : Cache::remember(self::CACHE_KEY, self::CACHE_TTL_SECONDS, fn (): array => $this->fetchFromApi());
+            : $this->loadOrFetchRates();
 
         $this->memoizedRates[$bucket] = $rates;
+
+        return $rates;
+    }
+
+    /**
+     * Load cached FX rates or fetch from upstream, respecting the shorter retry TTL on fallback.
+     *
+     * @return array<string, float>
+     */
+    private function loadOrFetchRates(): array
+    {
+        $cached = Cache::get(self::CACHE_KEY);
+        if (is_array($cached) && $cached !== []) {
+            return $cached;
+        }
+
+        $rates = $this->fetchFromApi();
+        $isFallback = (bool) Cache::get(self::CACHE_KEY.'_is_fallback', false);
+        $ttl = $isFallback ? self::FALLBACK_RETRY_TTL_SECONDS : self::CACHE_TTL_SECONDS;
+        Cache::put(self::CACHE_KEY, $rates, $ttl);
 
         return $rates;
     }
@@ -262,7 +282,8 @@ class FxRateService
                     'status' => $response->status(),
                 ]);
             } catch (\Throwable $e) {
-                Log::warning('FxRateService: Keyed HTTP request failed, trying open public endpoint.', ['error' => $e->getMessage()]);
+                $sanitizedError = str_replace((string) $apiKey, '[REDACTED]', $e->getMessage());
+                Log::warning('FxRateService: Keyed HTTP request failed, trying open public endpoint.', ['error' => $sanitizedError]);
             }
         }
 
@@ -303,8 +324,8 @@ class FxRateService
     private function processApiRates(array $usdRates): array
     {
         if (empty($usdRates)) {
-            Cache::put(self::CACHE_KEY.'_is_fallback', true, self::CACHE_TTL_SECONDS);
-            Cache::put(self::CACHE_KEY.'_updated_at', now()->toDateTimeString(), self::CACHE_TTL_SECONDS);
+            Cache::put(self::CACHE_KEY.'_is_fallback', true, self::FALLBACK_RETRY_TTL_SECONDS);
+            Cache::put(self::CACHE_KEY.'_updated_at', now()->toDateTimeString(), self::FALLBACK_RETRY_TTL_SECONDS);
 
             return $this->fallbackRates();
         }

@@ -9,6 +9,8 @@ use App\Models\User;
 use App\Services\SecurityBanService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 class AdminPanelTest extends TestCase
@@ -326,5 +328,101 @@ class AdminPanelTest extends TestCase
             ->assertSessionHas('success');
 
         $this->assertSame(4, Cache::get('sec_offense:v1:ip:keep_me'));
+    }
+
+    public function test_unverified_admin_is_rejected_with_404_on_stealth_console(): void
+    {
+        $unverifiedAdmin = User::factory()->unverified()->create([
+            'email' => 'unverified.admin@gmail.com',
+        ]);
+        $unverifiedAdmin->forceFill(['is_admin' => true])->save();
+
+        $this->actingAs($unverifiedAdmin)
+            ->withServerVariables(['REMOTE_ADDR' => '198.51.100.245'])
+            ->get(route('admin.index'))
+            ->assertNotFound();
+    }
+
+    public function test_admin_can_issue_temporary_and_device_bans_and_trigger_fx_refresh_and_backup(): void
+    {
+        $admin = User::factory()->create([
+            'email' => self::ADMIN_EMAIL,
+            'email_verified_at' => now(),
+        ]);
+        $admin->forceFill(['is_admin' => true])->save();
+
+        // 1. Temporary IP ban (policy=temporary, hours=12)
+        $tempIp = '203.0.113.190';
+        $this->actingAs($admin)
+            ->withServerVariables(['REMOTE_ADDR' => self::ADMIN_IP])
+            ->post(route('admin.bans.store'), [
+                'type' => SecurityBan::TYPE_IP,
+                'value' => $tempIp,
+                'policy' => 'temporary',
+                'hours' => 12,
+                'reason' => 'Short-term rate abuse',
+            ])
+            ->assertRedirect(route('admin.index').'#security-bans')
+            ->assertSessionHas('success');
+
+        $tempRecord = SecurityBan::where('type', SecurityBan::TYPE_IP)
+            ->where('identifier_label', $tempIp)
+            ->firstOrFail();
+        $this->assertFalse($tempRecord->is_permanent);
+        $this->assertNotNull($tempRecord->banned_until);
+
+        // 2. Device ban (type=device)
+        $deviceId = str_repeat('a', 32);
+        $this->actingAs($admin)
+            ->withServerVariables(['REMOTE_ADDR' => self::ADMIN_IP])
+            ->post(route('admin.bans.store'), [
+                'type' => SecurityBan::TYPE_DEVICE,
+                'value' => $deviceId,
+                'policy' => 'permanent',
+                'reason' => 'Device fingerprint abuse',
+            ])
+            ->assertRedirect(route('admin.index').'#security-bans')
+            ->assertSessionHas('success');
+
+        $this->assertTrue(app(SecurityBanService::class)->isDeviceBanned($deviceId));
+
+        // 3. Admin FX refresh action
+        Http::fake([
+            '*' => Http::response([
+                'result' => 'success',
+                'rates' => ['USD' => 1, 'MYR' => 4.30],
+            ], 200),
+        ]);
+
+        $this->actingAs($admin)
+            ->withServerVariables(['REMOTE_ADDR' => self::ADMIN_IP])
+            ->post(route('admin.fx_refresh'))
+            ->assertRedirect(route('admin.index').'#system-controls')
+            ->assertSessionHas('success');
+
+        // 4. Admin encrypted backup action (clean up created test snapshot cleanly)
+        $backupDir = storage_path('app/backups');
+        $beforeFiles = File::isDirectory($backupDir)
+            ? (File::glob("{$backupDir}/subshield-backup-*.json*") ?: [])
+            : [];
+
+        try {
+            $this->actingAs($admin)
+                ->withServerVariables(['REMOTE_ADDR' => self::ADMIN_IP])
+                ->post(route('admin.backup'))
+                ->assertRedirect(route('admin.index').'#system-controls')
+                ->assertSessionHas('success');
+
+            $afterFiles = File::glob("{$backupDir}/subshield-backup-*.json.enc") ?: [];
+            $newFiles = array_values(array_diff($afterFiles, $beforeFiles));
+            $this->assertNotEmpty($newFiles);
+        } finally {
+            $afterCleanup = File::isDirectory($backupDir)
+                ? (File::glob("{$backupDir}/subshield-backup-*.json*") ?: [])
+                : [];
+            foreach (array_diff($afterCleanup, $beforeFiles) as $createdFile) {
+                File::delete($createdFile);
+            }
+        }
     }
 }

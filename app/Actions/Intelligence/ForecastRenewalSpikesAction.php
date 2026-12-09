@@ -23,12 +23,12 @@ class ForecastRenewalSpikesAction
         }
 
         $horizonStart = now()->startOfMonth();
-        $horizonEnd = $horizonStart->copy()->addMonths(12)->subDay();
+        $horizonEnd = $horizonStart->copy()->addMonthsNoOverflow(12)->subDay();
         /** @var array<string, array{month_key: string, month_label: string, projected_amount: float, has_lumpy_renewal: bool, events: array<int, array{name: string, cycle: string, amount_base: float}>}> $buckets */
         $buckets = [];
 
         for ($i = 0; $i < 12; $i++) {
-            $monthDate = $horizonStart->copy()->addMonths($i);
+            $monthDate = $horizonStart->copy()->addMonthsNoOverflow($i);
             $key = $monthDate->format('Y-m');
             $buckets[$key] = [
                 'month_key' => $key,
@@ -116,10 +116,10 @@ class ForecastRenewalSpikesAction
     {
         return match ($cycle) {
             'weekly' => $date->copy()->addWeek(),
-            'quarterly' => $date->copy()->addMonths(3),
-            'semi_annual' => $date->copy()->addMonths(6),
+            'quarterly' => $date->copy()->addMonthsNoOverflow(3),
+            'semi_annual' => $date->copy()->addMonthsNoOverflow(6),
             'annual' => $date->copy()->addYear(),
-            default => $date->copy()->addMonth(),
+            default => $date->copy()->addMonthNoOverflow(),
         };
     }
 }

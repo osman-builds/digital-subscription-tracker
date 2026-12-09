@@ -54,19 +54,19 @@
         </div>
 
         <nav class="flex-1 space-y-1 overflow-y-auto px-3 py-4" aria-label="Primary sidebar links">
-            <a href="{{ route('dashboard') }}" class="sidebar-nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
+            <a href="{{ route('dashboard') }}" class="sidebar-nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}" @if(request()->routeIs('dashboard')) aria-current="page" @endif>
                 <i class="bi bi-speedometer2 text-base"></i><span>Dashboard</span>
             </a>
-            <a href="{{ route('subscriptions.index') }}" class="sidebar-nav-link {{ request()->routeIs('subscriptions.*') ? 'active' : '' }}">
+            <a href="{{ route('subscriptions.index') }}" class="sidebar-nav-link {{ request()->routeIs('subscriptions.*') ? 'active' : '' }}" @if(request()->routeIs('subscriptions.*')) aria-current="page" @endif>
                 <i class="bi bi-collection text-base"></i><span>Subscriptions</span>
             </a>
-            <a href="{{ route('expenditure.index') }}" class="sidebar-nav-link {{ request()->routeIs('expenditure.*') ? 'active' : '' }}">
+            <a href="{{ route('expenditure.index') }}" class="sidebar-nav-link {{ request()->routeIs('expenditure.*') ? 'active' : '' }}" @if(request()->routeIs('expenditure.*')) aria-current="page" @endif>
                 <i class="bi bi-bar-chart-line text-base"></i><span>Expenditure</span>
             </a>
-            <a href="{{ route('categories.index') }}" class="sidebar-nav-link {{ request()->routeIs('categories.*') ? 'active' : '' }}">
+            <a href="{{ route('categories.index') }}" class="sidebar-nav-link {{ request()->routeIs('categories.*') ? 'active' : '' }}" @if(request()->routeIs('categories.*')) aria-current="page" @endif>
                 <i class="bi bi-tags text-base"></i><span>Categories</span>
             </a>
-            <a href="{{ route('settings.index') }}" class="sidebar-nav-link {{ request()->routeIs('settings.*') ? 'active' : '' }}">
+            <a href="{{ route('settings.index') }}" class="sidebar-nav-link {{ request()->routeIs('settings.*') ? 'active' : '' }}" @if(request()->routeIs('settings.*')) aria-current="page" @endif>
                 <i class="bi bi-gear text-base"></i><span>Settings</span>
             </a>
 
@@ -101,28 +101,28 @@
 
     {{-- ── Mobile Frosted Top Bar (Native PWA — no redundant hamburger menu) ── --}}
     <header class="mobile-topbar fixed inset-x-0 top-0 z-30 border-b border-white/10 md:hidden">
-        <div class="mx-auto flex h-13 max-w-lg items-center justify-between px-3.5">
-            <a href="{{ route('dashboard') }}" class="flex items-center gap-2 text-base font-bold tracking-tight text-white">
-                <img src="/favicon.svg?v=2" width="24" height="24" alt="SubShield">
-                <span>SubShield</span>
+        <div class="mx-auto flex h-13 max-w-lg items-center justify-between gap-2 px-3.5">
+            <a href="{{ route('dashboard') }}" class="flex min-w-0 items-center gap-2 text-base font-bold tracking-tight text-white">
+                <img src="/favicon.svg?v=2" width="24" height="24" alt="SubShield" class="shrink-0">
+                <span class="min-w-0 truncate">SubShield</span>
             </a>
-            <div class="flex items-center gap-1.5">
-                <button id="mobileInstallBtn" type="button" title="Install SubShield App"
-                        class="hidden items-center gap-1 rounded-lg bg-indigo-600 px-2.5 py-1.5 text-xs font-semibold text-white shadow-xs hover:bg-indigo-500 cursor-pointer">
-                    <i class="bi bi-download"></i><span>Install</span>
+            <div class="flex shrink-0 items-center gap-1.5">
+                <button id="mobileInstallBtn" type="button" title="Install SubShield App" aria-label="Install SubShield App"
+                        class="hidden h-10 items-center justify-center gap-1 rounded-xl bg-indigo-600 px-2.5 text-xs font-semibold text-white shadow-xs hover:bg-indigo-500 cursor-pointer">
+                    <i class="bi bi-download"></i><span class="hidden min-[380px]:inline">Install</span>
                 </button>
-                <a href="{{ route('categories.index') }}" title="Categories" aria-label="Categories"
-                   class="flex h-8.5 w-8.5 items-center justify-center rounded-xl border transition {{ request()->routeIs('categories.*') ? 'border-indigo-400/60 bg-indigo-500/25 text-white' : 'border-white/15 bg-white/8 text-slate-100 hover:bg-white/15' }}">
+                <a href="{{ route('categories.index') }}" title="Categories" aria-label="Categories" @if(request()->routeIs('categories.*')) aria-current="page" @endif
+                   class="flex h-10 w-10 items-center justify-center rounded-xl border transition {{ request()->routeIs('categories.*') ? 'border-indigo-400/60 bg-indigo-500/25 text-white' : 'border-white/15 bg-white/8 text-slate-100 hover:bg-white/15' }}">
                     <i class="bi bi-tags text-sm"></i>
                 </a>
                 <button id="mobileDarkToggle" type="button" title="Toggle dark/light mode" aria-label="Toggle dark/light mode"
-                        class="flex h-8.5 w-8.5 items-center justify-center rounded-xl border border-white/15 bg-white/8 text-slate-100 transition hover:bg-white/15 cursor-pointer">
+                        class="flex h-10 w-10 items-center justify-center rounded-xl border border-white/15 bg-white/8 text-slate-100 transition hover:bg-white/15 cursor-pointer">
                     <i class="bi bi-moon-stars-fill text-sm" id="mobileDarkIcon"></i>
                 </button>
                 <form method="POST" action="{{ route('logout') }}" class="m-0">
                     @csrf
                     <button type="submit" title="{{ auth()->user()->isSandbox() ? 'Exit Demo' : 'Logout' }}" aria-label="{{ auth()->user()->isSandbox() ? 'Exit Demo' : 'Logout' }}"
-                            class="flex h-8.5 w-8.5 items-center justify-center rounded-xl border border-white/15 bg-white/8 text-slate-100 transition hover:bg-white/15 cursor-pointer">
+                            class="flex h-10 w-10 items-center justify-center rounded-xl border border-white/15 bg-white/8 text-slate-100 transition hover:bg-white/15 cursor-pointer">
                         <i class="bi bi-box-arrow-right text-sm"></i>
                     </button>
                 </form>
@@ -131,7 +131,7 @@
     </header>
 
     {{-- ── Main Content Workspace ───────────────────────────────────── --}}
-    <main id="main-content" class="min-w-0 flex-1 px-3.5 pt-3 pb-24 md:ml-60 md:px-7 md:py-7">
+    <main id="main-content" class="min-w-0 flex-1 px-3.5 pt-3 pb-32 md:ml-60 md:px-7 md:pt-7 md:pb-24">
         <div class="mobile-topbar-spacer md:hidden"></div>
 
         <output id="pwaOfflineBanner" x-show="isOffline" x-cloak aria-live="polite"
@@ -206,15 +206,15 @@
 </div>
 
 {{-- ── PWA Install Guide Modal (Semantic <dialog> + CSP-Safe Alpine) ── --}}
-<dialog id="appInstallGuideModal" x-show="installGuideOpen" x-cloak open aria-modal="true" aria-labelledby="appInstallGuideLabel"
+<dialog id="appInstallGuideModal" x-show="installGuideOpen" x-cloak @keydown.escape.window="closeInstallGuide" open aria-modal="true" aria-labelledby="appInstallGuideLabel"
         class="fixed inset-0 z-50 m-0 flex h-dvh max-h-none w-screen max-w-none items-center justify-center border-0 bg-transparent p-4">
-    <button type="button" @click="closeInstallGuide" aria-label="Close install guide"
+    <button type="button" @click="closeInstallGuide" data-modal-backdrop aria-label="Close install guide"
             class="fixed inset-0 h-full w-full cursor-default border-0 bg-slate-950/70 backdrop-blur-xs"></button>
     <div class="relative z-10 w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl dark:border-slate-700 dark:bg-[#131a29]">
         <div class="mb-3 flex items-center justify-between">
-            <h6 id="appInstallGuideLabel" class="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
+            <h2 id="appInstallGuideLabel" class="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
                 <i class="bi bi-phone text-indigo-500"></i><span>Install SubShield App</span>
-            </h6>
+            </h2>
             <button type="button" @click="closeInstallGuide" aria-label="Close" class="rounded-lg p-1 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
                 <i class="bi bi-x-lg text-xs"></i>
             </button>
@@ -242,24 +242,24 @@
 {{-- ── Native Mobile Bottom Tab Bar (Centered & Evenly Proportioned) ── --}}
 <nav class="mobile-bottom-nav fixed inset-x-0 bottom-0 z-30 border-t border-slate-200/80 bg-white/95 shadow-[0_-4px_20px_rgba(15,23,42,0.08)] md:hidden dark:border-white/10 dark:bg-[#0d1117]/95 dark:shadow-[0_-6px_24px_rgba(0,0,0,0.45)]" aria-label="Bottom app navigation">
     <div class="mx-auto flex w-full max-w-sm items-center justify-evenly gap-1 px-2">
-        <a href="{{ route('dashboard') }}" class="flex min-h-[44px] w-16 flex-col items-center justify-center gap-0.5 rounded-xl py-1 text-[10px] font-semibold transition active:scale-95 {{ request()->routeIs('dashboard') ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-500 dark:text-slate-400' }}">
+        <a href="{{ route('dashboard') }}" @if(request()->routeIs('dashboard')) aria-current="page" @endif class="flex min-h-[44px] w-16 flex-col items-center justify-center gap-0.5 rounded-xl py-1 text-[10px] font-semibold transition active:scale-95 {{ request()->routeIs('dashboard') ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-500 dark:text-slate-400' }}">
             <i class="bi bi-speedometer2 text-[17px] leading-none"></i>
             <span>Home</span>
         </a>
-        <a href="{{ route('subscriptions.index') }}" class="flex min-h-[44px] w-16 flex-col items-center justify-center gap-0.5 rounded-xl py-1 text-[10px] font-semibold transition active:scale-95 {{ request()->routeIs('subscriptions.index', 'subscriptions.show', 'subscriptions.edit') ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-500 dark:text-slate-400' }}">
+        <a href="{{ route('subscriptions.index') }}" @if(request()->routeIs('subscriptions.index', 'subscriptions.show', 'subscriptions.edit')) aria-current="page" @endif class="flex min-h-[44px] w-16 flex-col items-center justify-center gap-0.5 rounded-xl py-1 text-[10px] font-semibold transition active:scale-95 {{ request()->routeIs('subscriptions.index', 'subscriptions.show', 'subscriptions.edit') ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-500 dark:text-slate-400' }}">
             <i class="bi bi-collection text-[17px] leading-none"></i>
             <span>Subs</span>
         </a>
-        <a href="{{ route('subscriptions.create') }}" class="flex min-h-[44px] w-16 items-center justify-center" aria-label="Add Subscription">
+        <a href="{{ route('subscriptions.create') }}" @if(request()->routeIs('subscriptions.create')) aria-current="page" @endif class="flex min-h-[44px] w-16 items-center justify-center" aria-label="Add Subscription">
             <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-indigo-600 text-lg text-white shadow-md shadow-indigo-500/35 transition active:scale-90">
                 <i class="bi bi-plus-lg"></i>
             </span>
         </a>
-        <a href="{{ route('expenditure.index') }}" class="flex min-h-[44px] w-16 flex-col items-center justify-center gap-0.5 rounded-xl py-1 text-[10px] font-semibold transition active:scale-95 {{ request()->routeIs('expenditure.*') ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-500 dark:text-slate-400' }}">
+        <a href="{{ route('expenditure.index') }}" @if(request()->routeIs('expenditure.*')) aria-current="page" @endif class="flex min-h-[44px] w-16 flex-col items-center justify-center gap-0.5 rounded-xl py-1 text-[10px] font-semibold transition active:scale-95 {{ request()->routeIs('expenditure.*') ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-500 dark:text-slate-400' }}">
             <i class="bi bi-bar-chart-line text-[17px] leading-none"></i>
             <span>Spend</span>
         </a>
-        <a href="{{ route('settings.index') }}" class="flex min-h-[44px] w-16 flex-col items-center justify-center gap-0.5 rounded-xl py-1 text-[10px] font-semibold transition active:scale-95 {{ request()->routeIs('settings.*') ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-500 dark:text-slate-400' }}">
+        <a href="{{ route('settings.index') }}" @if(request()->routeIs('settings.*')) aria-current="page" @endif class="flex min-h-[44px] w-16 flex-col items-center justify-center gap-0.5 rounded-xl py-1 text-[10px] font-semibold transition active:scale-95 {{ request()->routeIs('settings.*') ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-500 dark:text-slate-400' }}">
             <i class="bi bi-gear text-[17px] leading-none"></i>
             <span>Settings</span>
         </a>
@@ -282,7 +282,9 @@
 
         ['darkIcon', 'mobileDarkIcon'].forEach(function (id) {
             var el = document.getElementById(id);
-            if (el) el.className = dark ? 'bi bi-sun-fill' : 'bi bi-moon-stars-fill';
+            if (!el) return;
+            var base = dark ? 'bi bi-sun-fill' : 'bi bi-moon-stars-fill';
+            el.className = id === 'mobileDarkIcon' ? (base + ' text-sm') : base;
         });
         var lbl = document.getElementById('darkLabel');
         if (lbl) lbl.textContent = dark ? 'Light mode' : 'Dark mode';

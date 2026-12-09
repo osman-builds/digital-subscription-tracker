@@ -300,7 +300,7 @@ class ReportExportService
             'Content-Type' => 'text/csv; charset=UTF-8',
             'Content-Disposition' => "attachment; filename=\"{$filename}\"",
             'Pragma' => 'no-cache',
-            'Cache-Control' => 'must-revalidate, post-check=0, pre-check=0',
+            'Cache-Control' => 'no-store, no-cache, must-revalidate, private',
             'Expires' => '0',
         ];
     }

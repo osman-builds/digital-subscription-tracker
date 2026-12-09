@@ -327,14 +327,22 @@ class BotDefenseService
     {
         $allowedHostnames = (array) config('services.turnstile.hostnames', []);
         if ($allowedHostnames === []) {
-            return true;
+            if (app()->environment('testing') && $hostname === '') {
+                return true;
+            }
+
+            $appHost = parse_url((string) config('app.url', ''), PHP_URL_HOST);
+            if (is_string($appHost) && $appHost !== '') {
+                $allowedHostnames = [$appHost];
+            }
         }
 
-        if (app()->environment('local')) {
+        if (app()->environment(['local', 'testing'])) {
             $allowedHostnames = array_merge($allowedHostnames, ['localhost', '127.0.0.1']);
         }
 
-        return in_array(strtolower($hostname), array_map('strtolower', $allowedHostnames), true);
+        return $allowedHostnames !== []
+            && in_array(strtolower($hostname), array_map('strtolower', $allowedHostnames), true);
     }
 
     public function matchesExpectedAction(string $actualAction, ?string $expectedAction): bool

@@ -109,6 +109,7 @@ class SettingsController extends Controller
         }
 
         $validated = $request->validated();
+        unset($validated['current_password']);
 
         $user->fill($validated);
 
