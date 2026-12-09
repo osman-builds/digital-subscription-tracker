@@ -39,9 +39,9 @@
         </div>
 
         @if(session('status') && session('status') !== 'verification-link-sent')
-            <div role="status" class="mb-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2.5 text-xs font-medium text-emerald-700">
+            <output class="mb-4 block rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2.5 text-xs font-medium text-emerald-700">
                 {{ session('status') }}
-            </div>
+            </output>
         @endif
 
         @if($errors->any())

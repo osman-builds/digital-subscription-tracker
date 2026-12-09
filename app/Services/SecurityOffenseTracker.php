@@ -39,7 +39,7 @@ class SecurityOffenseTracker
         return $this->incrementCounters($request, self::FLOOD_PREFIX, 1, $ttlSeconds);
     }
 
-    public function resolveOffendingUser(Request $request, string $ip, ?string $deviceId): ?User
+    public function resolveOffendingUser(Request $request, ?string $deviceId): ?User
     {
         $user = $request->user();
         if ($user instanceof User) {

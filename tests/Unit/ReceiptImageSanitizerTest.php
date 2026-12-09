@@ -10,17 +10,21 @@ use Tests\TestCase;
 
 class ReceiptImageSanitizerTest extends TestCase
 {
+    private const GD_SKIP_MESSAGE = 'GD extension is required for image sanitization tests.';
+
+    private const PNG_MIME = 'image/png';
+
     public function test_it_reencodes_small_png_as_clean_png_and_strips_harmless_trailing_bytes(): void
     {
         if (! function_exists('imagecreatetruecolor')) {
-            $this->markTestSkipped('GD extension is required for image sanitization tests.');
+            $this->markTestSkipped(self::GD_SKIP_MESSAGE);
         }
 
         $rawPng = $this->makePngBytes(32, 32).'TRAILING_METADATA_MARKER_XYZ';
 
-        [$cleanMime, $cleanBytes] = ReceiptImageSanitizer::sanitize($rawPng, 'image/png');
+        [$cleanMime, $cleanBytes] = ReceiptImageSanitizer::sanitize($rawPng, self::PNG_MIME);
 
-        $this->assertSame('image/png', $cleanMime);
+        $this->assertSame(self::PNG_MIME, $cleanMime);
         $this->assertStringNotContainsString('TRAILING_METADATA_MARKER_XYZ', $cleanBytes);
 
         $info = getimagesizefromstring($cleanBytes);
@@ -32,12 +36,12 @@ class ReceiptImageSanitizerTest extends TestCase
     public function test_it_reencodes_images_larger_than_128px_as_jpeg(): void
     {
         if (! function_exists('imagecreatetruecolor')) {
-            $this->markTestSkipped('GD extension is required for image sanitization tests.');
+            $this->markTestSkipped(self::GD_SKIP_MESSAGE);
         }
 
         $rawPng = $this->makePngBytes(240, 180);
 
-        [$cleanMime, $cleanBytes] = ReceiptImageSanitizer::sanitize($rawPng, 'image/png');
+        [$cleanMime, $cleanBytes] = ReceiptImageSanitizer::sanitize($rawPng, self::PNG_MIME);
 
         $this->assertSame('image/jpeg', $cleanMime);
 
@@ -50,12 +54,12 @@ class ReceiptImageSanitizerTest extends TestCase
     public function test_it_downscales_images_exceeding_max_scaled_dimension(): void
     {
         if (! function_exists('imagecreatetruecolor')) {
-            $this->markTestSkipped('GD extension is required for image sanitization tests.');
+            $this->markTestSkipped(self::GD_SKIP_MESSAGE);
         }
 
         $rawPng = $this->makePngBytes(2400, 1200);
 
-        [$cleanMime, $cleanBytes] = ReceiptImageSanitizer::sanitize($rawPng, 'image/png');
+        [$cleanMime, $cleanBytes] = ReceiptImageSanitizer::sanitize($rawPng, self::PNG_MIME);
 
         $this->assertSame('image/jpeg', $cleanMime);
 
@@ -71,7 +75,7 @@ class ReceiptImageSanitizerTest extends TestCase
         $tooWidePng = $this->makePngHeaderBytes(4100, 10);
 
         try {
-            ReceiptImageSanitizer::sanitize($tooWidePng, 'image/png');
+            ReceiptImageSanitizer::sanitize($tooWidePng, self::PNG_MIME);
             $this->fail('Expected ValidationException for oversized image dimension.');
         } catch (ValidationException $e) {
             $this->assertArrayHasKey('receipt', $e->errors());
@@ -81,7 +85,7 @@ class ReceiptImageSanitizerTest extends TestCase
         $tooManyPixelsPng = $this->makePngHeaderBytes(3500, 3500);
 
         try {
-            ReceiptImageSanitizer::sanitize($tooManyPixelsPng, 'image/png');
+            ReceiptImageSanitizer::sanitize($tooManyPixelsPng, self::PNG_MIME);
             $this->fail('Expected ValidationException for oversized megapixel count.');
         } catch (ValidationException $e) {
             $this->assertArrayHasKey('receipt', $e->errors());
@@ -91,7 +95,7 @@ class ReceiptImageSanitizerTest extends TestCase
     public function test_it_rejects_corrupted_image_bytes(): void
     {
         try {
-            ReceiptImageSanitizer::sanitize('corrupted-not-a-real-image-stream', 'image/png');
+            ReceiptImageSanitizer::sanitize('corrupted-not-a-real-image-stream', self::PNG_MIME);
             $this->fail('Expected ValidationException for corrupted image bytes.');
         } catch (ValidationException $e) {
             $this->assertArrayHasKey('receipt', $e->errors());
@@ -101,13 +105,13 @@ class ReceiptImageSanitizerTest extends TestCase
     public function test_it_rejects_embedded_command_and_prompt_injection_markers(): void
     {
         if (! function_exists('imagecreatetruecolor')) {
-            $this->markTestSkipped('GD extension is required for image sanitization tests.');
+            $this->markTestSkipped(self::GD_SKIP_MESSAGE);
         }
 
         $polyglot = $this->makePngBytes(16, 16).'<'.'?php shell_exec("id"); ?'.'>';
 
         try {
-            ReceiptImageSanitizer::sanitize($polyglot, 'image/png');
+            ReceiptImageSanitizer::sanitize($polyglot, self::PNG_MIME);
             $this->fail('Expected ValidationException for embedded command markers.');
         } catch (ValidationException $e) {
             $this->assertArrayHasKey('receipt', $e->errors());

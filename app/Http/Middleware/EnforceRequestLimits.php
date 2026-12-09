@@ -116,38 +116,32 @@ class EnforceRequestLimits
     private function checkAbusiveClient(Request $request): ?Response
     {
         $ip = (string) $request->ip();
+        $result = null;
 
         if ($this->botDefense->isIpJailed($ip)) {
             $escalated = $this->recordJailedContinuation($request);
-
-            return $escalated
+            $result = $escalated
                 ? $this->reject($request, self::MSG_PERMANENTLY_RESTRICTED, 403)
                 : $this->reject($request, 'Access temporarily restricted due to suspicious automated activity.', 429);
-        }
-
-        if ($this->botDefense->isOffensiveScanner($request)) {
+        } elseif ($this->botDefense->isOffensiveScanner($request)) {
             $this->botDefense->recordViolation($ip);
             $banned = $this->bans->recordMaliciousOffense($request, 'Automated vulnerability scanner or load-testing traffic');
-
-            return $this->reject(
+            $result = $this->reject(
                 $request,
                 $banned
                     ? self::MSG_PERMANENTLY_RESTRICTED
                     : 'Forbidden: Automated scanner or load-testing traffic is not permitted.',
                 403
             );
-        }
-
-        if ($this->botDefense->isBreakInProbe($request)) {
+        } elseif ($this->botDefense->isBreakInProbe($request)) {
             $this->botDefense->recordViolation($ip);
             $banned = $this->bans->recordMaliciousOffense($request, 'Repeated hacking, exploit, or admin break-in probing', 2);
-
-            return $banned
+            $result = $banned
                 ? $this->reject($request, self::MSG_PERMANENTLY_RESTRICTED, 403)
                 : $this->reject($request, 'Not Found', 404);
         }
 
-        return null;
+        return $result;
     }
 
     private function recordJailedContinuation(Request $request): bool

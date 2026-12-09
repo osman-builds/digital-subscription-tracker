@@ -28,6 +28,8 @@ class ReceiptScannerTest extends TestCase
 
     private const VISION_FALLBACK = 'qwen/qwen3.8-27b-backup';
 
+    private const CF_GEMMA_MODEL = '@cf/google/gemma-4-26b-a4b-it';
+
     private const JSON_MIME = 'application/json';
 
     private const SCAN_ROUTE = 'subscriptions.scan_receipt';
@@ -579,7 +581,7 @@ class ReceiptScannerTest extends TestCase
     {
         config()->set('services.cloudflare_ai.account_id', 'cf_acc_test_123');
         config()->set('services.cloudflare_ai.api_token', 'cf_tok_test_secret');
-        config()->set('services.cloudflare_ai.vision_model', '@cf/google/gemma-4-26b-a4b-it');
+        config()->set('services.cloudflare_ai.vision_model', self::CF_GEMMA_MODEL);
         config()->set('services.cloudflare_ai.vision_fallback_model', '@cf/meta/llama-4-scout-17b-16e-instruct');
 
         $user = User::factory()->create(['email' => self::VERIFIED_EMAIL]);
@@ -641,7 +643,7 @@ class ReceiptScannerTest extends TestCase
             ->assertJson([
                 'input_type' => 'image',
                 'input_source' => 'ai_image',
-                'model_used' => '@cf/google/gemma-4-26b-a4b-it',
+                'model_used' => self::CF_GEMMA_MODEL,
                 'extracted' => [
                     'name' => 'Netflix',
                     'amount' => '55.00',
@@ -660,7 +662,7 @@ class ReceiptScannerTest extends TestCase
             ->assertJson([
                 'input_type' => 'pdf',
                 'input_source' => 'ai_pdf',
-                'model_used' => '@cf/google/gemma-4-26b-a4b-it',
+                'model_used' => self::CF_GEMMA_MODEL,
                 'extracted' => [
                     'name' => 'Spotify',
                     'amount' => '15.90',
@@ -761,7 +763,7 @@ class ReceiptScannerTest extends TestCase
         config()->set('services.cloudflare_ai.account_id', self::CF_ACCOUNT_ID);
         config()->set('services.cloudflare_ai.api_token', self::CF_API_TOKEN);
         config()->set('services.cloudflare_ai.vision_model', '@cf/meta/llama-4-scout-17b-16e-instruct');
-        config()->set('services.cloudflare_ai.vision_fallback_model', '@cf/google/gemma-4-26b-a4b-it');
+        config()->set('services.cloudflare_ai.vision_fallback_model', self::CF_GEMMA_MODEL);
         config()->set(self::GROQ_KEY_CONFIG, '');
 
         $user = User::factory()->create(['email' => self::VERIFIED_EMAIL]);
@@ -789,7 +791,7 @@ class ReceiptScannerTest extends TestCase
             ->post(route(self::SCAN_ROUTE), ['receipt' => $imgFile], ['Accept' => self::JSON_MIME])
             ->assertOk()
             ->assertJson([
-                'model_used' => '@cf/google/gemma-4-26b-a4b-it',
+                'model_used' => self::CF_GEMMA_MODEL,
                 'extracted' => [
                     'name' => 'Linear',
                     'amount' => '14.00',

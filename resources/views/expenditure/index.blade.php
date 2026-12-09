@@ -102,7 +102,7 @@
         </div>
         <div class="p-5">
             <div class="relative h-[260px] w-full">
-                <canvas id="monthlyChart" role="img" aria-label="Monthly subscription spending bar chart for {{ $year }}"></canvas>
+                <canvas id="monthlyChart" aria-label="Monthly subscription spending bar chart for {{ $year }}"></canvas>
             </div>
         </div>
     </div>
@@ -116,7 +116,7 @@
         <div class="flex flex-1 items-center justify-center p-5">
             @if($categoryBreakdown->isNotEmpty())
                 <div class="relative mx-auto w-full max-w-[260px]">
-                    <canvas id="categoryChart" class="max-h-[240px]" role="img" aria-label="Yearly subscription spending by category doughnut chart"></canvas>
+                    <canvas id="categoryChart" class="max-h-[240px]" aria-label="Yearly subscription spending by category doughnut chart"></canvas>
                 </div>
             @else
                 <p class="text-xs text-slate-400">No data</p>

@@ -13,6 +13,8 @@ class SubscriptionTest extends TestCase
 {
     use RefreshDatabase;
 
+    private const OWNER_PRIVATE_SERVICE = 'Owner Private Service';
+
     private const NETFLIX_PREMIUM = 'Netflix Premium';
 
     private const NETFLIX_URL = 'https://netflix.com';
@@ -230,7 +232,7 @@ class SubscriptionTest extends TestCase
 
         $sub = Subscription::create([
             'user_id' => $owner->id,
-            'name' => 'Owner Private Service',
+            'name' => self::OWNER_PRIVATE_SERVICE,
             'amount' => '29.00',
             'currency' => 'MYR',
             'amount_myr' => '29.00',
@@ -253,13 +255,13 @@ class SubscriptionTest extends TestCase
             'next_billing_date' => $sub->next_billing_date->toDateString(),
         ])->assertForbidden();
         $this->actingAs($intruder)->delete(route('subscriptions.destroy', $sub))->assertForbidden();
-        $this->assertDatabaseHas('subscriptions', ['id' => $sub->id, 'name' => 'Owner Private Service']);
+        $this->assertDatabaseHas('subscriptions', ['id' => $sub->id, 'name' => self::OWNER_PRIVATE_SERVICE]);
 
         // Owner happy-path edit view and destroy
         $this->actingAs($owner)
             ->get(route('subscriptions.edit', $sub))
             ->assertOk()
-            ->assertSee('Owner Private Service');
+            ->assertSee(self::OWNER_PRIVATE_SERVICE);
 
         $this->actingAs($owner)
             ->delete(route('subscriptions.destroy', $sub))

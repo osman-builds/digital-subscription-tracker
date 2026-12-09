@@ -159,6 +159,13 @@ document.addEventListener('keydown', (event) => {
     }
 });
 
+document.addEventListener('change', (event) => {
+    const target = event.target;
+    if (target instanceof HTMLInputElement && target.getAttribute('role') === 'switch') {
+        target.setAttribute('aria-checked', target.checked ? 'true' : 'false');
+    }
+});
+
 // ── Snappy Navigation: Universal Link Prefetcher + Instant Top Progress Bar ──
 (function initSnappyNavigation() {
     const prefetched = new Set();

@@ -64,19 +64,35 @@ class ResilientAiProvider implements AiProviderInterface
     public function extractReceipt(string $mime, string $base64, string $prompt): array
     {
         if ($mime === self::PDF_MIME) {
-            if (! $this->cloudflare->isConfigured()) {
-                throw ValidationException::withMessages([
-                    'receipt' => 'PDF invoice scanning requires Cloudflare Workers AI to be configured. Please upload a JPG, PNG, or WebP screenshot instead.',
-                ]);
-            }
-
-            return $this->cloudflare->extractReceipt($mime, $base64, $prompt);
+            return $this->extractPdfReceipt($base64, $prompt);
         }
 
         if (! $this->cloudflare->isConfigured()) {
             return $this->groq->extractReceipt($mime, $base64, $prompt);
         }
 
+        return $this->extractImageWithFailover($mime, $base64, $prompt);
+    }
+
+    /**
+     * @return array{model: string, data: array<string, mixed>}
+     */
+    private function extractPdfReceipt(string $base64, string $prompt): array
+    {
+        if (! $this->cloudflare->isConfigured()) {
+            throw ValidationException::withMessages([
+                'receipt' => 'PDF invoice scanning requires Cloudflare Workers AI to be configured. Please upload a JPG, PNG, or WebP screenshot instead.',
+            ]);
+        }
+
+        return $this->cloudflare->extractReceipt(self::PDF_MIME, $base64, $prompt);
+    }
+
+    /**
+     * @return array{model: string, data: array<string, mixed>}
+     */
+    private function extractImageWithFailover(string $mime, string $base64, string $prompt): array
+    {
         try {
             return $this->cloudflare->extractReceipt($mime, $base64, $prompt);
         } catch (ValidationException $e) {

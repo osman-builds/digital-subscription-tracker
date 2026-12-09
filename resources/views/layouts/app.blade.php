@@ -107,13 +107,13 @@
                 <span class="min-w-0 truncate">SubShield</span>
             </a>
             <div class="flex shrink-0 items-center gap-1.5">
-                <button id="mobileInstallBtn" type="button" title="Install SubShield App" aria-label="Install SubShield App"
+                <button id="mobileInstallBtn" type="button" title="Install SubShield App"
                         class="hidden h-10 items-center justify-center gap-1 rounded-xl bg-indigo-600 px-2.5 text-xs font-semibold text-white shadow-xs hover:bg-indigo-500 cursor-pointer">
-                    <i class="bi bi-download"></i><span class="hidden min-[380px]:inline">Install</span>
+                    <i class="bi bi-download" aria-hidden="true"></i><span class="sr-only min-[380px]:not-sr-only">Install</span>
                 </button>
-                <a href="{{ route('categories.index') }}" title="Categories" aria-label="Categories" @if(request()->routeIs('categories.*')) aria-current="page" @endif
+                <a href="{{ route('categories.index') }}" title="Categories" {{ request()->routeIs('categories.*') ? 'aria-current=page' : '' }}
                    class="flex h-10 w-10 items-center justify-center rounded-xl border transition {{ request()->routeIs('categories.*') ? 'border-indigo-400/60 bg-indigo-500/25 text-white' : 'border-white/15 bg-white/8 text-slate-100 hover:bg-white/15' }}">
-                    <i class="bi bi-tags text-sm"></i>
+                    <i class="bi bi-tags text-sm" aria-hidden="true"></i><span class="sr-only">Categories</span>
                 </a>
                 <button id="mobileDarkToggle" type="button" title="Toggle dark/light mode" aria-label="Toggle dark/light mode"
                         class="flex h-10 w-10 items-center justify-center rounded-xl border border-white/15 bg-white/8 text-slate-100 transition hover:bg-white/15 cursor-pointer">

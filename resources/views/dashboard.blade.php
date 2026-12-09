@@ -88,7 +88,7 @@
         <div class="flex flex-1 items-center justify-center p-5">
             @if($categoryBreakdown->isNotEmpty())
                 <div class="relative mx-auto w-full max-w-[260px]">
-                    <canvas id="categoryChart" class="max-h-[230px]" role="img" aria-label="Monthly subscription spending by category doughnut chart"></canvas>
+                    <canvas id="categoryChart" class="max-h-[230px]" aria-label="Monthly subscription spending by category doughnut chart"></canvas>
                 </div>
             @else
                 <p class="py-6 text-center text-xs text-slate-400">No data yet</p>

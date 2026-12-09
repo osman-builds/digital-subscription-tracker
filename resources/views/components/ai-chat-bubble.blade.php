@@ -34,7 +34,7 @@
     </button>
 
     {{-- Chat Window Pane --}}
-    <div id="ssAiWindow" class="ss-ai-window" style="display: none;" role="dialog" aria-label="{{ $title }}">
+    <dialog id="ssAiWindow" class="ss-ai-window" style="display: none;" aria-label="{{ $title }}">
         {{-- Header --}}
         <div class="ss-ai-header">
             <div class="flex items-center gap-2">
@@ -105,7 +105,7 @@
                 </div>
             </form>
         </div>
-    </div>
+    </dialog>
 </div>
 
 <style>
@@ -194,8 +194,13 @@
 /* Chat Window Frame */
 .ss-ai-window {
     position: absolute;
+    top: auto;
+    left: auto;
     bottom: 72px;
     right: 0;
+    margin: 0;
+    padding: 0;
+    color: inherit;
     width: 380px;
     height: 520px;
     max-height: calc(100vh - 120px);
@@ -564,6 +569,7 @@
         if (isOpen) {
             var a11yDetails = document.getElementById('a11yWidgetDetails');
             if (a11yDetails) a11yDetails.removeAttribute('open');
+            windowPane.setAttribute('open', '');
             windowPane.style.display = 'flex';
             bubbleIcon.className = 'bi bi-x-lg ss-ai-bubble-icon';
             if (bubbleDot) bubbleDot.style.display = 'none';
@@ -576,6 +582,7 @@
                 messagesBox.scrollTop = 0;
             }
         } else {
+            windowPane.removeAttribute('open');
             windowPane.style.display = 'none';
             bubbleIcon.className = 'bi bi-stars ss-ai-bubble-icon';
         }

@@ -38,6 +38,7 @@
                         <div class="rounded-xl border border-slate-200/80 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-900/60">
                             <label for="darkModeToggle" class="inline-flex items-center gap-2.5 text-sm font-semibold text-slate-800 dark:text-slate-100 cursor-pointer">
                                 <input type="checkbox" role="switch" id="darkModeToggle"
+                                       aria-checked="{{ $settings->dark_mode ? 'true' : 'false' }}"
                                        {{ $settings->dark_mode ? 'checked' : '' }}
                                        class="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
                                 <span id="darkModeLabel">{{ $settings->dark_mode ? 'Dark' : 'Light' }} mode</span>
@@ -83,6 +84,7 @@
                     <div class="space-y-2.5">
                         <label for="alert7" class="flex items-start gap-3 rounded-xl border border-slate-200/80 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-900/50 cursor-pointer">
                             <input type="checkbox" role="switch" name="alert_7_days" id="alert7" value="1"
+                                   aria-checked="{{ $settings->alert_7_days ? 'true' : 'false' }}"
                                    {{ $settings->alert_7_days ? 'checked' : '' }}
                                    {{ auth()->user()->isSandbox() ? 'disabled' : '' }}
                                    class="mt-0.5 h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
@@ -94,6 +96,7 @@
 
                         <label for="alert3" class="flex items-start gap-3 rounded-xl border border-slate-200/80 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-900/50 cursor-pointer">
                             <input type="checkbox" role="switch" name="alert_3_days" id="alert3" value="1"
+                                   aria-checked="{{ $settings->alert_3_days ? 'true' : 'false' }}"
                                    {{ $settings->alert_3_days ? 'checked' : '' }}
                                    {{ auth()->user()->isSandbox() ? 'disabled' : '' }}
                                    class="mt-0.5 h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">

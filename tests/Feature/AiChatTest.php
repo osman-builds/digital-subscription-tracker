@@ -31,6 +31,10 @@ class AiChatTest extends TestCase
 
     private const CF_CHAT_URL = '*api.cloudflare.com/*/ai/v1/chat/completions';
 
+    private const CF_CHAT_MODEL = '@cf/meta/llama-4-scout-17b-16e-instruct';
+
+    private const CF_FALLBACK_MODEL = '@cf/google/gemma-4-26b-a4b-it';
+
     private const GROQ_API_URL = '*api.groq.com/*';
 
     protected function setUp(): void
@@ -377,8 +381,8 @@ class AiChatTest extends TestCase
     {
         config()->set('services.cloudflare_ai.account_id', self::CF_ACCOUNT_ID);
         config()->set('services.cloudflare_ai.api_token', self::CF_API_TOKEN);
-        config()->set('services.cloudflare_ai.chat_model', '@cf/meta/llama-4-scout-17b-16e-instruct');
-        config()->set('services.cloudflare_ai.chat_fallback_model', '@cf/google/gemma-4-26b-a4b-it');
+        config()->set('services.cloudflare_ai.chat_model', self::CF_CHAT_MODEL);
+        config()->set('services.cloudflare_ai.chat_fallback_model', self::CF_FALLBACK_MODEL);
         config()->set('services.groq.key', '');
 
         $modelsTried = [];
@@ -388,25 +392,18 @@ class AiChatTest extends TestCase
                 $body = json_decode($request->body(), true);
                 $modelsTried[] = $body['model'] ?? '';
 
-                if (count($modelsTried) === 1) {
-                    return Http::response(['errors' => [['message' => 'Rate limit exceeded']]], 429);
-                }
-
-                if (count($modelsTried) === 2) {
-                    return Http::response([
+                return match (count($modelsTried)) {
+                    1 => Http::response(['errors' => [['message' => 'Rate limit exceeded']]], 429),
+                    2 => Http::response([
                         'choices' => [['message' => ['content' => 'SubShield tracks all recurring bills with zero bank logins.']]],
-                    ], 200);
-                }
-
-                if (count($modelsTried) === 3) {
-                    return Http::response([
+                    ], 200),
+                    3 => Http::response([
                         'choices' => [['message' => ['content' => '   ']]],
-                    ], 200);
-                }
-
-                return Http::response([
-                    'choices' => [['message' => ['content' => 'SubShield exports clean CSV and A4 PDF financial reports.']]],
-                ], 200);
+                    ], 200),
+                    default => Http::response([
+                        'choices' => [['message' => ['content' => 'SubShield exports clean CSV and A4 PDF financial reports.']]],
+                    ], 200),
+                };
             },
         ]);
 
@@ -425,10 +422,10 @@ class AiChatTest extends TestCase
         $this->assertStringContainsString('CSV and A4 PDF', (string) $res2->json('reply'));
 
         $this->assertSame([
-            '@cf/meta/llama-4-scout-17b-16e-instruct',
-            '@cf/google/gemma-4-26b-a4b-it',
-            '@cf/meta/llama-4-scout-17b-16e-instruct',
-            '@cf/google/gemma-4-26b-a4b-it',
+            self::CF_CHAT_MODEL,
+            self::CF_FALLBACK_MODEL,
+            self::CF_CHAT_MODEL,
+            self::CF_FALLBACK_MODEL,
         ], $modelsTried);
     }
 
@@ -436,8 +433,8 @@ class AiChatTest extends TestCase
     {
         config()->set('services.cloudflare_ai.account_id', self::CF_ACCOUNT_ID);
         config()->set('services.cloudflare_ai.api_token', self::CF_API_TOKEN);
-        config()->set('services.cloudflare_ai.chat_model', '@cf/meta/llama-4-scout-17b-16e-instruct');
-        config()->set('services.cloudflare_ai.chat_fallback_model', '@cf/google/gemma-4-26b-a4b-it');
+        config()->set('services.cloudflare_ai.chat_model', self::CF_CHAT_MODEL);
+        config()->set('services.cloudflare_ai.chat_fallback_model', self::CF_FALLBACK_MODEL);
         config()->set('services.groq.key', self::FAKE_KEY);
 
         Http::fake([

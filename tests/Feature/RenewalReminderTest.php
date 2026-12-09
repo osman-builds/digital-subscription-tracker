@@ -10,12 +10,14 @@ use App\Services\SecurityBanService;
 use Illuminate\Contracts\Notifications\Dispatcher;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
-use RuntimeException;
+use Tests\Fixtures\SimulatedServerException;
 use Tests\TestCase;
 
 class RenewalReminderTest extends TestCase
 {
     use RefreshDatabase;
+
+    private const REMIND_3D_CMD = 'subscriptions:remind --days=3';
 
     public function test_renewal_notification_dynamically_formats_in_user_preferred_base_currency(): void
     {
@@ -117,7 +119,7 @@ class RenewalReminderTest extends TestCase
             'next_billing_date' => now()->addDays(2)->toDateString(),
         ]);
 
-        $this->artisan('subscriptions:remind --days=3')
+        $this->artisan(self::REMIND_3D_CMD)
             ->expectsOutputToContain('Skipping unverified/demo user demo@subtracker.test')
             ->expectsOutputToContain('Skipping unverified/demo user unverified@example.com')
             ->assertSuccessful();
@@ -159,7 +161,7 @@ class RenewalReminderTest extends TestCase
             'next_billing_date' => now()->addDay()->toDateString(),
         ]);
 
-        $this->artisan('subscriptions:remind --days=3')
+        $this->artisan(self::REMIND_3D_CMD)
             ->expectsOutputToContain('Sent reminder email to: verified.owner@gmail.com')
             ->assertSuccessful();
 
@@ -222,7 +224,7 @@ class RenewalReminderTest extends TestCase
 
         // Run both daily scheduled reminder windows back-to-back
         $this->artisan('subscriptions:remind --days=7')->assertSuccessful();
-        $this->artisan('subscriptions:remind --days=3')->assertSuccessful();
+        $this->artisan(self::REMIND_3D_CMD)->assertSuccessful();
 
         Notification::assertSentToTimes($sevenOnly, RenewalReminderNotification::class, 1);
         Notification::assertSentToTimes($threeOnly, RenewalReminderNotification::class, 1);
@@ -253,7 +255,7 @@ class RenewalReminderTest extends TestCase
             'next_billing_date' => now()->addDay()->toDateString(),
         ]);
 
-        $this->artisan('subscriptions:remind --days=3')
+        $this->artisan(self::REMIND_3D_CMD)
             ->expectsOutputToContain('Skipping permanently banned user banned.member@gmail.com')
             ->assertSuccessful();
 
@@ -310,7 +312,7 @@ class RenewalReminderTest extends TestCase
             {
                 $target = is_iterable($notifiables) ? collect($notifiables)->first() : $notifiables;
                 if ($target instanceof User && $target->email === $this->failEmail) {
-                    throw new RuntimeException('Simulated SMTP failure');
+                    throw new SimulatedServerException('Simulated SMTP failure');
                 }
                 if ($target instanceof User) {
                     $this->sent[] = $target->email;
@@ -320,7 +322,7 @@ class RenewalReminderTest extends TestCase
 
         $this->app->instance(Dispatcher::class, $dispatcher);
 
-        $this->artisan('subscriptions:remind --days=3')
+        $this->artisan(self::REMIND_3D_CMD)
             ->expectsOutputToContain('Failed to notify failing.mail@gmail.com')
             ->expectsOutputToContain('Completed. Successfully notified 1 user(s).')
             ->assertSuccessful();

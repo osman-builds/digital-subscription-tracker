@@ -34,6 +34,12 @@ class SecurityHardeningTest extends TestCase
 
     private const SCANNER_TEST_IP = '198.51.100.88';
 
+    private const OWNER_EMAIL = 'owner.secure@gmail.com';
+
+    private const RENAMED_OWNER = 'Renamed Owner';
+
+    private const NEW_OWNER_EMAIL = 'new.secure@gmail.com';
+
     public function test_public_concierge_blocks_automated_script_user_agents_and_jailed_ips(): void
     {
         $this->withHeaders(['User-Agent' => 'curl/8.5.0'])
@@ -505,53 +511,53 @@ class SecurityHardeningTest extends TestCase
 
         $user = User::factory()->create([
             'name' => 'Original Name',
-            'email' => 'owner.secure@gmail.com',
+            'email' => self::OWNER_EMAIL,
         ]);
 
         // Name-only update works without current_password
         $this->actingAs($user)
             ->patch(route('settings.account'), [
-                'name' => 'Renamed Owner',
-                'email' => 'owner.secure@gmail.com',
+                'name' => self::RENAMED_OWNER,
+                'email' => self::OWNER_EMAIL,
             ])
             ->assertSessionHasNoErrors()
             ->assertRedirect();
 
-        $this->assertSame('Renamed Owner', $user->fresh()->name);
+        $this->assertSame(self::RENAMED_OWNER, $user->fresh()->name);
 
         // Email change without current_password is rejected
         $this->actingAs($user)
             ->from(route('settings.profile'))
             ->patch(route('settings.account'), [
-                'name' => 'Renamed Owner',
-                'email' => 'new.secure@gmail.com',
+                'name' => self::RENAMED_OWNER,
+                'email' => self::NEW_OWNER_EMAIL,
             ])
             ->assertSessionHasErrors('current_password');
 
-        $this->assertSame('owner.secure@gmail.com', $user->fresh()->email);
+        $this->assertSame(self::OWNER_EMAIL, $user->fresh()->email);
 
         // Email change with wrong current_password is rejected
         $this->actingAs($user)
             ->from(route('settings.profile'))
             ->patch(route('settings.account'), [
-                'name' => 'Renamed Owner',
-                'email' => 'new.secure@gmail.com',
+                'name' => self::RENAMED_OWNER,
+                'email' => self::NEW_OWNER_EMAIL,
                 'current_password' => 'WrongPassword99!',
             ])
             ->assertSessionHasErrors('current_password');
 
-        $this->assertSame('owner.secure@gmail.com', $user->fresh()->email);
+        $this->assertSame(self::OWNER_EMAIL, $user->fresh()->email);
 
         // Email change with valid current_password succeeds and requires re-verification
         $this->actingAs($user)
             ->patch(route('settings.account'), [
-                'name' => 'Renamed Owner',
-                'email' => 'new.secure@gmail.com',
+                'name' => self::RENAMED_OWNER,
+                'email' => self::NEW_OWNER_EMAIL,
                 'current_password' => 'password',
             ])
             ->assertRedirect(route('verification.notice'));
 
-        $this->assertSame('new.secure@gmail.com', $user->fresh()->email);
+        $this->assertSame(self::NEW_OWNER_EMAIL, $user->fresh()->email);
         $this->assertNull($user->fresh()->email_verified_at);
     }
 }

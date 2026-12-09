@@ -12,9 +12,11 @@ class SecurePublicUrlTest extends TestCase
 {
     use RefreshDatabase;
 
+    private const PUBLIC_MOCK_IP = '93.184.216.34';
+
     public function test_secure_public_url_accepts_valid_existing_https_domains(): void
     {
-        $rule = new SecurePublicUrl(static fn (): array => ['93.184.216.34']);
+        $rule = new SecurePublicUrl(static fn (): array => [self::PUBLIC_MOCK_IP]);
 
         $validUrls = [
             'https://netflix.com',
@@ -32,7 +34,7 @@ class SecurePublicUrlTest extends TestCase
 
     public function test_secure_public_url_rejects_insecure_or_malicious_schemes(): void
     {
-        $rule = new SecurePublicUrl(static fn (): array => ['93.184.216.34']);
+        $rule = new SecurePublicUrl(static fn (): array => [self::PUBLIC_MOCK_IP]);
 
         $insecureUrls = [
             sprintf('%s://%s', 'http', 'netflix.com'),
@@ -50,7 +52,7 @@ class SecurePublicUrlTest extends TestCase
 
     public function test_secure_public_url_rejects_local_private_and_internal_addresses(): void
     {
-        $rule = new SecurePublicUrl(static fn (): array => ['93.184.216.34']);
+        $rule = new SecurePublicUrl(static fn (): array => [self::PUBLIC_MOCK_IP]);
 
         $internalUrls = [
             'https://localhost',
@@ -117,7 +119,7 @@ class SecurePublicUrlTest extends TestCase
             $this->assertStringContainsString('local, private, or internal', (string) $validator->errors()->first('url'));
         }
 
-        $publicRule = new SecurePublicUrl(static fn (): array => ['93.184.216.34']);
+        $publicRule = new SecurePublicUrl(static fn (): array => [self::PUBLIC_MOCK_IP]);
         $publicValidator = Validator::make(['url' => 'https://verified-public.example'], ['url' => [$publicRule]]);
         $this->assertTrue($publicValidator->passes());
     }

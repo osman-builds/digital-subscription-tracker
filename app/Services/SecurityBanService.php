@@ -179,7 +179,7 @@ class SecurityBanService
     ): void {
         $ip = (string) $request->ip();
         $deviceId = SignedDeviceCookie::resolve($request);
-        $verifiedUser = $this->tracker->resolveOffendingUser($request, $ip, $deviceId);
+        $verifiedUser = $this->tracker->resolveOffendingUser($request, $deviceId);
         $actorType = match (true) {
             $verifiedUser === null => 'guest',
             $verifiedUser->isSandbox() => 'sandbox',
