@@ -18,7 +18,7 @@
     <div class="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div class="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
             {{-- Left: High-Contrast Value Proposition --}}
-            <div class="text-center lg:col-span-6 lg:text-left">
+            <div class="min-w-0 text-center lg:col-span-6 lg:text-left">
                 <div class="mb-4 inline-flex items-center gap-2 rounded-full border border-indigo-400/50 bg-indigo-500/20 px-3 py-1 text-[11px] font-semibold text-indigo-100 shadow-sm shadow-indigo-500/15 sm:mb-6 sm:gap-2.5 sm:px-4 sm:py-1.5 sm:text-sm">
                     <span class="h-2 w-2 shrink-0 animate-pulse rounded-full bg-emerald-400 shadow-[0_0_8px_#10b981] sm:h-2.5 sm:w-2.5" aria-hidden="true"></span>
                     <span>Zero Bank Logins Required · Privacy-First Architecture</span>
@@ -51,11 +51,11 @@
             </div>
 
             {{-- Right: Floating 3D Auto-Cycling Multi-Currency Dashboard Preview --}}
-            <div class="relative lg:col-span-6">
-                <div class="ss-ambient-aura pointer-events-none absolute -inset-4 rounded-3xl bg-gradient-to-tr from-indigo-500/25 via-purple-500/15 to-emerald-500/20 blur-2xl"></div>
-                <div id="heroPreviewWindow" class="ss-float-card relative overflow-hidden rounded-2xl border border-slate-600/80 bg-[#11192c] shadow-[0_28px_65px_-12px_rgba(0,0,0,0.8)] ring-1 ring-indigo-400/30">
+            <div class="relative mx-auto w-full min-w-0 max-w-xl lg:col-span-6 lg:max-w-none">
+                <div class="ss-ambient-aura pointer-events-none absolute -inset-2 rounded-3xl bg-gradient-to-tr from-indigo-500/25 via-purple-500/15 to-emerald-500/20 blur-2xl sm:-inset-4"></div>
+                <div id="heroPreviewWindow" class="ss-float-card relative w-full max-w-full overflow-hidden rounded-2xl border border-slate-600/80 bg-[#11192c] shadow-[0_28px_65px_-12px_rgba(0,0,0,0.8)] ring-1 ring-indigo-400/30">
                     {{-- Window Header + Auto-Cycling Currency Switcher --}}
-                    <div class="flex flex-wrap items-center justify-between gap-2.5 border-b border-slate-700/80 bg-[#0d1424] px-4 py-3.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700/80 bg-[#0d1424] px-3 py-3 sm:gap-2.5 sm:px-4 sm:py-3.5">
                         <div class="flex items-center gap-1.5">
                             <span class="h-2.5 w-2.5 rounded-full bg-[#ff5f56]" aria-hidden="true"></span>
                             <span class="h-2.5 w-2.5 rounded-full bg-[#ffbd2e]" aria-hidden="true"></span>
@@ -79,15 +79,15 @@
                         </fieldset>
                     </div>
 
-                    <div class="space-y-3.5 p-4 sm:p-5">
+                    <div class="space-y-3 p-3 sm:space-y-3.5 sm:p-5">
                         {{-- KPI Row --}}
                         <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                            <div class="rounded-xl border border-slate-700/80 bg-[#162038] p-4">
+                            <div class="min-w-0 rounded-xl border border-slate-700/80 bg-[#162038] p-3.5 sm:p-4">
                                 <div class="text-xs font-bold tracking-wider text-slate-300 uppercase">Monthly Commitment</div>
                                 <div id="stat-monthly" aria-live="polite" class="mt-1 text-2xl font-extrabold tabular-nums text-emerald-300 transition-opacity">{{ $p['monthly'] }}</div>
                                 <div class="mt-1 text-xs font-medium text-slate-300">Cap: <span id="stat-budget" class="tabular-nums text-white">{{ $p['budget'] }}</span> (88.6%)</div>
                             </div>
-                            <div class="rounded-xl border border-slate-700/80 bg-[#162038] p-4">
+                            <div class="min-w-0 rounded-xl border border-slate-700/80 bg-[#162038] p-3.5 sm:p-4">
                                 <div class="text-xs font-bold tracking-wider text-slate-300 uppercase">Optimization Score</div>
                                 <div class="mt-1 flex items-baseline gap-1 text-2xl font-extrabold text-indigo-300">
                                     <span>88</span><span class="text-sm font-medium text-slate-300">/ 100</span>
@@ -97,7 +97,7 @@
                         </div>
 
                         {{-- Price Creep Banner --}}
-                        <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-rose-400/50 bg-rose-500/15 px-3.5 py-2.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-rose-400/50 bg-rose-500/15 px-3 py-2.5 sm:px-3.5">
                             <div class="flex min-w-0 flex-wrap items-center gap-2 text-xs sm:text-sm">
                                 <span class="rounded-md bg-rose-600 px-2 py-0.5 text-[11px] font-bold text-white uppercase">Price Creep</span>
                                 <span class="font-medium text-white">Netflix increased +10.7% (+$2.50 USD) detected via AI Scan</span>
@@ -106,69 +106,69 @@
                         </div>
 
                         {{-- Portfolio Rows --}}
-                        <div class="space-y-2.5 rounded-xl border border-slate-700/80 bg-[#0b101d] p-3.5">
-                            <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+                        <div class="space-y-2 rounded-xl border border-slate-700/80 bg-[#0b101d] p-2.5 sm:space-y-2.5 sm:p-3.5">
+                            <div class="mb-2 flex flex-wrap items-center justify-between gap-1.5 sm:gap-2">
                                 <span class="text-xs font-bold tracking-wider text-white uppercase">
                                     <i class="bi bi-shield-check mr-1.5 text-emerald-300" aria-hidden="true"></i>Active Portfolio
                                 </span>
-                                <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/40 bg-emerald-500/20 px-2.5 py-0.5 text-xs font-semibold text-emerald-200">
+                                <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/40 bg-emerald-500/20 px-2 py-0.5 text-[11px] font-semibold text-emerald-200 sm:px-2.5 sm:text-xs">
                                     <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-300" aria-hidden="true"></span>Live ECB FX Sync
                                 </span>
                             </div>
 
-                            <div class="flex items-center gap-3 rounded-xl border border-slate-700/70 bg-[#131c31] px-3.5 py-2.5">
-                                <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-900 ring-1 ring-slate-600">
+                            <div class="flex items-center gap-2.5 rounded-xl border border-slate-700/70 bg-[#131c31] px-2.5 py-2 sm:gap-3 sm:px-3.5 sm:py-2.5">
+                                <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-900 ring-1 ring-slate-600 sm:h-9 sm:w-9">
                                     <img src="https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://netflix.com&size=64" alt="Netflix" class="h-5 w-5 rounded object-contain">
                                 </div>
                                 <div class="min-w-0 flex-1">
-                                    <div class="truncate text-sm font-bold text-white">Netflix Premium</div>
-                                    <div class="truncate text-xs text-slate-300">USD 15.49 · Entertainment</div>
+                                    <div class="truncate text-xs font-bold text-white sm:text-sm">Netflix Premium</div>
+                                    <div class="truncate text-[11px] text-slate-300 sm:text-xs">USD 15.49 · Entertainment</div>
                                 </div>
                                 <div class="shrink-0 text-right">
-                                    <div class="sub-amount text-sm font-bold tabular-nums text-emerald-300" data-usd="15.49" data-aud="23.70" data-eur="14.36" data-gbp="12.31">{{ $p['netflix'] }}</div>
-                                    <span class="inline-block rounded-full border border-rose-400/50 bg-rose-500/25 px-2 py-0.5 text-[11px] font-semibold text-rose-200">+10.7% Creep</span>
+                                    <div class="sub-amount text-xs font-bold tabular-nums text-emerald-300 sm:text-sm" data-usd="15.49" data-aud="23.70" data-eur="14.36" data-gbp="12.31">{{ $p['netflix'] }}</div>
+                                    <span class="inline-block rounded-full border border-rose-400/50 bg-rose-500/25 px-1.5 py-0.5 text-[10px] font-semibold text-rose-200 sm:px-2 sm:text-[11px]">+10.7% Creep</span>
                                 </div>
                             </div>
 
-                            <div class="flex items-center gap-3 rounded-xl border border-slate-700/70 bg-[#131c31] px-3.5 py-2.5">
-                                <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-900 ring-1 ring-slate-600">
+                            <div class="flex items-center gap-2.5 rounded-xl border border-slate-700/70 bg-[#131c31] px-2.5 py-2 sm:gap-3 sm:px-3.5 sm:py-2.5">
+                                <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-900 ring-1 ring-slate-600 sm:h-9 sm:w-9">
                                     <img src="https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://openai.com&size=64" alt="ChatGPT" class="h-5 w-5 rounded object-contain">
                                 </div>
                                 <div class="min-w-0 flex-1">
-                                    <div class="truncate text-sm font-bold text-white">ChatGPT Plus</div>
-                                    <div class="truncate text-xs text-slate-300">USD 20.00 · Free Trial Ending</div>
+                                    <div class="truncate text-xs font-bold text-white sm:text-sm">ChatGPT Plus</div>
+                                    <div class="truncate text-[11px] text-slate-300 sm:text-xs">USD 20.00 · Free Trial Ending</div>
                                 </div>
                                 <div class="shrink-0 text-right">
-                                    <div class="sub-amount text-sm font-bold tabular-nums text-amber-300" data-usd="20.00" data-aud="30.60" data-eur="18.54" data-gbp="15.89">{{ $p['chatgpt'] }}</div>
-                                    <span class="inline-block rounded-full bg-amber-300 px-2 py-0.5 text-[11px] font-bold text-slate-950">Trial: 3d Left</span>
+                                    <div class="sub-amount text-xs font-bold tabular-nums text-amber-300 sm:text-sm" data-usd="20.00" data-aud="30.60" data-eur="18.54" data-gbp="15.89">{{ $p['chatgpt'] }}</div>
+                                    <span class="inline-block rounded-full bg-amber-300 px-1.5 py-0.5 text-[10px] font-bold text-slate-950 sm:px-2 sm:text-[11px]">Trial: 3d Left</span>
                                 </div>
                             </div>
 
-                            <div class="flex items-center gap-3 rounded-xl border border-slate-700/70 bg-[#131c31] px-3.5 py-2.5">
-                                <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-900 ring-1 ring-slate-600">
+                            <div class="flex items-center gap-2.5 rounded-xl border border-slate-700/70 bg-[#131c31] px-2.5 py-2 sm:gap-3 sm:px-3.5 sm:py-2.5">
+                                <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-900 ring-1 ring-slate-600 sm:h-9 sm:w-9">
                                     <img src="https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://apple.com&size=64" alt="iCloud+" class="h-5 w-5 rounded object-contain">
                                 </div>
                                 <div class="min-w-0 flex-1">
-                                    <div class="truncate text-sm font-bold text-white">iCloud+ 2TB</div>
-                                    <div class="truncate text-xs text-slate-300">USD 9.99 · Cloud Storage</div>
+                                    <div class="truncate text-xs font-bold text-white sm:text-sm">iCloud+ 2TB</div>
+                                    <div class="truncate text-[11px] text-slate-300 sm:text-xs">USD 9.99 · Cloud Storage</div>
                                 </div>
                                 <div class="shrink-0 text-right">
-                                    <div class="sub-amount text-sm font-bold tabular-nums text-emerald-300" data-usd="10.09" data-aud="15.44" data-eur="9.35" data-gbp="8.02">{{ $p['icloud'] }}</div>
-                                    <span class="inline-block rounded-full border border-sky-300/50 bg-sky-500/25 px-2 py-0.5 text-[11px] font-semibold text-sky-100">Overlap with Google One</span>
+                                    <div class="sub-amount text-xs font-bold tabular-nums text-emerald-300 sm:text-sm" data-usd="10.09" data-aud="15.44" data-eur="9.35" data-gbp="8.02">{{ $p['icloud'] }}</div>
+                                    <span class="inline-block rounded-full border border-sky-300/50 bg-sky-500/25 px-1.5 py-0.5 text-[10px] font-semibold text-sky-100 sm:px-2 sm:text-[11px]">Overlap: Google One</span>
                                 </div>
                             </div>
 
-                            <div class="flex items-center gap-3 rounded-xl border border-slate-700/70 bg-[#131c31] px-3.5 py-2.5">
-                                <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-900 ring-1 ring-slate-600">
+                            <div class="flex items-center gap-2.5 rounded-xl border border-slate-700/70 bg-[#131c31] px-2.5 py-2 sm:gap-3 sm:px-3.5 sm:py-2.5">
+                                <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-900 ring-1 ring-slate-600 sm:h-9 sm:w-9">
                                     <img src="https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://spotify.com&size=64" alt="Spotify" class="h-5 w-5 rounded object-contain">
                                 </div>
                                 <div class="min-w-0 flex-1">
-                                    <div class="truncate text-sm font-bold text-white">Spotify Family</div>
-                                    <div class="truncate text-xs text-slate-300">EUR 10.99 · Music</div>
+                                    <div class="truncate text-xs font-bold text-white sm:text-sm">Spotify Family</div>
+                                    <div class="truncate text-[11px] text-slate-300 sm:text-xs">EUR 10.99 · Music</div>
                                 </div>
                                 <div class="shrink-0 text-right">
-                                    <div class="sub-amount text-sm font-bold tabular-nums text-emerald-300" data-usd="11.85" data-aud="18.13" data-eur="10.99" data-gbp="9.42">{{ $p['spotify'] }}</div>
-                                    <div class="text-xs font-medium text-slate-300">in 5 days</div>
+                                    <div class="sub-amount text-xs font-bold tabular-nums text-emerald-300 sm:text-sm" data-usd="11.85" data-aud="18.13" data-eur="10.99" data-gbp="9.42">{{ $p['spotify'] }}</div>
+                                    <div class="text-[11px] font-medium text-slate-300 sm:text-xs">in 5 days</div>
                                 </div>
                             </div>
                         </div>
@@ -229,8 +229,8 @@
             <div class="mt-0.5 text-xs font-medium text-slate-300">Live daily ECB conversion</div>
         </div>
         <div class="rounded-2xl border border-slate-800/90 bg-[#101728] px-4 py-3.5">
-            <div class="text-xl font-extrabold text-amber-300 sm:text-2xl">AI OCR</div>
-            <div class="mt-0.5 text-xs font-medium text-slate-300">Instant receipt image scan</div>
+            <div class="text-xl font-extrabold text-amber-300 sm:text-2xl">AI Import</div>
+            <div class="mt-0.5 text-xs font-medium text-slate-300">Instant screenshot &amp; PDF extract</div>
         </div>
     </div>
 </section>
