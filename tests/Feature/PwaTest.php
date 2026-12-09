@@ -16,7 +16,7 @@ class PwaTest extends TestCase
         $response = $this->get(route('pwa.offline'));
 
         $response->assertOk()
-            ->assertSee("You're currently offline", false);
+            ->assertSee("You're offline", false);
 
         $csp = (string) $response->headers->get('Content-Security-Policy');
         $this->assertStringContainsString("manifest-src 'self'", $csp);

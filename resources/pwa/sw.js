@@ -1,8 +1,7 @@
-/* SubShield Privacy-First PWA Service Worker
- * Never caches authenticated HTML, API payloads, manifest, or CSRF-protected forms.
- * Cache-first strictly for immutable versioned build/vendor static assets & public shell icons.
+/* SubShield PWA Service Worker
+ * Uses Navigation Preload for near-instant page loads and cache-first for versioned static assets.
  */
-const CACHE_NAME = 'subshield-shell-v5';
+const CACHE_NAME = 'subshield-shell-v6';
 const OFFLINE_URL = '/offline';
 const STATIC_ASSETS = [
   OFFLINE_URL,
@@ -32,6 +31,24 @@ async function cacheFirst(request) {
   return response;
 }
 
+async function handleNavigation(event) {
+  try {
+    const preloaded = await event.preloadResponse;
+    if (preloaded) {
+      return preloaded;
+    }
+
+    return await fetch(event.request);
+  } catch {
+    try {
+      return await fetch(event.request, { cache: 'no-store' });
+    } catch {
+      const offline = await caches.match(OFFLINE_URL);
+      return offline || Response.error();
+    }
+  }
+}
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
@@ -42,30 +59,27 @@ self.addEventListener('install', (event) => {
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(
+    Promise.all([
+      caches.keys().then((keys) => Promise.all(
         keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
-      ))
-      .then(() => self.clients.claim())
+      )),
+      self.registration.navigationPreload ? self.registration.navigationPreload.enable().catch(() => {}) : Promise.resolve(),
+    ]).then(() => self.clients.claim())
   );
 });
 
 self.addEventListener('fetch', (event) => {
   const { request } = event;
 
-  // Never intercept non-GET requests (forms, CSRF mutations, AI chat, receipt scans)
   if (request.method !== 'GET') {
     return;
   }
 
   const url = new URL(request.url);
-
-  // Only handle same-origin requests; never cache external CDN/API traffic here
   if (url.origin !== self.location.origin) {
     return;
   }
 
-  // Never cache API endpoints, exports, manifest, or service worker updates
   if (
     url.pathname.startsWith('/api/')
     || url.pathname.includes('/export')
@@ -76,15 +90,11 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Network-first for HTML page navigations — fall back to /offline when disconnected
   if (request.mode === 'navigate') {
-    event.respondWith(
-      fetch(request).catch(() => caches.match(OFFLINE_URL))
-    );
+    event.respondWith(handleNavigation(event));
     return;
   }
 
-  // Cache-first for immutable hashed Vite builds, self-hosted vendor assets, and whitelisted icons
   if (
     isImmutableStaticAsset(url.pathname)
     || STATIC_ASSETS.includes(url.pathname)

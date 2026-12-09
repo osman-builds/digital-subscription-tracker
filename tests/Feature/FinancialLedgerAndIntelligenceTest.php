@@ -183,7 +183,7 @@ class FinancialLedgerAndIntelligenceTest extends TestCase
         $expenditure->assertOk()
             ->assertSee('12-Month Cashflow Spike Forecast')
             ->assertSee('Price Creep Tracker')
-            ->assertSee('Recent Billing Ledger (FX Snapshots)');
+            ->assertSee('Billing History');
     }
 
     public function test_insight_dismissal_prevents_resurrection_and_enforces_anti_idor(): void

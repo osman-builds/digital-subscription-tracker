@@ -21,7 +21,7 @@
             <div class="min-w-0 text-center lg:col-span-6 lg:text-left">
                 <div class="mb-4 inline-flex items-center gap-2 rounded-full border border-indigo-400/50 bg-indigo-500/20 px-3 py-1 text-[11px] font-semibold text-indigo-100 shadow-sm shadow-indigo-500/15 sm:mb-6 sm:gap-2.5 sm:px-4 sm:py-1.5 sm:text-sm">
                     <span class="h-2 w-2 shrink-0 animate-pulse rounded-full bg-emerald-400 shadow-[0_0_8px_#10b981] sm:h-2.5 sm:w-2.5" aria-hidden="true"></span>
-                    <span>Zero Bank Logins Required · Privacy-First Architecture</span>
+                    <span>No Bank Login Required</span>
                 </div>
 
                 <h1 class="mb-4 text-[2rem] leading-[1.12] font-extrabold tracking-tight text-white sm:mb-5 sm:text-5xl lg:text-[3.4rem] lg:leading-[1.1]">
@@ -45,7 +45,7 @@
 
                 <div class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs font-medium text-slate-100 sm:gap-x-6 sm:gap-y-3 sm:text-sm lg:justify-start">
                     <div class="flex items-center gap-1.5 sm:gap-2"><i class="bi bi-check2-circle text-base text-emerald-300 sm:text-lg" aria-hidden="true"></i><span>AI Receipt &amp; PDF Import</span></div>
-                    <div class="flex items-center gap-1.5 sm:gap-2"><i class="bi bi-check2-circle text-base text-emerald-300 sm:text-lg" aria-hidden="true"></i><span>160+ World Currencies via ECB</span></div>
+                    <div class="flex items-center gap-1.5 sm:gap-2"><i class="bi bi-check2-circle text-base text-emerald-300 sm:text-lg" aria-hidden="true"></i><span>160+ World Currencies</span></div>
                     <div class="flex items-center gap-1.5 sm:gap-2"><i class="bi bi-check2-circle text-base text-emerald-300 sm:text-lg" aria-hidden="true"></i><span>Price Creep &amp; Trial-Shock Guard</span></div>
                 </div>
             </div>
@@ -100,7 +100,7 @@
                         <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-rose-400/50 bg-rose-500/15 px-3 py-2.5 sm:px-3.5">
                             <div class="flex min-w-0 flex-wrap items-center gap-2 text-xs sm:text-sm">
                                 <span class="rounded-md bg-rose-600 px-2 py-0.5 text-[11px] font-bold text-white uppercase">Price Creep</span>
-                                <span class="font-medium text-white">Netflix increased +10.7% (+$2.50 USD) detected via AI Scan</span>
+                                <span class="font-medium text-white">Netflix increased +10.7% (+$2.50 USD) detected from your receipt</span>
                             </div>
                             <span id="stat-creep-impact" class="shrink-0 rounded-md border border-slate-500 bg-slate-900 px-2.5 py-0.5 text-xs font-bold tabular-nums text-slate-100">{{ $p['creep'] }}</span>
                         </div>
@@ -112,7 +112,7 @@
                                     <i class="bi bi-shield-check mr-1.5 text-emerald-300" aria-hidden="true"></i>Active Portfolio
                                 </span>
                                 <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/40 bg-emerald-500/20 px-2 py-0.5 text-[11px] font-semibold text-emerald-200 sm:px-2.5 sm:text-xs">
-                                    <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-300" aria-hidden="true"></span>Live ECB FX Sync
+                                    <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-300" aria-hidden="true"></span>Live Rates
                                 </span>
                             </div>
 
@@ -226,7 +226,7 @@
         </div>
         <div class="rounded-2xl border border-slate-800/90 bg-[#101728] px-4 py-3.5">
             <div class="text-xl font-extrabold text-sky-300 sm:text-2xl">160+ FX</div>
-            <div class="mt-0.5 text-xs font-medium text-slate-300">Live daily ECB conversion</div>
+            <div class="mt-0.5 text-xs font-medium text-slate-300">Automatic currency conversion</div>
         </div>
         <div class="rounded-2xl border border-slate-800/90 bg-[#101728] px-4 py-3.5">
             <div class="text-xl font-extrabold text-amber-300 sm:text-2xl">AI Import</div>

@@ -68,10 +68,10 @@
 <body>
     <main class="offline-card">
         <img src="/favicon.svg?v=2" width="60" height="60" alt="SubShield" style="margin-bottom: 0.75rem;">
-        <div><span class="offline-badge">No Internet Connection</span></div>
-        <h1>You're currently offline</h1>
+        <div><span class="offline-badge">Offline</span></div>
+        <h1>You're offline</h1>
         <p>
-            SubShield keeps your subscription records encrypted on our server and never stores financial data unencrypted in offline browser cache. Reconnect to continue.
+            Check your internet connection and try again.
         </p>
         <button type="button" id="retryBtn" class="btn-retry">Try Again</button>
     </main>

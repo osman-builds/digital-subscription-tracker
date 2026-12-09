@@ -15,9 +15,9 @@ class FxRateService
 
     private const FALLBACK_RETRY_TTL_SECONDS = 600;
 
-    private const HTTP_CONNECT_TIMEOUT_SECONDS = 1.5;
+    private const HTTP_CONNECT_TIMEOUT_SECONDS = 0.8;
 
-    private const HTTP_TIMEOUT_SECONDS = 2.5;
+    private const HTTP_TIMEOUT_SECONDS = 1.5;
 
     private const CACHE_KEY = 'fx_rates_myr';
 

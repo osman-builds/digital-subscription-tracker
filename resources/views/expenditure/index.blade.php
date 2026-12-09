@@ -280,9 +280,9 @@
     <div class="ss-card-header">
         <div>
             <h2 class="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
-                <i class="bi bi-journal-check text-indigo-500"></i><span>Recent Billing Ledger (FX Snapshots)</span>
+                <i class="bi bi-journal-check text-indigo-500"></i><span>Billing History</span>
             </h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Immutable historical charges preserving exact FX rates on each billing date</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Past charges recorded at each billing date</p>
         </div>
     </div>
 

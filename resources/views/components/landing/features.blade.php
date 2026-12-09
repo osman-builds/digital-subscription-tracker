@@ -11,7 +11,7 @@
             @foreach([
                 ['1', 'Start Free', 'Create your free account in seconds or preview the 10-minute demo.'],
                 ['2', 'Upload or Add', 'Upload a billing screenshot or PDF invoice, or add any service in its currency.'],
-                ['3', 'Auto-Audit', 'ECB FX rates, overlap checks, and your 0–100 score update live.'],
+                ['3', 'Auto-Audit', 'Currency conversion, duplicate checks, and your savings score update automatically.'],
                 ['4', 'Stay Ahead', 'Get 7-day, 3-day, trial-end, and price-hike alerts before billing.'],
             ] as [$num, $title, $desc])
                 <div class="rounded-2xl border border-slate-700/80 bg-[#121a2d] p-5 transition-all duration-200 hover:-translate-y-1 hover:border-indigo-400/60">

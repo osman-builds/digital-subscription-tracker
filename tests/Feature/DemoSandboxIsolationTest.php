@@ -201,7 +201,7 @@ class DemoSandboxIsolationTest extends TestCase
         $expenditure->assertOk();
         $expenditure->assertSee('12-Month Cashflow Spike Forecast');
         $expenditure->assertSee('Price Creep Tracker');
-        $expenditure->assertSee('Recent Billing Ledger (FX Snapshots)');
+        $expenditure->assertSee('Billing History');
 
         $subscriptions = session('sandbox.subscriptions', []);
         $netflix = collect($subscriptions)->firstWhere('name', 'Netflix');

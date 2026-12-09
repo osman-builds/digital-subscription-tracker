@@ -10,7 +10,7 @@
             </p>
         </div>
         <span class="ss-badge border border-emerald-500/30 bg-emerald-500/12 text-emerald-700 dark:text-emerald-300">
-            <i class="bi bi-shield-check"></i>Auto-Deleted After Scan
+            <i class="bi bi-shield-check"></i>Private
         </span>
     </div>
 
@@ -32,7 +32,7 @@
             <span>Analyzing receipt...</span>
         </span>
     </div>
-    <p class="mt-2 text-xs text-slate-500 dark:text-slate-400">Allowed: JPG, PNG, WebP screenshots or PDF invoices up to 4 MB. Uploaded files are deleted immediately once details are extracted.</p>
+    <p class="mt-2 text-xs text-slate-500 dark:text-slate-400">Supports JPG, PNG, WebP, or PDF up to 4 MB.</p>
 
     {{-- Error Alert --}}
     <div id="scanErrorAlert" class="mt-3 hidden rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-xs font-medium text-rose-700 dark:text-rose-300" role="alert"></div>
@@ -340,7 +340,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 const target = data.existing_subscription_name
                     ? ' This exact receipt was already verified for "' + data.existing_subscription_name + '".'
                     : ' This exact receipt was already verified earlier.';
-                duplicateText.textContent = target + ' AI scan was skipped to protect your quota.';
+                duplicateText.textContent = target;
                 duplicateAlert.classList.remove('hidden');
                 return;
             }

@@ -78,9 +78,9 @@
                     </span>
                     <span class="rounded-full border border-sky-400/40 bg-sky-500/15 px-2.5 py-0.5 text-[11px] font-bold text-sky-200">160+ FX</span>
                 </div>
-                <h3 class="mb-1.5 text-base font-bold text-white">Live FX Normalisation</h3>
+                <h3 class="mb-1.5 text-base font-bold text-white">Multi-Currency Support</h3>
                 <p class="text-sm leading-relaxed text-slate-300">
-                    Auto-converts USD, EUR, GBP, AUD, and 160+ currencies via daily ECB rates.
+                    Automatically converts USD, EUR, GBP, AUD, and 160+ currencies into your home currency.
                 </p>
             </div>
 
