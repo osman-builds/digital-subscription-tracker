@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <x-pwa-head />
     <title>SubShield — Digital Subscription Tracker &amp; Financial Intelligence</title>
-    <meta name="description" content="A modern, privacy-first subscription tracker with multimodal AI receipt scanning, live foreign currency normalisation, proactive renewal countdowns, and inflation creep defense. Zero bank logins required.">
+    <meta name="description" content="A modern, privacy-first subscription tracker with AI receipt and PDF invoice extraction, live foreign currency normalisation, proactive renewal countdowns, and inflation creep defense. Zero bank logins required.">
     <link rel="canonical" href="{{ url('/') }}">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="SubShield">
@@ -15,7 +15,7 @@
     <meta property="og:image" content="{{ url('/icons/icon-512.png') }}">
     <meta name="twitter:card" content="summary">
     <meta name="twitter:title" content="SubShield — Privacy-First Subscription Defense">
-    <meta name="twitter:description" content="AI receipt scanner, live ECB FX conversion, and proactive renewal defense without linking your bank.">
+    <meta name="twitter:description" content="AI receipt and PDF invoice extraction, live ECB FX conversion, and proactive renewal defense without linking your bank.">
     <meta name="twitter:image" content="{{ url('/icons/icon-512.png') }}">
     <link rel="dns-prefetch" href="https://t2.gstatic.com">
     <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2">

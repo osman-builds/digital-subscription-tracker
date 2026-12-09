@@ -18,13 +18,13 @@
             <div class="rounded-2xl border border-slate-700/80 bg-[#121a2d] p-5 transition-all duration-200 hover:-translate-y-1 hover:border-indigo-400/60 hover:shadow-[0_16px_36px_-12px_rgba(99,102,241,0.28)]">
                 <div class="mb-3 flex items-center justify-between">
                     <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-500/20 text-lg text-indigo-300">
-                        <i class="bi bi-camera-fill" aria-hidden="true"></i>
+                        <i class="bi bi-file-earmark-text-fill" aria-hidden="true"></i>
                     </span>
                     <span class="rounded-full border border-indigo-400/35 bg-indigo-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-200">Never Stored</span>
                 </div>
-                <h3 class="mb-1.5 text-base font-bold text-white">AI Receipt Scanner</h3>
+                <h3 class="mb-1.5 text-base font-bold text-white">AI Receipt &amp; PDF Extractor</h3>
                 <p class="text-sm leading-relaxed text-slate-300">
-                    Upload a receipt screenshot or photo to auto-fill price, cycle, and renewal date in seconds.
+                    Upload a billing screenshot, receipt image, or PDF invoice to auto-fill price, cycle, and renewal date in seconds.
                 </p>
             </div>
 

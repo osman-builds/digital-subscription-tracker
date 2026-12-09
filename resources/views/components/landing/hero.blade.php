@@ -44,7 +44,7 @@
                 </div>
 
                 <div class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs font-medium text-slate-100 sm:gap-x-6 sm:gap-y-3 sm:text-sm lg:justify-start">
-                    <div class="flex items-center gap-1.5 sm:gap-2"><i class="bi bi-check2-circle text-base text-emerald-300 sm:text-lg" aria-hidden="true"></i><span>Multimodal AI Receipt Scanner</span></div>
+                    <div class="flex items-center gap-1.5 sm:gap-2"><i class="bi bi-check2-circle text-base text-emerald-300 sm:text-lg" aria-hidden="true"></i><span>AI Receipt &amp; PDF Import</span></div>
                     <div class="flex items-center gap-1.5 sm:gap-2"><i class="bi bi-check2-circle text-base text-emerald-300 sm:text-lg" aria-hidden="true"></i><span>160+ World Currencies via ECB</span></div>
                     <div class="flex items-center gap-1.5 sm:gap-2"><i class="bi bi-check2-circle text-base text-emerald-300 sm:text-lg" aria-hidden="true"></i><span>Price Creep &amp; Trial-Shock Guard</span></div>
                 </div>

@@ -10,7 +10,7 @@
         <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             @foreach([
                 ['1', 'Start Free', 'Create your free account in seconds or preview the 10-minute demo.'],
-                ['2', 'Scan or Add', 'Upload a receipt image or add any service in its currency.'],
+                ['2', 'Upload or Add', 'Upload a billing screenshot or PDF invoice, or add any service in its currency.'],
                 ['3', 'Auto-Audit', 'ECB FX rates, overlap checks, and your 0–100 score update live.'],
                 ['4', 'Stay Ahead', 'Get 7-day, 3-day, trial-end, and price-hike alerts before billing.'],
             ] as [$num, $title, $desc])
@@ -46,7 +46,7 @@
             </div>
             <div class="flex flex-wrap justify-center gap-x-5 gap-y-2 text-xs font-medium text-slate-300">
                 <span><i class="bi bi-check-circle-fill mr-1 text-emerald-300"></i>Live FX conversion</span>
-                <span><i class="bi bi-check-circle-fill mr-1 text-emerald-300"></i>AI receipt image scan</span>
+                <span><i class="bi bi-check-circle-fill mr-1 text-emerald-300"></i>AI screenshot &amp; PDF import</span>
                 <span><i class="bi bi-check-circle-fill mr-1 text-emerald-300"></i>Renewal &amp; hike alerts</span>
             </div>
         </div>
