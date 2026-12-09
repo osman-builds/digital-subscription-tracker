@@ -42,12 +42,14 @@ return Application::configure(basePath: dirname(__DIR__))
                 $patterns = [];
                 $appHost = parse_url((string) config('app.url', ''), PHP_URL_HOST);
                 if (is_string($appHost) && $appHost !== '') {
-                    $patterns[] = '^'.preg_quote($appHost, '/').'$';
+                    $bareHost = preg_replace('/^www\./i', '', $appHost) ?: $appHost;
+                    $patterns[] = '^(www\.)?'.preg_quote($bareHost, '/').'$';
                 }
 
                 if (! app()->isProduction()) {
                     $patterns[] = '^localhost$';
                     $patterns[] = '^127\.0\.0\.1$';
+                    $patterns[] = '^[a-z0-9-]+\.test$';
                 }
 
                 return array_values(array_unique($patterns));
