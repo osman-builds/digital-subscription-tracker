@@ -1,0 +1,36 @@
+#!/usr/bin/env sh
+set -e
+
+echo "[SubShield pre-push] Running local security & quality checks before push..."
+
+echo "  1/4 Composer security audit..."
+if ! composer audit --locked; then
+  echo ""
+  echo "[BLOCKED] Composer security advisories found! Run:"
+  echo "  composer update --with-all-dependencies && composer audit --locked"
+  exit 1
+fi
+
+echo "  2/4 NPM production security audit..."
+if ! npm audit --omit=dev --audit-level=high; then
+  echo ""
+  echo "[BLOCKED] High/critical npm vulnerabilities found! Run:"
+  echo "  npm audit fix"
+  exit 1
+fi
+
+echo "  3/4 Laravel Pint formatting check..."
+if ! ./vendor/bin/pint --test; then
+  echo ""
+  echo "[BLOCKED] Code formatting issues found! Run: ./vendor/bin/pint"
+  exit 1
+fi
+
+echo "  4/4 Larastan (PHPStan Level 5) static analysis..."
+if ! ./vendor/bin/phpstan analyse --memory-limit=512M; then
+  echo ""
+  echo "[BLOCKED] Larastan static analysis failed. Fix reported issues before pushing."
+  exit 1
+fi
+
+echo "[SubShield pre-push] All local checks passed. Pushing to remote..."

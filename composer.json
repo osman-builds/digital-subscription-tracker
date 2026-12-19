@@ -48,6 +48,17 @@
             "@php artisan config:clear --ansi @no_additional_args",
             "@php artisan test"
         ],
+        "preflight": [
+            "Composer\\Config::disableProcessTimeout",
+            "composer audit --locked",
+            "npm audit --omit=dev --audit-level=high",
+            "vendor/bin/pint --test",
+            "vendor/bin/phpstan analyse --memory-limit=512M",
+            "@php artisan test --compact"
+        ],
+        "hooks:install": [
+            "git config core.hooksPath .githooks"
+        ],
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
             "@php artisan package:discover --ansi"

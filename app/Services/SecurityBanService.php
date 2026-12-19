@@ -382,7 +382,7 @@ class SecurityBanService
                 ]
             );
 
-            $cacheTtl = ($finalIsPermanent || $bannedUntil === null)
+            $cacheTtl = $finalIsPermanent
                 ? self::CACHE_TTL_SECONDS
                 : min(self::CACHE_TTL_SECONDS, max(1, (int) $durationSeconds));
             Cache::put(self::CACHE_PREFIX."{$type}:{$hash}", true, $cacheTtl);

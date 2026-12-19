@@ -1,0 +1,59 @@
+version: 2
+updates:
+  # Automated Composer security & minor updates (Laravel, Symfony, Guzzle, PHPUnit)
+  - package-ecosystem: "composer"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "03:00"
+      timezone: "Asia/Kuala_Lumpur"
+    open-pull-requests-limit: 5
+    groups:
+      laravel-and-symfony:
+        patterns:
+          - "laravel/*"
+          - "symfony/*"
+          - "guzzlehttp/*"
+    labels:
+      - "dependencies"
+      - "security"
+
+  # Automated frontend Vite / Tailwind / Alpine npm updates
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "03:00"
+      timezone: "Asia/Kuala_Lumpur"
+    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+      - "frontend"
+
+  # Automated Playwright E2E dependency updates
+  - package-ecosystem: "npm"
+    directory: "/e2e"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "03:00"
+      timezone: "Asia/Kuala_Lumpur"
+    open-pull-requests-limit: 3
+    labels:
+      - "dependencies"
+      - "e2e"
+
+  # Automated GitHub Actions SHA pinning updates
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "03:00"
+      timezone: "Asia/Kuala_Lumpur"
+    open-pull-requests-limit: 3
+    labels:
+      - "dependencies"
+      - "ci"
