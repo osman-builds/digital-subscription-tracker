@@ -54,7 +54,41 @@ class SecurityHeaders
             ."form-action 'self';";
 
         $response->headers->set('Content-Security-Policy', $csp);
+        $this->attachEarlyHintPreloads($request, $response);
 
         return $response;
+    }
+
+    /**
+     * Emit RFC 8288 Link preload headers on HTML responses so Cloudflare Early Hints (103)
+     * begins streaming critical CSS and icon fonts in parallel with origin PHP rendering.
+     */
+    private function attachEarlyHintPreloads(Request $request, Response $response): void
+    {
+        if (! $request->isMethod('GET') || $response->headers->has('Link')) {
+            return;
+        }
+
+        $contentType = (string) $response->headers->get('Content-Type', '');
+        if (! str_contains($contentType, 'text/html')) {
+            return;
+        }
+
+        $hints = [
+            '</vendor/bootstrap-icons/fonts/bootstrap-icons.woff2?dd67030699838ea613ee6dbda90effa6>; rel=preload; as=font; type="font/woff2"; crossorigin',
+            '</vendor/bootstrap-icons/bootstrap-icons.min.css?v=1.11.3>; rel=preload; as=style',
+        ];
+
+        try {
+            $cssAsset = Vite::asset('resources/css/app.css');
+            $cssPath = parse_url($cssAsset, PHP_URL_PATH);
+            if (is_string($cssPath) && str_starts_with($cssPath, '/build/')) {
+                array_unshift($hints, "<{$cssPath}>; rel=preload; as=style");
+            }
+        } catch (\Throwable) {
+            // Skip Vite preload hint when manifest is unavailable (e.g. unit tests)
+        }
+
+        $response->headers->set('Link', implode(', ', $hints));
     }
 }

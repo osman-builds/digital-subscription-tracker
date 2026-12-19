@@ -25,20 +25,15 @@ final class IpNormalizer
         }
 
         $packed = @inet_pton($trimmed);
-        if ($packed === false) {
-            return strtolower($trimmed);
-        }
+        $bucket = strtolower($trimmed);
 
-        if (strlen($packed) === 4) {
-            return (string) inet_ntop($packed);
-        }
-
-        if (strlen($packed) === 16) {
+        if ($packed !== false && strlen($packed) === 4) {
+            $bucket = (string) inet_ntop($packed);
+        } elseif ($packed !== false && strlen($packed) === 16) {
             $prefix64 = substr($packed, 0, 8).str_repeat("\x00", 8);
-
-            return strtolower((string) inet_ntop($prefix64)).'/64';
+            $bucket = strtolower((string) inet_ntop($prefix64)).'/64';
         }
 
-        return strtolower($trimmed);
+        return $bucket;
     }
 }

@@ -30,7 +30,7 @@
             <button type="button"
                     class="quick-brand-btn inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:border-indigo-400 hover:bg-indigo-50 hover:text-indigo-700 dark:border-slate-700/80 dark:bg-slate-800/80 dark:text-slate-200 dark:hover:border-indigo-500/60 dark:hover:bg-indigo-500/15 cursor-pointer"
                     data-name="{{ $name }}" data-url="{{ $url }}" data-category="{{ $category }}" data-cycle="{{ $cycle }}">
-                <img src="https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url={{ $url }}&size=32" width="14" height="14" alt="" class="rounded-xs">
+                <img src="https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url={{ $url }}&size=32" width="14" height="14" loading="lazy" decoding="async" alt="" class="rounded-xs">
                 <span>{{ $label }}</span>
             </button>
         @endforeach

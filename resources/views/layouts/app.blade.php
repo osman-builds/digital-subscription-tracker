@@ -6,6 +6,7 @@
     <meta name="description" content="SubShield — Privacy-first digital subscription tracker with real-time multi-currency normalisation and proactive renewal alerts.">
     <x-pwa-head />
     <title>@yield('title', 'SubShield')</title>
+    <link rel="preconnect" href="https://t2.gstatic.com" crossorigin>
     <link rel="dns-prefetch" href="https://t2.gstatic.com">
     <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2">
     <link rel="preload" href="/vendor/bootstrap-icons/fonts/bootstrap-icons.woff2?dd67030699838ea613ee6dbda90effa6" as="font" type="font/woff2" crossorigin>

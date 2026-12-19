@@ -118,7 +118,7 @@
 
                             <div class="flex items-center gap-2.5 rounded-xl border border-slate-700/70 bg-[#131c31] px-2.5 py-2 sm:gap-3 sm:px-3.5 sm:py-2.5">
                                 <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-900 ring-1 ring-slate-600 sm:h-9 sm:w-9">
-                                    <img src="https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://netflix.com&size=64" alt="Netflix" class="h-5 w-5 rounded object-contain">
+                                    <img src="https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://netflix.com&size=64" alt="Netflix" width="20" height="20" loading="lazy" decoding="async" class="h-5 w-5 rounded object-contain">
                                 </div>
                                 <div class="min-w-0 flex-1">
                                     <div class="truncate text-xs font-bold text-white sm:text-sm">Netflix Premium</div>
@@ -132,7 +132,7 @@
 
                             <div class="flex items-center gap-2.5 rounded-xl border border-slate-700/70 bg-[#131c31] px-2.5 py-2 sm:gap-3 sm:px-3.5 sm:py-2.5">
                                 <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-900 ring-1 ring-slate-600 sm:h-9 sm:w-9">
-                                    <img src="https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://openai.com&size=64" alt="ChatGPT" class="h-5 w-5 rounded object-contain">
+                                    <img src="https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://openai.com&size=64" alt="ChatGPT" width="20" height="20" loading="lazy" decoding="async" class="h-5 w-5 rounded object-contain">
                                 </div>
                                 <div class="min-w-0 flex-1">
                                     <div class="truncate text-xs font-bold text-white sm:text-sm">ChatGPT Plus</div>
@@ -146,7 +146,7 @@
 
                             <div class="flex items-center gap-2.5 rounded-xl border border-slate-700/70 bg-[#131c31] px-2.5 py-2 sm:gap-3 sm:px-3.5 sm:py-2.5">
                                 <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-900 ring-1 ring-slate-600 sm:h-9 sm:w-9">
-                                    <img src="https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://apple.com&size=64" alt="iCloud+" class="h-5 w-5 rounded object-contain">
+                                    <img src="https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://apple.com&size=64" alt="iCloud+" width="20" height="20" loading="lazy" decoding="async" class="h-5 w-5 rounded object-contain">
                                 </div>
                                 <div class="min-w-0 flex-1">
                                     <div class="truncate text-xs font-bold text-white sm:text-sm">iCloud+ 2TB</div>
@@ -160,7 +160,7 @@
 
                             <div class="flex items-center gap-2.5 rounded-xl border border-slate-700/70 bg-[#131c31] px-2.5 py-2 sm:gap-3 sm:px-3.5 sm:py-2.5">
                                 <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-900 ring-1 ring-slate-600 sm:h-9 sm:w-9">
-                                    <img src="https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://spotify.com&size=64" alt="Spotify" class="h-5 w-5 rounded object-contain">
+                                    <img src="https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://spotify.com&size=64" alt="Spotify" width="20" height="20" loading="lazy" decoding="async" class="h-5 w-5 rounded object-contain">
                                 </div>
                                 <div class="min-w-0 flex-1">
                                     <div class="truncate text-xs font-bold text-white sm:text-sm">Spotify Family</div>

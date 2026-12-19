@@ -201,16 +201,36 @@ document.addEventListener('change', (event) => {
         document.head.appendChild(link);
     }
 
-    function handlePrefetchEvent(event) {
+    const supportsSpeculation = typeof HTMLScriptElement !== 'undefined' && HTMLScriptElement.supports?.('speculationrules');
+    let hoverTimer = null;
+
+    function handleHoverPrefetch(event) {
+        if (supportsSpeculation) return;
+        const anchor = event.target?.closest?.('a[href]') ?? null;
+        if (!isPrefetchableAnchor(anchor)) return;
+        clearTimeout(hoverTimer);
+        hoverTimer = setTimeout(() => prefetchUrl(anchor.href), 120);
+    }
+
+    function cancelHoverPrefetch() {
+        if (hoverTimer) {
+            clearTimeout(hoverTimer);
+            hoverTimer = null;
+        }
+    }
+
+    function handleIntentPrefetch(event) {
+        if (supportsSpeculation) return;
         const anchor = event.target?.closest?.('a[href]') ?? null;
         if (isPrefetchableAnchor(anchor)) {
             prefetchUrl(anchor.href);
         }
     }
 
-    document.addEventListener('pointerenter', handlePrefetchEvent, { capture: true, passive: true });
-    document.addEventListener('touchstart', handlePrefetchEvent, { capture: true, passive: true });
-    document.addEventListener('pointerdown', handlePrefetchEvent, { capture: true, passive: true });
+    document.addEventListener('pointerenter', handleHoverPrefetch, { capture: true, passive: true });
+    document.addEventListener('pointerleave', cancelHoverPrefetch, { capture: true, passive: true });
+    document.addEventListener('touchstart', handleIntentPrefetch, { capture: true, passive: true });
+    document.addEventListener('pointerdown', handleIntentPrefetch, { capture: true, passive: true });
 
     // Instant visual feedback bar on navigation click so transitions never feel frozen
     let bar = null;
@@ -243,4 +263,273 @@ document.addEventListener('change', (event) => {
     });
 
     window.addEventListener('pageshow', resetNavProgress);
+})();
+
+// ── Floating SubShield AI Concierge & Copilot Widget (Cached in Vite Bundle) ──
+(function initSubshieldAiWidget() {
+    if (typeof document === 'undefined') return;
+    const widget = document.getElementById('subshieldAiWidget');
+    if (!widget) return;
+
+    const csrfToken = widget.dataset.csrf || '';
+    const endpoint = widget.dataset.endpoint || '';
+    const toggleBtn = document.getElementById('ssAiToggleBtn');
+    const windowPane = document.getElementById('ssAiWindow');
+    const closeBtn = document.getElementById('ssAiCloseBtn');
+    const resetBtn = document.getElementById('ssAiResetBtn');
+    const messagesBox = document.getElementById('ssAiMessages');
+    const input = document.getElementById('ssAiInput');
+    const sendBtn = document.getElementById('ssAiSendBtn');
+    const form = document.getElementById('ssAiForm');
+    const typing = document.getElementById('ssAiTyping');
+    const counter = document.getElementById('ssAiCounter');
+    const bubbleDot = document.getElementById('ssAiBubbleDot');
+    const bubbleIcon = document.getElementById('ssAiBubbleIcon');
+
+    let isOpen = false;
+    let isSending = false;
+    const initialHtml = messagesBox?.innerHTML ?? '';
+    const MAX_DOM_MESSAGES = 40;
+
+    function scrollToBottom() {
+        if (messagesBox) {
+            messagesBox.scrollTop = messagesBox.scrollHeight;
+        }
+    }
+
+    function toggleChat(open) {
+        isOpen = open === undefined ? !isOpen : open;
+        widget.classList.toggle('ss-ai-open', isOpen);
+        toggleBtn?.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        if (isOpen) {
+            document.getElementById('a11yWidgetDetails')?.removeAttribute('open');
+            windowPane.setAttribute('open', '');
+            windowPane.style.display = 'flex';
+            bubbleIcon.className = 'bi bi-x-lg ss-ai-bubble-icon';
+            if (bubbleDot) bubbleDot.style.display = 'none';
+            if (window.innerWidth >= 768) {
+                setTimeout(() => input.focus(), 100);
+            }
+            if (messagesBox?.querySelector('.ss-ai-msg-user')) {
+                scrollToBottom();
+            } else if (messagesBox) {
+                messagesBox.scrollTop = 0;
+            }
+        } else {
+            windowPane.removeAttribute('open');
+            windowPane.style.display = 'none';
+            bubbleIcon.className = 'bi bi-stars ss-ai-bubble-icon';
+        }
+    }
+
+    window.addEventListener('subshield:a11y-opened', () => {
+        if (isOpen) toggleChat(false);
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && isOpen) {
+            toggleChat(false);
+            toggleBtn?.focus();
+        }
+    });
+
+    function updateCounter() {
+        const len = input.value.length;
+        counter.textContent = `${len}/250`;
+        sendBtn.disabled = len === 0 || isSending;
+    }
+
+    function pruneOldMessages() {
+        if (!messagesBox) return;
+        let items = messagesBox.querySelectorAll('.ss-ai-msg');
+        while (items.length > MAX_DOM_MESSAGES) {
+            items[0].remove();
+            items = messagesBox.querySelectorAll('.ss-ai-msg');
+        }
+    }
+
+    function appendUserMessage(text) {
+        const wrap = document.createElement('div');
+        wrap.className = 'ss-ai-msg ss-ai-msg-user';
+        const bubble = document.createElement('div');
+        bubble.className = 'ss-ai-bubble-user';
+        bubble.textContent = text;
+        wrap.appendChild(bubble);
+        messagesBox.appendChild(wrap);
+        pruneOldMessages();
+        scrollToBottom();
+    }
+
+    function appendFormattedInline(parent, text) {
+        const tokenRegex = /(\*\*[^*]+\*\*|<(?:b|strong|i|em)>[\s\S]*?<\/(?:b|strong|i|em)>|<br\s*\/?>)/gi;
+        let lastIndex = 0;
+        let match;
+        while ((match = tokenRegex.exec(text)) !== null) {
+            if (match.index > lastIndex) {
+                parent.appendChild(document.createTextNode(text.slice(lastIndex, match.index)));
+            }
+            const token = match[0];
+            if (/^<br/i.test(token)) {
+                parent.appendChild(document.createElement('br'));
+            } else if (token.startsWith('**') && token.endsWith('**')) {
+                const strongMd = document.createElement('strong');
+                strongMd.textContent = token.slice(2, -2);
+                parent.appendChild(strongMd);
+            } else if (/^<(?:b|strong)>/i.test(token)) {
+                const strongTag = document.createElement('strong');
+                strongTag.textContent = token.replaceAll(/(?:^<(?:b|strong)>)|(?:<\/(?:b|strong)>$)/gi, '');
+                parent.appendChild(strongTag);
+            } else {
+                const emTag = document.createElement('em');
+                emTag.textContent = token.replaceAll(/(?:^<(?:i|em)>)|(?:<\/(?:i|em)>$)/gi, '');
+                parent.appendChild(emTag);
+            }
+            lastIndex = tokenRegex.lastIndex;
+        }
+        if (lastIndex < text.length) {
+            parent.appendChild(document.createTextNode(text.slice(lastIndex)));
+        }
+    }
+
+    function buildSafeAiFragment(rawText) {
+        const frag = document.createDocumentFragment();
+        const listBlockRegex = /<(ul|ol)>([\s\S]*?)<\/\1>/gi;
+        let lastIndex = 0;
+        let match;
+        while ((match = listBlockRegex.exec(rawText)) !== null) {
+            if (match.index > lastIndex) {
+                appendFormattedInline(frag, rawText.slice(lastIndex, match.index));
+            }
+            const listEl = document.createElement(match[1].toLowerCase() === 'ol' ? 'ol' : 'ul');
+            const itemRegex = /<li>([\s\S]*?)<\/li>/gi;
+            let itemMatch;
+            while ((itemMatch = itemRegex.exec(match[2])) !== null) {
+                const li = document.createElement('li');
+                appendFormattedInline(li, itemMatch[1]);
+                listEl.appendChild(li);
+            }
+            frag.appendChild(listEl);
+            lastIndex = listBlockRegex.lastIndex;
+        }
+        if (lastIndex < rawText.length) {
+            appendFormattedInline(frag, rawText.slice(lastIndex));
+        }
+        return frag;
+    }
+
+    function buildConciergeChallengeHeader() {
+        const serverChallenge = widget.dataset.botChallenge || '';
+        if (!serverChallenge) return '';
+        try {
+            return btoa(JSON.stringify({
+                c: serverChallenge,
+                sw: window.screen?.width ?? 0,
+                sh: window.screen?.height ?? 0,
+                cd: window.screen?.colorDepth ?? 0,
+                tp: navigator.maxTouchPoints || 0,
+                hc: navigator.hardwareConcurrency || 1,
+                tz: new Date().getTimezoneOffset(),
+            }));
+        } catch {
+            return '';
+        }
+    }
+
+    function appendAiMessage(rawText) {
+        const wrap = document.createElement('div');
+        wrap.className = 'ss-ai-msg ss-ai-msg-ai';
+        const bubble = document.createElement('div');
+        bubble.className = 'ss-ai-bubble-ai';
+        bubble.appendChild(buildSafeAiFragment(String(rawText || '')));
+        wrap.appendChild(bubble);
+        messagesBox.appendChild(wrap);
+        pruneOldMessages();
+        scrollToBottom();
+    }
+
+    async function sendQuery(rawQuery) {
+        const text = rawQuery ? rawQuery.trim() : '';
+        if (!text || isSending) return;
+
+        isSending = true;
+        sendBtn.disabled = true;
+        input.disabled = true;
+        input.value = '';
+        updateCounter();
+        appendUserMessage(text);
+
+        const chips = document.getElementById('ssAiChips');
+        if (chips) chips.style.display = 'none';
+        typing.style.display = 'flex';
+        scrollToBottom();
+
+        const headers = {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+            'X-CSRF-TOKEN': csrfToken,
+        };
+        const botHeader = buildConciergeChallengeHeader();
+        if (botHeader) {
+            headers['X-Bot-Challenge'] = botHeader;
+        }
+
+        let replyText = "Connection error. Please check your internet or retry shortly.";
+        try {
+            const res = await fetch(endpoint, {
+                method: 'POST',
+                headers,
+                body: JSON.stringify({ query: text }),
+            });
+            if (res.status === 429) {
+                replyText = "You're sending questions very quickly. Please wait a moment before asking again!";
+            } else if (res.status === 419) {
+                replyText = "Your session token refreshed after idle time. Please reload the page and ask again!";
+            } else if (res.status === 403) {
+                replyText = "This request was blocked by security policy. Please try from a standard browser session.";
+            } else {
+                const data = await res.json();
+                replyText = data?.reply || "I'm having trouble processing that right now. Please try again in a few moments.";
+            }
+        } catch {
+            // Retain default connection error message
+        } finally {
+            typing.style.display = 'none';
+            isSending = false;
+            input.disabled = false;
+            if (window.innerWidth >= 768) {
+                input.focus();
+            }
+            updateCounter();
+            appendAiMessage(replyText);
+        }
+    }
+
+    function wireChips() {
+        document.querySelectorAll('.ss-ai-chip-btn').forEach((btn) => {
+            btn.addEventListener('click', () => sendQuery(btn.dataset.query || ''));
+        });
+    }
+
+    toggleBtn?.addEventListener('click', () => toggleChat());
+    closeBtn?.addEventListener('click', () => toggleChat(false));
+    resetBtn?.addEventListener('click', () => {
+        messagesBox.innerHTML = initialHtml;
+        wireChips();
+        input.value = '';
+        updateCounter();
+    });
+
+    input.addEventListener('input', updateCounter);
+    input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            sendQuery(input.value);
+        }
+    });
+    form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        sendQuery(input.value);
+    });
+
+    wireChips();
 })();

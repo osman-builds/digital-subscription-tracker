@@ -39,6 +39,8 @@ class SecurityBanService
 
     private const CACHE_PREFIX = 'sec_ban:v1:';
 
+    private const ACTIVE_ANY_KEY = 'sec_ban:v1:active_any';
+
     public function __construct(
         private readonly SecurityOffenseTracker $tracker
     ) {}
@@ -78,16 +80,30 @@ class SecurityBanService
      */
     public function findActiveRequestBan(Request $request): ?string
     {
-        $ip = (string) $request->ip();
+        $ip = trim((string) $request->ip());
         $deviceId = SignedDeviceCookie::resolve($request);
-        $banType = null;
+        $ipKey = $ip !== '' ? self::CACHE_PREFIX.SecurityBan::TYPE_IP.':'.$this->tracker->hashIdentifier(SecurityBan::TYPE_IP, $ip) : null;
+        $deviceKey = ($deviceId !== null && trim($deviceId) !== '')
+            ? self::CACHE_PREFIX.SecurityBan::TYPE_DEVICE.':'.$this->tracker->hashIdentifier(SecurityBan::TYPE_DEVICE, $deviceId)
+            : null;
 
-        if ($this->isIpBanned($ip)) {
+        // Single batched cache lookup avoids 3-5 per-request DB round trips on clean traffic
+        $cached = Cache::many(array_values(array_filter([self::ACTIVE_ANY_KEY, $ipKey, $deviceKey])));
+        $hasAny = $this->resolveHasAnyActiveBan($cached[self::ACTIVE_ANY_KEY] ?? null);
+        $ipCached = $ipKey !== null ? ($cached[$ipKey] ?? null) : false;
+        $deviceCached = $deviceKey !== null ? ($cached[$deviceKey] ?? null) : false;
+
+        if (! $hasAny || ($ipCached === false && $deviceCached === false)) {
+            return null;
+        }
+
+        $banType = null;
+        if (is_bool($ipCached) ? $ipCached : $this->isIpBanned($ip)) {
             $banType = SecurityBan::TYPE_IP;
-            if ($deviceId !== null && ! $this->isDeviceBanned($deviceId)) {
+            if ($deviceId !== null && ! (is_bool($deviceCached) ? $deviceCached : $this->isDeviceBanned($deviceId))) {
                 $this->banDevice($deviceId, 'Device linked to permanently banned IP', $ip);
             }
-        } elseif ($this->isDeviceBanned($deviceId)) {
+        } elseif (is_bool($deviceCached) ? $deviceCached : $this->isDeviceBanned($deviceId)) {
             $banType = SecurityBan::TYPE_DEVICE;
             $this->banIp($ip, 'IP rotation from permanently banned device', null, self::ROTATED_IP_COOLDOWN_SECONDS);
         }
@@ -271,6 +287,7 @@ class SecurityBanService
             ->delete();
 
         Cache::forget(self::CACHE_PREFIX."{$type}:{$hash}");
+        Cache::forget(self::ACTIVE_ANY_KEY);
 
         return $deleted > 0;
     }
@@ -285,6 +302,7 @@ class SecurityBanService
         $cacheKey = self::CACHE_PREFIX."{$ban->type}:{$ban->identifier_hash}";
         $ban->delete();
         Cache::forget($cacheKey);
+        Cache::forget(self::ACTIVE_ANY_KEY);
 
         return true;
     }
@@ -300,6 +318,7 @@ class SecurityBanService
         ])->save();
 
         Cache::put(self::CACHE_PREFIX."{$ban->type}:{$ban->identifier_hash}", true, self::CACHE_TTL_SECONDS);
+        Cache::put(self::ACTIVE_ANY_KEY, true, self::CACHE_TTL_SECONDS);
 
         return true;
     }
@@ -308,10 +327,17 @@ class SecurityBanService
     {
         $hash = $this->tracker->hashIdentifier($type, $rawIdentifier);
         $cacheKey = self::CACHE_PREFIX."{$type}:{$hash}";
-        $cached = Cache::get($cacheKey);
-        if (is_bool($cached)) {
-            return $cached;
+        $batch = Cache::many([self::ACTIVE_ANY_KEY, $cacheKey]);
+
+        if (($batch[self::ACTIVE_ANY_KEY] ?? null) === false) {
+            return false;
         }
+
+        if (is_bool($batch[$cacheKey] ?? null)) {
+            return $batch[$cacheKey];
+        }
+
+        $isActive = false;
 
         try {
             $ban = SecurityBan::where('type', $type)
@@ -324,11 +350,27 @@ class SecurityBanService
                 $ttl = min(self::CACHE_TTL_SECONDS, $remaining);
             }
             Cache::put($cacheKey, $isActive, $ttl);
-
-            return $isActive;
         } catch (QueryException $e) {
             Log::warning('SecurityBan lookup skipped due to database error', ['error' => $e->getMessage()]);
+        }
 
+        return $isActive;
+    }
+
+    private function resolveHasAnyActiveBan(mixed $cachedFlag): bool
+    {
+        if (is_bool($cachedFlag)) {
+            return $cachedFlag;
+        }
+
+        try {
+            $hasAny = SecurityBan::where('is_permanent', true)
+                ->orWhere('banned_until', '>', now())
+                ->exists();
+            Cache::put(self::ACTIVE_ANY_KEY, $hasAny, self::CACHE_TTL_SECONDS);
+
+            return $hasAny;
+        } catch (QueryException) {
             return false;
         }
     }
@@ -378,6 +420,7 @@ class SecurityBanService
                 ? self::CACHE_TTL_SECONDS
                 : min(self::CACHE_TTL_SECONDS, max(1, (int) $durationSeconds));
             Cache::put(self::CACHE_PREFIX."{$type}:{$hash}", true, $cacheTtl);
+            Cache::put(self::ACTIVE_ANY_KEY, true, self::CACHE_TTL_SECONDS);
 
             return $ban;
         } catch (QueryException $e) {

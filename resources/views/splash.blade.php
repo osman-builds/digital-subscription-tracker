@@ -17,6 +17,7 @@
     <meta name="twitter:title" content="SubShield — Privacy-First Subscription Defense">
     <meta name="twitter:description" content="Track subscriptions, import receipts and PDFs, convert 160+ currencies, and get renewal alerts without linking your bank.">
     <meta name="twitter:image" content="{{ url('/icons/icon-512.png') }}">
+    <link rel="preconnect" href="https://t2.gstatic.com" crossorigin>
     <link rel="dns-prefetch" href="https://t2.gstatic.com">
     <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2">
     <link rel="preload" href="/vendor/bootstrap-icons/fonts/bootstrap-icons.woff2?dd67030699838ea613ee6dbda90effa6" as="font" type="font/woff2" crossorigin>

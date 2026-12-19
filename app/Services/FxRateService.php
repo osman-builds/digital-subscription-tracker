@@ -9,9 +9,10 @@ use Illuminate\Support\Facades\Log;
 class FxRateService
 {
     /**
-     * Cache duration: 6 hours (free tier has 1500 req/month ≈ 50/day, so 4/day is safe)
+     * Keep cached FX rates available for 24h while `fx:refresh` refreshes every 6h in the background,
+     * ensuring live user page loads never stall on an upstream HTTP fetch.
      */
-    private const CACHE_TTL_SECONDS = 21600;
+    private const CACHE_TTL_SECONDS = 86400;
 
     private const FALLBACK_RETRY_TTL_SECONDS = 600;
 

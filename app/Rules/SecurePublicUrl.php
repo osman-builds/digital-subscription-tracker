@@ -139,35 +139,53 @@ class SecurePublicUrl implements ValidationRule
 
         $cacheKey = 'secure_url_dns:'.hash('sha256', strtolower($domain));
 
-        /** @var array<int, string> $cached */
-        $cached = Cache::remember($cacheKey, now()->addMinutes(5), static function () use ($domain): array {
-            $ips = [];
+        return Cache::remember(
+            $cacheKey,
+            now()->addMinutes(5),
+            fn (): array => $this->queryDnsRecords($domain)
+        );
+    }
 
-            try {
-                $records = @dns_get_record($domain, DNS_A | DNS_AAAA);
-                if (is_array($records)) {
-                    foreach ($records as $record) {
-                        $ip = $record['ip'] ?? $record['ipv6'] ?? null;
-                        if (is_string($ip) && $ip !== '') {
-                            $ips[] = $ip;
-                        }
-                    }
-                }
+    /**
+     * @return array<int, string>
+     */
+    private function queryDnsRecords(string $domain): array
+    {
+        try {
+            $ips = $this->extractRecordIps(@dns_get_record($domain, DNS_A | DNS_AAAA));
 
-                if ($ips === []) {
-                    $fallback = @gethostbynamel($domain);
-                    if (is_array($fallback)) {
-                        $ips = array_values(array_filter($fallback, static fn (string $ip): bool => $ip !== ''));
-                    }
+            if ($ips === []) {
+                $fallback = @gethostbynamel($domain);
+                if (is_array($fallback)) {
+                    $ips = array_values(array_filter($fallback, static fn (string $ip): bool => $ip !== ''));
                 }
-            } catch (Throwable) {
-                return [];
             }
 
             return array_values(array_unique($ips));
-        });
+        } catch (Throwable) {
+            return [];
+        }
+    }
 
-        return $cached;
+    /**
+     * @param  array<int, array<string, mixed>>|false  $records
+     * @return array<int, string>
+     */
+    private function extractRecordIps(array|false $records): array
+    {
+        if (! is_array($records)) {
+            return [];
+        }
+
+        $ips = [];
+        foreach ($records as $record) {
+            $ip = $record['ip'] ?? $record['ipv6'] ?? null;
+            if (is_string($ip) && $ip !== '') {
+                $ips[] = $ip;
+            }
+        }
+
+        return $ips;
     }
 
     private function isPublicIp(string $ip): bool

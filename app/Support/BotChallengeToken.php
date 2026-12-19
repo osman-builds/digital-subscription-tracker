@@ -108,32 +108,29 @@ final class BotChallengeToken
      */
     private static function decodeAndVerifyChallenge(string $signedChallenge): ?array
     {
-        if (! str_contains($signedChallenge, '.')) {
-            return null;
+        $result = null;
+
+        if (str_contains($signedChallenge, '.')) {
+            [$encoded, $signature] = explode('.', $signedChallenge, 2);
+            $validSignature = $encoded !== '' && strlen($signature) === 32 && hash_equals(self::sign($encoded), $signature);
+            $raw = $validSignature ? self::base64UrlDecode($encoded) : false;
+            $parsed = $raw !== false ? json_decode($raw, true, 3) : null;
+
+            if (is_array($parsed)
+                && is_string($parsed['a'] ?? null)
+                && is_int($parsed['t'] ?? null)
+                && is_string($parsed['n'] ?? null)
+                && is_string($parsed['b'] ?? null)) {
+                $result = [
+                    'a' => $parsed['a'],
+                    't' => $parsed['t'],
+                    'n' => $parsed['n'],
+                    'b' => $parsed['b'],
+                ];
+            }
         }
 
-        [$encoded, $signature] = explode('.', $signedChallenge, 2);
-        if ($encoded === '' || strlen($signature) !== 32 || ! hash_equals(self::sign($encoded), $signature)) {
-            return null;
-        }
-
-        $raw = self::base64UrlDecode($encoded);
-        $parsed = $raw !== false ? json_decode($raw, true, 3) : null;
-
-        if (! is_array($parsed)
-            || ! is_string($parsed['a'] ?? null)
-            || ! is_int($parsed['t'] ?? null)
-            || ! is_string($parsed['n'] ?? null)
-            || ! is_string($parsed['b'] ?? null)) {
-            return null;
-        }
-
-        return [
-            'a' => $parsed['a'],
-            't' => $parsed['t'],
-            'n' => $parsed['n'],
-            'b' => $parsed['b'],
-        ];
+        return $result;
     }
 
     /**
