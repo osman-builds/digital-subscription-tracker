@@ -33,6 +33,10 @@ export default defineConfig({
       name: 'firefox',
       use: {
         ...devices['Desktop Firefox'],
+        // Keep Firefox's native OS User-Agent so page navigations and Service Worker
+        // fetch() calls send identical UA headers on Linux CI (avoids Playwright
+        // Gecko quirk where SW threads ignore context.userAgent overrides).
+        userAgent: undefined,
         viewport: { width: 1366, height: 900 },
         extraHTTPHeaders: { 'X-Forwarded-For': '198.51.100.102' },
       },

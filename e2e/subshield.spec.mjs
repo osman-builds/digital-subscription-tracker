@@ -18,7 +18,7 @@ function projectContextOptions(testInfo) {
   return {
     baseURL: u.baseURL,
     viewport: u.viewport,
-    userAgent: u.userAgent,
+    ...(u.userAgent ? { userAgent: u.userAgent } : {}),
     deviceScaleFactor: u.deviceScaleFactor,
     isMobile: u.isMobile,
     hasTouch: u.hasTouch,
