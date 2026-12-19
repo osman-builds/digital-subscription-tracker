@@ -49,8 +49,10 @@ jobs:
           cp .env.example .env
           php artisan key:generate
 
-      - name: Security Vulnerability Audit (Composer)
-        run: composer audit --locked
+      - name: Security Vulnerability Audit (Composer & NPM)
+        run: |
+          composer audit --locked
+          npm audit --omit=dev --audit-level=high
 
       - name: Check Code Formatting (Pint)
         run: vendor/bin/pint --test
@@ -135,19 +137,29 @@ jobs:
         run: |
           npm ci --ignore-scripts
           npm run build
-          tar -czf /tmp/subshield-build.tar.gz -C public build
+          STAGING_DIR=$(mktemp -d)
+          tar -czf "${STAGING_DIR}/subshield-build.tar.gz" -C public build
+          echo "BUILD_ARCHIVE=${STAGING_DIR}/subshield-build.tar.gz" >> "$GITHUB_ENV"
 
       - name: Upload Compiled Vite Assets to Azure VM
         env:
           SSH_KEY: ${{ secrets.AZURE_SSH_KEY }}
           VM_HOST: ${{ secrets.AZURE_VM_HOST }}
           VM_USER: ${{ secrets.AZURE_VM_USER }}
+          VM_KNOWN_HOSTS: ${{ secrets.AZURE_VM_KNOWN_HOSTS }}
         run: |
           install -m 700 -d ~/.ssh
           printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
-          scp -i ~/.ssh/deploy_key -o StrictHostKeyChecking=accept-new /tmp/subshield-build.tar.gz "${VM_USER}@${VM_HOST}:/tmp/subshield-build.tar.gz"
-          rm -f ~/.ssh/deploy_key /tmp/subshield-build.tar.gz
+          SSH_OPTS="-o StrictHostKeyChecking=accept-new"
+          if [ -n "$VM_KNOWN_HOSTS" ]; then
+            printf '%s\n' "$VM_KNOWN_HOSTS" > ~/.ssh/known_hosts
+            chmod 600 ~/.ssh/known_hosts
+            SSH_OPTS="-o StrictHostKeyChecking=yes -o UserKnownHostsFile=$HOME/.ssh/known_hosts"
+          fi
+          ssh -i ~/.ssh/deploy_key $SSH_OPTS "${VM_USER}@${VM_HOST}" "mkdir -p -m 700 ~/.deploy-staging"
+          scp -i ~/.ssh/deploy_key $SSH_OPTS "$BUILD_ARCHIVE" "${VM_USER}@${VM_HOST}:~/.deploy-staging/subshield-build-${GITHUB_SHA}.tar.gz"
+          rm -rf ~/.ssh/deploy_key "$(dirname "$BUILD_ARCHIVE")"
 
       - name: Execute Remote Deployment via SSH
         uses: appleboy/ssh-action@029f5b4aeeeb58fdfe1410a5d17f967dacf36262 # v1.0.3
@@ -155,8 +167,10 @@ jobs:
           host: ${{ secrets.AZURE_VM_HOST }}
           username: ${{ secrets.AZURE_VM_USER }}
           key: ${{ secrets.AZURE_SSH_KEY }}
+          fingerprint: ${{ secrets.AZURE_VM_SSH_FINGERPRINT }}
           port: 22
           script_stop: true
+          envs: GITHUB_SHA
           script: |
             export HOME=/root
             cd /var/www/subscription-tracker
@@ -166,8 +180,8 @@ jobs:
             git fetch origin main
             git reset --hard origin/main
             rm -rf /var/www/subscription-tracker/public/build
-            tar -xzf /tmp/subshield-build.tar.gz -C /var/www/subscription-tracker/public
-            rm -f /tmp/subshield-build.tar.gz
+            tar -xzf "$HOME/.deploy-staging/subshield-build-${GITHUB_SHA}.tar.gz" -C /var/www/subscription-tracker/public
+            rm -f "$HOME/.deploy-staging/subshield-build-${GITHUB_SHA}.tar.gz"
             composer install --no-interaction --prefer-dist --optimize-autoloader --no-dev
             php artisan migrate --force
             php artisan fx:refresh --force
@@ -177,7 +191,12 @@ jobs:
             php artisan event:cache
             php artisan queue:restart || true
             (crontab -l 2>/dev/null | grep -F "schedule:run") || (crontab -l 2>/dev/null; echo "* * * * * cd /var/www/subscription-tracker && php artisan schedule:run >> /dev/null 2>&1") | crontab -
-            chown -R www-data:www-data /var/www/subscription-tracker
-            chmod -R 775 storage bootstrap/cache
+            chown -R root:www-data /var/www/subscription-tracker
+            find /var/www/subscription-tracker -maxdepth 2 -type d -exec chmod 750 {} +
+            chmod 640 /var/www/subscription-tracker/.env
+            chown -R www-data:www-data /var/www/subscription-tracker/storage /var/www/subscription-tracker/bootstrap/cache
+            chmod -R 775 /var/www/subscription-tracker/storage /var/www/subscription-tracker/bootstrap/cache
+            mkdir -p -m 700 /var/www/subscription-tracker/storage/app/backups
+            chown www-data:www-data /var/www/subscription-tracker/storage/app/backups
             php artisan up
             echo "Deployment to mysubshield.me completed successfully."

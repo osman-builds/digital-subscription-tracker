@@ -6,6 +6,7 @@ namespace App\Services;
 
 use App\Models\SecurityBan;
 use App\Models\User;
+use App\Support\IpNormalizer;
 use App\Support\SessionRevoker;
 use App\Support\SignedDeviceCookie;
 use Illuminate\Database\QueryException;
@@ -104,8 +105,10 @@ class SecurityBanService
         ?int $durationSeconds = null,
         array $metadata = []
     ): ?SecurityBan {
-        return $this->upsertBan(SecurityBan::TYPE_IP, $ip, [
-            'label' => mb_substr(trim($ip), 0, 120),
+        $bucket = IpNormalizer::securityBucket($ip);
+
+        return $this->upsertBan(SecurityBan::TYPE_IP, $bucket, [
+            'label' => mb_substr($bucket, 0, 120),
             'reason' => $reason,
             'user_id' => $this->bannableUserId($user),
             'last_seen_ip' => $ip,

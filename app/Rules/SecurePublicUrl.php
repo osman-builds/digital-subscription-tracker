@@ -5,6 +5,7 @@ namespace App\Rules;
 use App\Support\HostnameSyntax;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Translation\PotentiallyTranslatedString;
 use Throwable;
 
@@ -136,30 +137,37 @@ class SecurePublicUrl implements ValidationRule
             return ($this->ipResolver)($domain);
         }
 
-        $ips = [];
+        $cacheKey = 'secure_url_dns:'.hash('sha256', strtolower($domain));
 
-        try {
-            $records = @dns_get_record($domain, DNS_A | DNS_AAAA);
-            if (is_array($records)) {
-                foreach ($records as $record) {
-                    $ip = $record['ip'] ?? $record['ipv6'] ?? null;
-                    if (is_string($ip) && $ip !== '') {
-                        $ips[] = $ip;
+        /** @var array<int, string> $cached */
+        $cached = Cache::remember($cacheKey, now()->addMinutes(5), static function () use ($domain): array {
+            $ips = [];
+
+            try {
+                $records = @dns_get_record($domain, DNS_A | DNS_AAAA);
+                if (is_array($records)) {
+                    foreach ($records as $record) {
+                        $ip = $record['ip'] ?? $record['ipv6'] ?? null;
+                        if (is_string($ip) && $ip !== '') {
+                            $ips[] = $ip;
+                        }
                     }
                 }
-            }
 
-            if ($ips === []) {
-                $fallback = @gethostbynamel($domain);
-                if (is_array($fallback)) {
-                    $ips = array_values(array_filter($fallback, static fn (string $ip): bool => $ip !== ''));
+                if ($ips === []) {
+                    $fallback = @gethostbynamel($domain);
+                    if (is_array($fallback)) {
+                        $ips = array_values(array_filter($fallback, static fn (string $ip): bool => $ip !== ''));
+                    }
                 }
+            } catch (Throwable) {
+                return [];
             }
-        } catch (Throwable) {
-            return [];
-        }
 
-        return array_values(array_unique($ips));
+            return array_values(array_unique($ips));
+        });
+
+        return $cached;
     }
 
     private function isPublicIp(string $ip): bool

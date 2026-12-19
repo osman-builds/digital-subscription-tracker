@@ -13,8 +13,11 @@ use App\Services\FxRateService;
 use App\Services\SandboxCategoryStore;
 use App\Services\SandboxSubscriptionStore;
 use App\Services\SecurityBanService;
+use App\Support\IpNormalizer;
 use Illuminate\Auth\Events\Verified;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Contracts\Validation\UncompromisedVerifier;
+use Illuminate\Http\Client\Factory as HttpFactory;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Auth;
@@ -23,6 +26,7 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\NotPwnedVerifier;
 use Illuminate\Validation\Rules\Password;
 
 class AppServiceProvider extends ServiceProvider
@@ -38,6 +42,10 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->app->scoped(FxRateService::class);
         $this->app->bind(AiProviderInterface::class, ResilientAiProvider::class);
+        $this->app->singleton(UncompromisedVerifier::class, fn ($app): NotPwnedVerifier => new NotPwnedVerifier(
+            $app->make(HttpFactory::class),
+            3
+        ));
     }
 
     /**
@@ -60,7 +68,7 @@ class AppServiceProvider extends ServiceProvider
 
         Password::defaults(function () {
             return $this->app->isProduction()
-                ? Password::min(8)->mixedCase()->numbers()
+                ? Password::min(10)->mixedCase()->numbers()->uncompromised()
                 : Password::min(8);
         });
 
@@ -95,18 +103,19 @@ class AppServiceProvider extends ServiceProvider
     private function configureRateLimiters(): void
     {
         RateLimiter::for('ai-concierge', function (Request $request): array {
-            $ip = (string) $request->ip();
+            $ipBucket = IpNormalizer::securityBucket((string) $request->ip());
 
             return [
-                Limit::perMinute(10)->by($ip),
-                Limit::perHour(60)->by(self::HOURLY_KEY_PREFIX.$ip),
+                Limit::perMinute(10)->by($ipBucket),
+                Limit::perHour(60)->by(self::HOURLY_KEY_PREFIX.$ipBucket),
             ];
         });
 
         RateLimiter::for('ai-copilot', function (Request $request): array {
             $user = $request->user();
+            $ipBucket = IpNormalizer::securityBucket((string) $request->ip());
             if ($user !== null && $user->isSandbox()) {
-                $sandboxKey = 'sandbox:'.$request->ip();
+                $sandboxKey = 'sandbox:'.$ipBucket;
 
                 return [
                     Limit::perMinute(6)->by($sandboxKey),
@@ -114,7 +123,7 @@ class AppServiceProvider extends ServiceProvider
                 ];
             }
 
-            $identity = ($user !== null ? $user->id : 'guest').'|'.$request->ip();
+            $identity = ($user !== null ? $user->id : 'guest').'|'.$ipBucket;
 
             return [
                 Limit::perMinute(20)->by($identity),
@@ -124,8 +133,9 @@ class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('ai-receipt-scan', function (Request $request): array {
             $user = $request->user();
+            $ipBucket = IpNormalizer::securityBucket((string) $request->ip());
             if ($user !== null && $user->isSandbox()) {
-                $sandboxKey = 'sandbox-scan:'.$request->ip();
+                $sandboxKey = 'sandbox-scan:'.$ipBucket;
 
                 return [
                     Limit::perMinute(5)->by($sandboxKey),
@@ -133,7 +143,7 @@ class AppServiceProvider extends ServiceProvider
                 ];
             }
 
-            $identity = ($user !== null ? $user->id : 'guest').'|'.$request->ip();
+            $identity = ($user !== null ? $user->id : 'guest').'|'.$ipBucket;
 
             return [
                 Limit::perMinute(10)->by($identity),
@@ -143,7 +153,7 @@ class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('authenticated-write', function (Request $request): array {
             $user = $request->user();
-            $identity = ($user !== null ? $user->id : 'guest').'|'.$request->ip();
+            $identity = ($user !== null ? $user->id : 'guest').'|'.IpNormalizer::securityBucket((string) $request->ip());
 
             return [
                 Limit::perMinute(40)->by('write:'.$identity),
@@ -152,16 +162,23 @@ class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('web-public', function (Request $request): array {
             return [
-                Limit::perMinute(120)->by('pub:'.$request->ip()),
+                Limit::perMinute(120)->by('pub:'.IpNormalizer::securityBucket((string) $request->ip())),
             ];
         });
 
         RateLimiter::for('web-authenticated', function (Request $request): array {
             $user = $request->user();
-            $identity = ($user !== null ? $user->id : 'guest').'|'.$request->ip();
+            $identity = ($user !== null ? $user->id : 'guest').'|'.IpNormalizer::securityBucket((string) $request->ip());
 
             return [
                 Limit::perMinute(180)->by('auth:'.$identity),
+            ];
+        });
+
+        RateLimiter::for('demo-start', function (Request $request): array {
+            return [
+                Limit::perMinutes(10, 5)->by('demo:'.IpNormalizer::securityBucket((string) $request->ip())),
+                Limit::perMinute(40)->by('demo:global'),
             ];
         });
 
@@ -175,7 +192,7 @@ class AppServiceProvider extends ServiceProvider
     {
         RateLimiter::for('admin-login-view', function (Request $request): Limit {
             return Limit::perMinute(15)
-                ->by('admin-login-view:'.$request->ip())
+                ->by('admin-login-view:'.IpNormalizer::securityBucket((string) $request->ip()))
                 ->response(function (Request $request) {
                     $banned = app(SecurityBanService::class)->recordMaliciousOffense(
                         $request,
@@ -191,7 +208,7 @@ class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('admin-login', function (Request $request): Limit {
             return Limit::perMinute(6)
-                ->by('admin-login:'.$request->ip())
+                ->by('admin-login:'.IpNormalizer::securityBucket((string) $request->ip()))
                 ->response(function (Request $request) {
                     app(SecurityBanService::class)->banActorFromRequest(
                         $request,

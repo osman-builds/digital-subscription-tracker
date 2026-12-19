@@ -15,8 +15,10 @@ use App\Services\SandboxService;
 use App\Services\SandboxSubscriptionStore;
 use App\Services\SecurityBanService;
 use App\Services\SubscriptionLedgerService;
+use Illuminate\Contracts\Cache\Lock;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
@@ -24,6 +26,10 @@ use Throwable;
 
 class ReceiptScanController extends Controller
 {
+    private const MAX_GLOBAL_INFLIGHT_SCANS = 4;
+
+    private const GLOBAL_INFLIGHT_CACHE_KEY = 'ai_receipt_scan:global_inflight';
+
     public function __construct(
         private readonly ReceiptScannerService $scanner,
         private readonly SubscriptionLedgerService $ledger,
@@ -64,12 +70,38 @@ class ReceiptScanController extends Controller
         $tempPath = $uploadedFile?->getRealPath();
 
         if (! ResilientAiProvider::hasAnyConfiguredProvider()) {
-            if (is_string($tempPath) && $tempPath !== '' && is_file($tempPath)) {
-                @unlink($tempPath);
-            }
+            $this->cleanupTempPath($tempPath);
 
             return response()->json([
                 'message' => 'AI receipt scanning is not configured on this environment yet.',
+            ], 503);
+        }
+
+        $userLock = Cache::lock('ai_receipt_scan:user:'.$user->id, 30);
+        if (! $userLock->get()) {
+            $this->cleanupTempPath($tempPath);
+
+            return response()->json([
+                'message' => 'Another receipt scan is already in progress for your account. Please wait a few seconds.',
+            ], 429);
+        }
+
+        return $this->runWithGlobalScanSlot($request, $user, $uploadedFile, $tempPath, $userLock);
+    }
+
+    private function runWithGlobalScanSlot(
+        ScanReceiptRequest $request,
+        User $user,
+        mixed $uploadedFile,
+        string|false|null $tempPath,
+        Lock $userLock
+    ): JsonResponse {
+        if (! $this->acquireGlobalScanSlot()) {
+            $userLock->release();
+            $this->cleanupTempPath($tempPath);
+
+            return response()->json([
+                'message' => 'AI receipt scanning is currently at capacity. Please retry in a few seconds.',
             ], 503);
         }
 
@@ -97,7 +129,39 @@ class ReceiptScanController extends Controller
             return response()->json([
                 'message' => 'Unable to analyze receipt right now. Please verify the file is legible or fill in details manually.',
             ], 503);
+        } finally {
+            $this->releaseGlobalScanSlot();
+            $userLock->release();
         }
+    }
+
+    private function cleanupTempPath(string|false|null $tempPath): void
+    {
+        if (is_string($tempPath) && $tempPath !== '' && is_file($tempPath)) {
+            @unlink($tempPath);
+        }
+    }
+
+    private function acquireGlobalScanSlot(): bool
+    {
+        return (bool) Cache::lock('ai_receipt_scan:slot_lock', 3)->block(2, static function (): bool {
+            $active = max(0, (int) Cache::get(self::GLOBAL_INFLIGHT_CACHE_KEY, 0));
+            if ($active >= self::MAX_GLOBAL_INFLIGHT_SCANS) {
+                return false;
+            }
+
+            Cache::put(self::GLOBAL_INFLIGHT_CACHE_KEY, $active + 1, 60);
+
+            return true;
+        });
+    }
+
+    private function releaseGlobalScanSlot(): void
+    {
+        Cache::lock('ai_receipt_scan:slot_lock', 3)->block(2, static function (): void {
+            $active = max(0, (int) Cache::get(self::GLOBAL_INFLIGHT_CACHE_KEY, 0) - 1);
+            Cache::put(self::GLOBAL_INFLIGHT_CACHE_KEY, $active, 60);
+        });
     }
 
     /**

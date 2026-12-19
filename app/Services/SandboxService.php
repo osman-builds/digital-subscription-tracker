@@ -39,6 +39,8 @@ class SandboxService
 
     public const KEY_BILLING_EVENTS = 'sandbox.billing_events';
 
+    private const KEY_MATERIALIZED = 'sandbox.materialized';
+
     public const SOURCE_AI_SCAN = 'ai_scan';
 
     public const SOURCE_RECURRING = 'recurring_cycle';
@@ -90,20 +92,16 @@ class SandboxService
         $ttlMinutes = max(1, (int) config('demo.sandbox_ttl_minutes', 10));
         $currency = strtoupper(trim($baseCurrency ?? self::DEFAULT_CURRENCY));
         $monthlyBudget = round($this->fx->convertForSandbox(self::DEFAULT_MONTHLY_BUDGET_USD, 'USD', $currency), 2);
-        $sampleSubs = $this->sampleFactory->buildSubscriptions($userId);
-        $samplePriceHistories = $this->sampleFactory->buildPriceHistories($sampleSubs);
-        $sampleBillingEvents = $this->sampleFactory->buildBillingEvents($sampleSubs, $userId);
 
+        // Copy-on-write: keep initial demo session compact (~300 bytes) until a visitor mutates records
         session([
             self::SESSION_ROOT => [
                 'active' => true,
                 'user_id' => $userId,
                 'expires_at' => now()->addMinutes($ttlMinutes)->timestamp,
                 'next_id' => self::VIRTUAL_ID_START,
+                'materialized' => false,
                 'categories' => [],
-                'subscriptions' => $sampleSubs,
-                'price_histories' => $samplePriceHistories,
-                'billing_events' => $sampleBillingEvents,
                 'settings' => [
                     'user_id' => $userId,
                     'base_currency' => $currency,
@@ -115,6 +113,41 @@ class SandboxService
                 ],
             ],
         ]);
+    }
+
+    /**
+     * Persist sample datasets into the session only when the visitor mutates sandbox state.
+     */
+    public function materializeSamples(int $userId): void
+    {
+        $this->ensureInitialized($userId);
+
+        if ((bool) session(self::KEY_MATERIALIZED, false)) {
+            return;
+        }
+
+        $sampleSubs = $this->sampleFactory->buildSubscriptions($userId);
+        $samplePriceHistories = $this->sampleFactory->buildPriceHistories($sampleSubs);
+        $sampleBillingEvents = $this->sampleFactory->buildBillingEvents($sampleSubs, $userId);
+
+        session([
+            self::KEY_SUBSCRIPTIONS => $sampleSubs,
+            self::KEY_PRICE_HISTORIES => $samplePriceHistories,
+            self::KEY_BILLING_EVENTS => $sampleBillingEvents,
+            self::KEY_MATERIALIZED => true,
+        ]);
+    }
+
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    public function rawSubscriptions(int $userId): array
+    {
+        $this->ensureInitialized($userId);
+
+        return (bool) session(self::KEY_MATERIALIZED, false)
+            ? (array) session(self::KEY_SUBSCRIPTIONS, [])
+            : $this->sampleFactory->buildSubscriptions($userId);
     }
 
     public function ensureInitialized(int $userId): void
@@ -198,7 +231,9 @@ class SandboxService
     public function getPriceHistories(int $userId, ?int $subscriptionId = null): Collection
     {
         $this->ensureInitialized($userId);
-        $raw = (array) session(self::KEY_PRICE_HISTORIES, []);
+        $raw = (bool) session(self::KEY_MATERIALIZED, false)
+            ? (array) session(self::KEY_PRICE_HISTORIES, [])
+            : $this->sampleFactory->buildPriceHistories($this->rawSubscriptions($userId));
 
         $collection = collect($raw)->map(function (array $item): SubscriptionPriceHistory {
             $history = new SubscriptionPriceHistory;
@@ -231,7 +266,9 @@ class SandboxService
     public function getBillingEvents(int $userId, ?int $subscriptionId = null, ?Collection $subscriptions = null): Collection
     {
         $this->ensureInitialized($userId);
-        $raw = (array) session(self::KEY_BILLING_EVENTS, []);
+        $raw = (bool) session(self::KEY_MATERIALIZED, false)
+            ? (array) session(self::KEY_BILLING_EVENTS, [])
+            : $this->sampleFactory->buildBillingEvents($this->rawSubscriptions($userId), $userId);
         $subsById = ($subscriptions ?? collect())->keyBy('id');
 
         $collection = collect($raw)->map(function (array $item) use ($subsById): BillingEvent {
@@ -273,7 +310,7 @@ class SandboxService
         string $currency,
         string $detectedVia = self::SOURCE_AI_SCAN
     ): void {
-        $this->ensureInitialized($userId);
+        $this->materializeSamples($userId);
         $histories = (array) session(self::KEY_PRICE_HISTORIES, []);
         $changeAmount = round($newAmount - $oldAmount, 2);
         $changePercent = $oldAmount > 0 ? round(($changeAmount / $oldAmount) * 100, 2) : 0.0;
@@ -305,7 +342,7 @@ class SandboxService
         string $billingCycle,
         string $source = self::SOURCE_RECURRING
     ): void {
-        $this->ensureInitialized($userId);
+        $this->materializeSamples($userId);
         $events = (array) session(self::KEY_BILLING_EVENTS, []);
         $baseCurrency = session(self::KEY_BASE_CURRENCY, self::DEFAULT_CURRENCY);
         $amountBase = $this->fx->convertForSandbox($amount, $currency, $baseCurrency);

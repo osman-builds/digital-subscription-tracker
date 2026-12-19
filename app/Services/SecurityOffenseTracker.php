@@ -6,6 +6,8 @@ namespace App\Services;
 
 use App\Models\SecurityBan;
 use App\Models\User;
+use App\Support\AtomicCounter;
+use App\Support\IpNormalizer;
 use App\Support\SignedDeviceCookie;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -24,7 +26,9 @@ class SecurityOffenseTracker
 
     public function hashIdentifier(string $type, string $rawIdentifier): string
     {
-        $normalized = strtolower(trim($rawIdentifier));
+        $normalized = $type === SecurityBan::TYPE_IP
+            ? IpNormalizer::securityBucket($rawIdentifier)
+            : strtolower(trim($rawIdentifier));
 
         return hash_hmac('sha256', "{$type}:{$normalized}", (string) config('app.key'));
     }
@@ -40,13 +44,27 @@ class SecurityOffenseTracker
     }
 
     /**
+     * Associate a verified signed device cookie with an authenticated non-admin user
+     * so early global edge middleware can attribute honeypot probes even before StartSession.
+     */
+    public function bindAuthenticatedDevice(Request $request, User $user, int $ttlSeconds = 86400): void
+    {
+        if ($user->isSandbox() || $user->isAdmin()) {
+            return;
+        }
+
+        $deviceId = SignedDeviceCookie::resolve($request);
+        $this->rememberOffendingUser($deviceId, (int) $user->id, $ttlSeconds);
+    }
+
+    /**
      * Clear IP and device offense counters after a verified administrator authenticates cleanly.
      */
     public function clearIpAndDeviceOffenses(Request $request): void
     {
-        $ip = (string) $request->ip();
-        if ($ip !== '') {
-            Cache::forget(self::OFFENSE_PREFIX.'ip:'.$this->hashIdentifier(SecurityBan::TYPE_IP, $ip));
+        $ipBucket = IpNormalizer::securityBucket((string) $request->ip());
+        if ($ipBucket !== '') {
+            Cache::forget(self::OFFENSE_PREFIX.'ip:'.$this->hashIdentifier(SecurityBan::TYPE_IP, $ipBucket));
         }
 
         $deviceId = SignedDeviceCookie::resolve($request);
@@ -74,9 +92,9 @@ class SecurityOffenseTracker
     private function incrementCounters(Request $request, string $prefix, int $weight, int $ttlSeconds): int
     {
         $keys = [];
-        $ip = (string) $request->ip();
-        if ($ip !== '') {
-            $keys[] = $prefix.'ip:'.$this->hashIdentifier(SecurityBan::TYPE_IP, $ip);
+        $ipBucket = IpNormalizer::securityBucket((string) $request->ip());
+        if ($ipBucket !== '') {
+            $keys[] = $prefix.'ip:'.$this->hashIdentifier(SecurityBan::TYPE_IP, $ipBucket);
         }
 
         $deviceId = SignedDeviceCookie::resolve($request);
@@ -92,8 +110,7 @@ class SecurityOffenseTracker
 
         $maxScore = 0;
         foreach ($keys as $key) {
-            $next = (int) Cache::get($key, 0) + $weight;
-            Cache::put($key, $next, $ttlSeconds);
+            $next = AtomicCounter::increment($key, $weight, $ttlSeconds);
             $maxScore = max($maxScore, $next);
         }
 

@@ -238,6 +238,10 @@ class BrandIconService
 
         $primaryDomain = $candidates[0];
         $matchedBrand = $this->matchByDomainCandidates($candidates);
+        if ($matchedBrand === null && ! $this->hasPublicDns($candidates)) {
+            return null;
+        }
+
         $resolvedUrl = Cache::remember(
             'brand_icon:'.hash('sha256', implode('|', $candidates)),
             now()->addHours(24),
@@ -322,12 +326,13 @@ class BrandIconService
     }
 
     /**
-     * Verify via HTTP HEAD/GET that an icon provider URL returns a non-empty image response.
+     * Verify via redirect-free HTTP GET that an approved icon provider returns a valid image.
      */
     private function isReachableImage(string $url): bool
     {
         try {
-            $response = Http::withOptions(['curl' => [CURLOPT_MAXFILESIZE => 524288]])
+            $response = Http::withoutRedirecting()
+                ->withOptions(['curl' => [CURLOPT_MAXFILESIZE => 524288]])
                 ->connectTimeout(1)
                 ->timeout(2)
                 ->withHeaders(['User-Agent' => 'SubShield-IconResolver/1.0'])
@@ -343,6 +348,41 @@ class BrandIconService
         } catch (Throwable) {
             return false;
         }
+    }
+
+    /**
+     * Confirm at least one candidate domain resolves to a public (non-private/non-reserved) IP
+     * before probing third-party icon CDNs or writing 24-hour cache rows.
+     *
+     * @param  array<int, string>  $candidates
+     */
+    private function hasPublicDns(array $candidates): bool
+    {
+        foreach ($candidates as $domain) {
+            $cacheKey = 'brand_icon_dns:'.hash('sha256', $domain);
+            $resolved = Cache::remember($cacheKey, now()->addMinutes(15), static function () use ($domain): bool {
+                $records = @dns_get_record($domain, DNS_A | DNS_AAAA);
+                if (! is_array($records) || $records === []) {
+                    return false;
+                }
+
+                foreach ($records as $record) {
+                    $ip = $record['ip'] ?? $record['ipv6'] ?? null;
+                    if (! is_string($ip)
+                        || filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false) {
+                        return false;
+                    }
+                }
+
+                return true;
+            });
+
+            if ($resolved) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

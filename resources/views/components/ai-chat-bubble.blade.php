@@ -21,9 +21,10 @@
         ['label' => '⚡ 10-Min Demo?', 'q' => 'How does the 10-minute temporary demo sandbox work?'],
         ['label' => '🌍 Supported currencies?', 'q' => 'Which foreign currencies and exchange rates are supported?'],
     ];
+    $conciergeChallenge = ! $isCopilot ? \App\Support\BotChallengeToken::issue(request(), 'ai-concierge') : '';
 @endphp
 
-<div id="subshieldAiWidget" class="ss-ai-root ss-ai-mode-{{ $mode }}" data-endpoint="{{ $endpoint }}" data-mode="{{ $mode }}">
+<div id="subshieldAiWidget" class="ss-ai-root ss-ai-mode-{{ $mode }}" data-endpoint="{{ $endpoint }}" data-mode="{{ $mode }}" data-bot-challenge="{{ $conciergeChallenge }}">
     {{-- Floating Action Bubble --}}
     <button type="button" id="ssAiToggleBtn" class="ss-ai-bubble-btn" aria-label="Open SubShield AI Chat" aria-expanded="false" aria-controls="ssAiWindow" title="{{ $title }}">
         <div class="ss-ai-bubble-pulse"></div>
@@ -634,20 +635,79 @@
         scrollToBottom();
     }
 
-    function renderSafeAiMessage(rawText) {
-        var temp = document.createElement('div');
-        temp.textContent = rawText;
-        var safe = temp.innerHTML;
-        safe = safe.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
-        safe = safe.replace(/&lt;b&gt;(.*?)&lt;\/b&gt;/gi, '<strong>$1</strong>');
-        safe = safe.replace(/&lt;strong&gt;(.*?)&lt;\/strong&gt;/gi, '<strong>$1</strong>');
-        safe = safe.replace(/&lt;i&gt;(.*?)&lt;\/i&gt;/gi, '<em>$1</em>');
-        safe = safe.replace(/&lt;em&gt;(.*?)&lt;\/em&gt;/gi, '<em>$1</em>');
-        safe = safe.replace(/&lt;li&gt;(.*?)&lt;\/li&gt;/gi, '<li>$1</li>');
-        safe = safe.replace(/&lt;ul&gt;(.*?)&lt;\/ul&gt;/gi, '<ul>$1</ul>');
-        safe = safe.replace(/&lt;ol&gt;(.*?)&lt;\/ol&gt;/gi, '<ol>$1</ol>');
-        safe = safe.replace(/&lt;br\s*\/?&gt;/gi, '<br>');
-        return safe;
+    function appendFormattedInline(parent, text) {
+        var tokenRegex = /(\*\*[^*]+\*\*|<(?:b|strong)>[\s\S]*?<\/(?:b|strong)>|<(?:i|em)>[\s\S]*?<\/(?:i|em)>|<br\s*\/?>)/gi;
+        var lastIndex = 0;
+        var match;
+        while ((match = tokenRegex.exec(text)) !== null) {
+            if (match.index > lastIndex) {
+                parent.appendChild(document.createTextNode(text.slice(lastIndex, match.index)));
+            }
+            var token = match[0];
+            if (/^<br/i.test(token)) {
+                parent.appendChild(document.createElement('br'));
+            } else if (token.slice(0, 2) === '**' && token.slice(-2) === '**') {
+                var strongMd = document.createElement('strong');
+                strongMd.textContent = token.slice(2, -2);
+                parent.appendChild(strongMd);
+            } else if (/^<(?:b|strong)>/i.test(token)) {
+                var strongTag = document.createElement('strong');
+                strongTag.textContent = token.replace(/^<(?:b|strong)>|<\/(?:b|strong)>$/gi, '');
+                parent.appendChild(strongTag);
+            } else {
+                var emTag = document.createElement('em');
+                emTag.textContent = token.replace(/^<(?:i|em)>|<\/(?:i|em)>$/gi, '');
+                parent.appendChild(emTag);
+            }
+            lastIndex = tokenRegex.lastIndex;
+        }
+        if (lastIndex < text.length) {
+            parent.appendChild(document.createTextNode(text.slice(lastIndex)));
+        }
+    }
+
+    function buildSafeAiFragment(rawText) {
+        var frag = document.createDocumentFragment();
+        var listBlockRegex = /<(ul|ol)>([\s\S]*?)<\/\1>/gi;
+        var lastIndex = 0;
+        var match;
+        while ((match = listBlockRegex.exec(rawText)) !== null) {
+            if (match.index > lastIndex) {
+                appendFormattedInline(frag, rawText.slice(lastIndex, match.index));
+            }
+            var listEl = document.createElement(match[1].toLowerCase() === 'ol' ? 'ol' : 'ul');
+            var itemRegex = /<li>([\s\S]*?)<\/li>/gi;
+            var itemMatch;
+            while ((itemMatch = itemRegex.exec(match[2])) !== null) {
+                var li = document.createElement('li');
+                appendFormattedInline(li, itemMatch[1]);
+                listEl.appendChild(li);
+            }
+            frag.appendChild(listEl);
+            lastIndex = listBlockRegex.lastIndex;
+        }
+        if (lastIndex < rawText.length) {
+            appendFormattedInline(frag, rawText.slice(lastIndex));
+        }
+        return frag;
+    }
+
+    function buildConciergeChallengeHeader() {
+        var serverChallenge = widget ? (widget.getAttribute('data-bot-challenge') || '') : '';
+        if (!serverChallenge) return '';
+        try {
+            return btoa(JSON.stringify({
+                c: serverChallenge,
+                sw: window.screen ? window.screen.width : 0,
+                sh: window.screen ? window.screen.height : 0,
+                cd: window.screen ? window.screen.colorDepth : 0,
+                tp: navigator.maxTouchPoints || 0,
+                hc: navigator.hardwareConcurrency || 1,
+                tz: new Date().getTimezoneOffset()
+            }));
+        } catch (e) {
+            return '';
+        }
     }
 
     function appendAiMessage(rawText) {
@@ -655,7 +715,7 @@
         wrap.className = 'ss-ai-msg ss-ai-msg-ai';
         var bubble = document.createElement('div');
         bubble.className = 'ss-ai-bubble-ai';
-        bubble.innerHTML = renderSafeAiMessage(rawText);
+        bubble.appendChild(buildSafeAiFragment(String(rawText || '')));
         wrap.appendChild(bubble);
         messagesBox.appendChild(wrap);
         pruneOldMessages();
@@ -682,13 +742,19 @@
         typing.style.display = 'flex';
         scrollToBottom();
 
+        var headers = {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            'X-CSRF-TOKEN': CSRF_TOKEN
+        };
+        var botHeader = buildConciergeChallengeHeader();
+        if (botHeader) {
+            headers['X-Bot-Challenge'] = botHeader;
+        }
+
         fetch(endpoint, {
             method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'Accept': 'application/json',
-                'X-CSRF-TOKEN': CSRF_TOKEN
-            },
+            headers: headers,
             body: JSON.stringify({ query: text })
         })
         .then(function(res) {

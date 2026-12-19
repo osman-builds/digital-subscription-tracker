@@ -48,6 +48,14 @@ return [
         'hostnames' => array_values(array_filter(array_map('trim', explode(',', (string) env('TURNSTILE_HOSTNAMES', ''))))),
     ],
 
+    // Signed proof-of-render challenge & AI Concierge global quota guardrails
+    'bot_defense' => [
+        'require_challenge' => env('BOT_DEFENSE_REQUIRE_CHALLENGE', env('APP_ENV', 'production') !== 'testing'),
+        'min_dwell_ms' => (int) env('BOT_DEFENSE_MIN_DWELL_MS', env('APP_ENV', 'production') === 'production' ? 600 : 0),
+        'concierge_global_hourly_cap' => (int) env('AI_CONCIERGE_GLOBAL_HOURLY_CAP', 150),
+        'concierge_cache_writes_hourly_cap' => (int) env('AI_CONCIERGE_CACHE_WRITES_HOURLY_CAP', 200),
+    ],
+
     // Cloudflare Workers AI (Primary High-Accuracy Vision + Edge PDF-to-Markdown + Chat — 10,000 free Neurons/day)
     'cloudflare_ai' => [
         'account_id' => trim((string) env('CLOUDFLARE_ACCOUNT_ID', '')),
@@ -69,6 +77,11 @@ return [
         'vision_fallback_model' => env('GROQ_VISION_FALLBACK_MODEL', ''),
         'base_url' => rtrim((string) env('GROQ_BASE_URL', 'https://api.groq.com/openai/v1'), '/'),
         'timeout' => (int) env('GROQ_TIMEOUT', 25),
+    ],
+
+    // Optional asymmetric X25519 public key (base64) for offline-only backup decryption via sodium_crypto_box_seal
+    'backup' => [
+        'public_key' => trim((string) env('BACKUP_PUBLIC_KEY', '')),
     ],
 
 ];

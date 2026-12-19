@@ -6,6 +6,8 @@ use App\Services\BotDefenseService;
 use App\Services\SecurityBanService;
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -22,6 +24,8 @@ class RejectBotSubmissions
     private const ERR_BOT_FAILED = 'Unable to process this submission.';
 
     private const ERR_TURNSTILE_FAILED = 'Bot verification failed. Please complete the challenge and try again.';
+
+    private const ERR_TURNSTILE_UNAVAILABLE = 'Verification service is momentarily busy. Please wait a moment and try again.';
 
     private const MSG_ACCESS_RESTRICTED = 'Access temporarily restricted due to suspicious automated activity.';
 
@@ -72,33 +76,45 @@ class RejectBotSubmissions
 
     private function checkFormBotTriggers(Request $request, string $ip, ?string $expectedAction): ?Response
     {
-        if ($request->filled(self::HONEYPOT_FIELD) || $this->botDefense->isDeviceTokenTampered($request->input(self::DEVICE_TOKEN_FIELD))) {
+        $rawDeviceToken = $request->input(self::DEVICE_TOKEN_FIELD);
+        $deviceToken = is_string($rawDeviceToken) ? $rawDeviceToken : null;
+
+        if ($request->filled(self::HONEYPOT_FIELD)
+            || $this->botDefense->failsSignedChallenge($request, $deviceToken, $expectedAction, true)) {
             $this->botDefense->recordViolation($ip);
-            $this->bans->recordMaliciousOffense($request, 'Honeypot or tampered device token bot submission');
+            $this->bans->recordMaliciousOffense($request, 'Honeypot or invalid signed bot challenge submission');
 
             return $this->backWithBotError($request, self::ERR_BOT_FAILED);
         }
 
-        if ($this->failsTurnstile($request, $expectedAction)) {
-            $this->botDefense->recordViolation($ip);
-            $this->bans->recordMaliciousOffense($request, 'Repeated Turnstile bot-challenge failures');
-
-            return $this->backWithBotError($request, self::ERR_TURNSTILE_FAILED);
-        }
-
-        return null;
+        return $this->evaluateTurnstile($request, $ip, $expectedAction);
     }
 
-    private function failsTurnstile(Request $request, ?string $expectedAction): bool
+    private function evaluateTurnstile(Request $request, string $ip, ?string $expectedAction): ?Response
     {
         $siteKey = (string) config('services.turnstile.site_key', '');
         $secretKey = (string) config('services.turnstile.secret_key', '');
 
         if ($siteKey === '' || $secretKey === '') {
-            return false;
+            if (app()->isProduction() && Cache::add('turnstile_missing_prod_alert', 1, 3600)) {
+                Log::critical('Cloudflare Turnstile keys are not configured in production environment.');
+            }
+
+            return null;
         }
 
-        return ! $this->botDefense->verifyTurnstile($request, $secretKey, $expectedAction);
+        $status = $this->botDefense->verifyTurnstileStatus($request, $secretKey, $expectedAction);
+        $blocked = null;
+
+        if ($status === BotDefenseService::TURNSTILE_UNAVAILABLE) {
+            $blocked = $this->backWithBotError($request, self::ERR_TURNSTILE_UNAVAILABLE);
+        } elseif ($status !== BotDefenseService::TURNSTILE_VERIFIED) {
+            $this->botDefense->recordViolation($ip);
+            $this->bans->recordMaliciousOffense($request, 'Repeated Turnstile bot-challenge failures');
+            $blocked = $this->backWithBotError($request, self::ERR_TURNSTILE_FAILED);
+        }
+
+        return $blocked;
     }
 
     private function backWithBotError(Request $request, string $errorMessage): Response

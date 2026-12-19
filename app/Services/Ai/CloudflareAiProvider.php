@@ -89,7 +89,7 @@ class CloudflareAiProvider implements AiProviderInterface
      */
     public function extractReceipt(string $mime, string $base64, string $prompt): array
     {
-        $settings = $this->resolveSettings(30, null);
+        $settings = $this->resolveSettings(15, 20);
         if ($settings['account_id'] === '' || $settings['api_token'] === '') {
             throw new ReceiptScanException('Cloudflare Workers AI is not configured.');
         }
@@ -192,8 +192,8 @@ class CloudflareAiProvider implements AiProviderInterface
 
         $response = Http::withOptions(['force_ip_resolve' => 'v4'])
             ->withToken($settings['api_token'])
-            ->connectTimeout(12)
-            ->timeout($settings['timeout'])
+            ->connectTimeout(6)
+            ->timeout(min(12, $settings['timeout']))
             ->attach('files', $pdfBytes, 'receipt.pdf', ['Content-Type' => self::PDF_MIME])
             ->post($endpoint);
 

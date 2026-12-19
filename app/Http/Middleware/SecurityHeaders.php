@@ -42,7 +42,7 @@ class SecurityHeaders
             ."script-src 'self' 'nonce-{$nonce}' https://challenges.cloudflare.com; "
             ."style-src 'self' 'unsafe-inline' https://challenges.cloudflare.com; "
             ."font-src 'self' data:; "
-            ."img-src 'self' data: https:; "
+            ."img-src 'self' data: https://t2.gstatic.com https://icons.duckduckgo.com https://icon.horse; "
             ."connect-src 'self' https://challenges.cloudflare.com; "
             ."frame-src 'self' https://challenges.cloudflare.com blob:; "
             ."child-src 'self' https://challenges.cloudflare.com blob:; "

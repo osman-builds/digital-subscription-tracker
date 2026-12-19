@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Category;
 use App\Models\Subscription;
 use App\Models\User;
+use App\Support\BotChallengeToken;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
@@ -282,7 +283,8 @@ class BotAndSecurityHardeningTest extends TestCase
         $failed->assertSessionHasErrors('email');
         $this->assertGuest();
 
-        $validToken = base64_encode(json_encode([
+        // Unsigned legacy base64 payload without server-signed challenge is now rejected
+        $unsignedToken = base64_encode((string) json_encode([
             'sw' => 1920,
             'sh' => 1080,
             'cd' => 24,
@@ -290,6 +292,21 @@ class BotAndSecurityHardeningTest extends TestCase
             'hc' => 8,
             'tz' => -480,
         ]));
+        $unsignedAttempt = $this->post(self::LOGIN_PATH, [
+            'email' => 'user@example.com',
+            'password' => self::VALID_TEST_PASSWORD,
+            'client_device_token' => $unsignedToken,
+        ]);
+        $unsignedAttempt->assertSessionHasErrors('email');
+        $this->assertGuest();
+
+        // Render /login so session-bound server challenge is issued, then submit signed token
+        $loginPage = $this->get(self::LOGIN_PATH);
+        $loginPage->assertOk();
+        preg_match('/data-bot-challenge="([^"]+)"/', (string) $loginPage->getContent(), $matches);
+        $this->assertNotEmpty($matches[1] ?? '');
+
+        $validToken = BotChallengeToken::buildClientToken($matches[1]);
 
         $user = User::factory()->create();
         $passed = $this->post(self::LOGIN_PATH, [

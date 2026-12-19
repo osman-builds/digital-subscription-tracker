@@ -131,7 +131,8 @@ return [
 
     'cookie' => env(
         'SESSION_COOKIE',
-        Str::slug((string) env('APP_NAME', 'laravel')).'-session'
+        (env('APP_ENV') === 'production' && env('SESSION_DOMAIN') === null ? '__Host-' : '')
+            .Str::slug((string) env('APP_NAME', 'laravel')).'-session'
     ),
 
     /*

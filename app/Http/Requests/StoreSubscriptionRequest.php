@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Rules\AllowedBrandLogoUrl;
 use App\Rules\SecurePublicUrl;
 use App\Services\SandboxCategoryStore;
 use App\Services\SubscriptionUrlNormalizer;
@@ -46,7 +47,7 @@ class StoreSubscriptionRequest extends FormRequest
             'category_id' => ['nullable', $categoryRule],
             'website_url' => ['nullable', 'max:255', new SecurePublicUrl],
             'cancellation_url' => ['nullable', 'max:255', new SecurePublicUrl],
-            'logo_url' => ['nullable', 'max:255', new SecurePublicUrl],
+            'logo_url' => ['nullable', 'max:255', new AllowedBrandLogoUrl],
             'notes' => 'nullable|string|max:500',
             'input_source' => 'nullable|in:manual,ai_image,ai_pdf',
             'ai_audit_id' => 'nullable|integer',

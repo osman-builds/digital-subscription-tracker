@@ -6,6 +6,7 @@ namespace App\Console\Commands;
 
 use App\Models\User;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\DB;
 
 class PromoteAdminCommand extends Command
 {
@@ -28,6 +29,10 @@ class PromoteAdminCommand extends Command
 
         $grant = ! (bool) $this->option('revoke');
         $user->forceFill(['is_admin' => $grant])->save();
+
+        if ($grant) {
+            DB::table('password_reset_tokens')->where('email', $user->email)->delete();
+        }
 
         $action = $grant ? 'Granted' : 'Revoked';
         $this->info("{$action} administrator access for {$user->email} (User #{$user->id}).");

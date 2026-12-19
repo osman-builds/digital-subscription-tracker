@@ -23,7 +23,7 @@ class SandboxSubscriptionStore
     {
         $this->sandbox->ensureInitialized($userId);
         $categoriesById = $this->categories->all($userId)->keyBy('id');
-        $items = (array) session(SandboxService::KEY_SUBSCRIPTIONS, []);
+        $items = $this->sandbox->rawSubscriptions($userId);
 
         return collect($items)
             ->map(fn (array $item): Subscription => $this->hydrate($item, $categoriesById))
@@ -58,9 +58,7 @@ class SandboxSubscriptionStore
 
     public function count(int $userId): int
     {
-        $this->sandbox->ensureInitialized($userId);
-
-        return count((array) session(SandboxService::KEY_SUBSCRIPTIONS, []));
+        return count($this->sandbox->rawSubscriptions($userId));
     }
 
     public function isAtCapacity(int $userId): bool
@@ -70,7 +68,7 @@ class SandboxSubscriptionStore
 
     public function create(int $userId, array $attributes): Subscription
     {
-        $this->sandbox->ensureInitialized($userId);
+        $this->sandbox->materializeSamples($userId);
 
         if ($this->isAtCapacity($userId)) {
             throw ValidationException::withMessages([
@@ -110,7 +108,7 @@ class SandboxSubscriptionStore
 
     public function update(int $userId, Subscription $subscription, array $attributes): void
     {
-        $this->sandbox->ensureInitialized($userId);
+        $this->sandbox->materializeSamples($userId);
         $subscriptions = (array) session(SandboxService::KEY_SUBSCRIPTIONS, []);
         $id = (int) $subscription->id;
 
@@ -122,7 +120,7 @@ class SandboxSubscriptionStore
 
     public function delete(int $userId, Subscription $subscription): void
     {
-        $this->sandbox->ensureInitialized($userId);
+        $this->sandbox->materializeSamples($userId);
         $subscriptions = (array) session(SandboxService::KEY_SUBSCRIPTIONS, []);
         unset($subscriptions[(int) $subscription->id]);
         session([SandboxService::KEY_SUBSCRIPTIONS => $subscriptions]);
@@ -130,7 +128,7 @@ class SandboxSubscriptionStore
 
     public function advanceCycle(int $userId, Subscription $subscription): void
     {
-        $this->sandbox->ensureInitialized($userId);
+        $this->sandbox->materializeSamples($userId);
         $subscriptions = (array) session(SandboxService::KEY_SUBSCRIPTIONS, []);
         $id = (int) $subscription->id;
         abort_if(! isset($subscriptions[$id]), 404);

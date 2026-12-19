@@ -5,7 +5,6 @@ namespace App\Http\Requests;
 use App\Models\User;
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 
 class UpdateAccountRequest extends FormRequest
 {
@@ -37,7 +36,6 @@ class UpdateAccountRequest extends FormRequest
                 'lowercase',
                 'email',
                 'max:255',
-                Rule::unique('users', 'email')->ignore($user->id),
                 function (string $attribute, mixed $value, Closure $fail): void {
                     if (User::isNonRoutableEmail((string) $value)) {
                         $fail('Please use a real, deliverable email address.');

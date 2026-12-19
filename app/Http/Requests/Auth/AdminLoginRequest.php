@@ -6,6 +6,7 @@ namespace App\Http\Requests\Auth;
 
 use App\Models\User;
 use App\Services\SecurityBanService;
+use App\Support\IpNormalizer;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -107,7 +108,7 @@ class AdminLoginRequest extends FormRequest
 
     public function throttleKey(): string
     {
-        return 'admin-login:'.Str::transliterate(Str::lower(trim($this->string('email')->toString()))).'|'.$this->ip();
+        return 'admin-login:'.Str::transliterate(Str::lower(trim($this->string('email')->toString()))).'|'.IpNormalizer::securityBucket((string) $this->ip());
     }
 
     public function accountThrottleKey(): string

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Services\SecurityBanService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -32,6 +33,12 @@ class ConfirmablePasswordController extends Controller
             'email' => $request->user()->email,
             'password' => $request->password,
         ])) {
+            app(SecurityBanService::class)->recordMaliciousOffense(
+                $request,
+                'Repeated failed password confirmation attempts inside active session',
+                1
+            );
+
             throw ValidationException::withMessages([
                 'password' => __('auth.password'),
             ]);

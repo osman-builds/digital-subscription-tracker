@@ -6,6 +6,7 @@ namespace App\Http\Middleware;
 
 use App\Models\User;
 use App\Services\SecurityBanService;
+use App\Services\SecurityOffenseTracker;
 use App\Support\SessionRevoker;
 use Closure;
 use Illuminate\Http\Request;
@@ -36,6 +37,8 @@ class EnforceSessionSecurity
             self::KEY_UA_HASH => self::computeUserAgentHash($request),
             self::KEY_OWNER_MAC => self::computeOwnerMac((int) $user->id),
         ]);
+
+        app(SecurityOffenseTracker::class)->bindAuthenticatedDevice($request, $user);
     }
 
     /**

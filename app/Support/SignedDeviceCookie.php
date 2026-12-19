@@ -14,11 +14,24 @@ final class SignedDeviceCookie
 {
     public const COOKIE_NAME = 'subshield_did';
 
+    public const HOST_COOKIE_NAME = '__Host-subshield_did';
+
     public const COOKIE_MINUTES = 525600;
+
+    public static function cookieNameForRequest(Request $request): string
+    {
+        $secure = (bool) config('session.secure', $request->isSecure());
+        $hasDomain = config('session.domain') !== null && (string) config('session.domain') !== '';
+
+        return ($secure && $request->isSecure() && ! $hasDomain)
+            ? self::HOST_COOKIE_NAME
+            : self::COOKIE_NAME;
+    }
 
     public static function resolve(Request $request): ?string
     {
-        $rawCookie = $request->cookies->get(self::COOKIE_NAME);
+        $rawCookie = $request->cookies->get(self::HOST_COOKIE_NAME)
+            ?? $request->cookies->get(self::COOKIE_NAME);
         if (! is_string($rawCookie) || ! str_contains($rawCookie, '.')) {
             return null;
         }
@@ -40,14 +53,16 @@ final class SignedDeviceCookie
     {
         $deviceId = bin2hex(random_bytes(16));
         $value = $deviceId.'.'.self::sign($deviceId);
+        $cookieName = self::cookieNameForRequest($request);
+        $useHostPrefix = $cookieName === self::HOST_COOKIE_NAME;
 
         return new Cookie(
-            name: self::COOKIE_NAME,
+            name: $cookieName,
             value: $value,
             expire: now()->addMinutes(self::COOKIE_MINUTES),
             path: '/',
-            domain: config('session.domain'),
-            secure: (bool) config('session.secure', $request->isSecure()),
+            domain: $useHostPrefix ? null : config('session.domain'),
+            secure: $useHostPrefix ? true : (bool) config('session.secure', $request->isSecure()),
             httpOnly: true,
             raw: false,
             sameSite: Cookie::SAMESITE_LAX

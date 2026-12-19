@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Category;
 use App\Models\User;
+use App\Services\SandboxService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Notification;
@@ -203,9 +204,10 @@ class DemoSandboxIsolationTest extends TestCase
         $expenditure->assertSee('Price Creep Tracker');
         $expenditure->assertSee('Billing History');
 
-        $subscriptions = session('sandbox.subscriptions', []);
+        $subscriptions = app(SandboxService::class)->rawSubscriptions(SandboxService::SANDBOX_USER_ID);
         $netflix = collect($subscriptions)->firstWhere('name', 'Netflix');
         $this->assertNotNull($netflix);
+        $this->assertFalse((bool) session('sandbox.materialized'));
 
         $netflixPage = $this->get(route('subscriptions.show', $netflix['id']));
         $netflixPage->assertOk();
@@ -221,6 +223,7 @@ class DemoSandboxIsolationTest extends TestCase
             'input_source' => 'ai_image',
         ]);
         $applyResponse->assertRedirect(route('subscriptions.show', $netflix['id']));
+        $this->assertTrue((bool) session('sandbox.materialized'));
 
         $updatedNetflixPage = $this->get(route('subscriptions.show', $netflix['id']));
         $updatedNetflixPage->assertOk();

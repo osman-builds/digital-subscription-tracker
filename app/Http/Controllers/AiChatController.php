@@ -11,6 +11,7 @@ use App\Services\BotDefenseService;
 use App\Services\FinancialIntelligenceService;
 use App\Services\SandboxSubscriptionStore;
 use App\Services\SecurityBanService;
+use App\Support\IpNormalizer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -24,12 +25,14 @@ class AiChatController extends Controller
         AiChatService $aiChatService,
         BotDefenseService $botDefense
     ): JsonResponse {
-        $actorKey = 'concierge:'.(string) $request->ip();
+        $ipBucket = IpNormalizer::securityBucket((string) $request->ip());
+        $actorKey = 'concierge:'.$ipBucket;
         $blocked = $this->guardAiEndpoint(
             $request,
             $botDefense,
             $actorKey,
-            'AI assistant temporarily paused due to repeated policy violations. Please try again later.'
+            'AI assistant temporarily paused due to repeated policy violations. Please try again later.',
+            true
         );
 
         if ($blocked !== null) {
@@ -58,10 +61,10 @@ class AiChatController extends Controller
         /** @var User $user */
         $user = $request->user();
         $userId = $user->id;
-        $ip = (string) $request->ip();
+        $ipBucket = IpNormalizer::securityBucket((string) $request->ip());
         $actorKey = $user->isSandbox()
-            ? 'copilot:sandbox:'.$ip
-            : 'copilot:user:'.$userId.'|'.$ip;
+            ? 'copilot:sandbox:'.$ipBucket
+            : 'copilot:user:'.$userId.'|'.$ipBucket;
 
         $blocked = $this->guardAiEndpoint(
             $request,
@@ -147,9 +150,24 @@ class AiChatController extends Controller
         Request $request,
         BotDefenseService $botDefense,
         string $actorKey,
-        string $cooldownMessage
+        string $cooldownMessage,
+        bool $requireConciergeChallenge = false
     ): ?JsonResponse {
         $blocked = $botDefense->guardJsonRequest($request, 'reply', true);
+
+        if ($blocked === null && $requireConciergeChallenge) {
+            $challengeHeader = $request->header('X-Bot-Challenge');
+            $rawChallenge = is_string($challengeHeader) ? $challengeHeader : null;
+            if ($botDefense->failsSignedChallenge($request, $rawChallenge, 'ai-concierge', false)) {
+                $botDefense->recordViolation((string) $request->ip());
+                app(SecurityBanService::class)->recordMaliciousOffense($request, 'Missing or tampered signed challenge on public AI concierge');
+                $blocked = response()->json([
+                    'ok' => false,
+                    'reply' => 'Please reload the page and use the chat widget from a standard browser session.',
+                    'flagged' => true,
+                ], 403);
+            }
+        }
 
         if ($blocked === null && $botDefense->isAiAbuseCooledDown($actorKey)) {
             $blocked = response()->json([

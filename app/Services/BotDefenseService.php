@@ -2,6 +2,9 @@
 
 namespace App\Services;
 
+use App\Support\AtomicCounter;
+use App\Support\BotChallengeToken;
+use App\Support\IpNormalizer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -118,6 +121,12 @@ class BotDefenseService
         '%3cscript',
     ];
 
+    public const TURNSTILE_VERIFIED = 'verified';
+
+    public const TURNSTILE_REJECTED = 'rejected';
+
+    public const TURNSTILE_UNAVAILABLE = 'unavailable';
+
     public const MAX_USER_AGENT_LENGTH = 512;
 
     public const MAX_VIOLATIONS = 3;
@@ -134,17 +143,23 @@ class BotDefenseService
 
     public function isIpJailed(string $ip): bool
     {
-        return Cache::has(self::JAIL_PREFIX.$ip);
+        $bucket = IpNormalizer::securityBucket($ip);
+
+        return $bucket !== '' && Cache::has(self::JAIL_PREFIX.$bucket);
     }
 
     public function recordViolation(string $ip): void
     {
-        $violationKey = self::VIOLATION_PREFIX.$ip;
-        $count = (int) Cache::get($violationKey, 0) + 1;
-        Cache::put($violationKey, $count, self::VIOLATION_TTL_SECONDS);
+        $bucket = IpNormalizer::securityBucket($ip);
+        if ($bucket === '') {
+            return;
+        }
+
+        $violationKey = self::VIOLATION_PREFIX.$bucket;
+        $count = AtomicCounter::increment($violationKey, 1, self::VIOLATION_TTL_SECONDS);
 
         if ($count >= self::MAX_VIOLATIONS) {
-            Cache::put(self::JAIL_PREFIX.$ip, true, self::JAIL_TTL_SECONDS);
+            Cache::put(self::JAIL_PREFIX.$bucket, true, self::JAIL_TTL_SECONDS);
         }
     }
 
@@ -156,8 +171,7 @@ class BotDefenseService
     public function recordAiAbuseStrike(string $actorKey): bool
     {
         $strikeKey = self::AI_STRIKE_PREFIX.$actorKey;
-        $count = (int) Cache::get($strikeKey, 0) + 1;
-        Cache::put($strikeKey, $count, self::AI_STRIKE_TTL_SECONDS);
+        $count = AtomicCounter::increment($strikeKey, 1, self::AI_STRIKE_TTL_SECONDS);
 
         if ($count >= self::MAX_AI_ABUSE_STRIKES) {
             Cache::put(self::AI_COOLDOWN_PREFIX.$actorKey, true, self::AI_COOLDOWN_TTL_SECONDS);
@@ -266,10 +280,10 @@ class BotDefenseService
     public function isDeviceTokenTampered(?string $rawToken): bool
     {
         if ($rawToken === null || trim($rawToken) === '') {
-            return false;
+            return (bool) config('services.bot_defense.require_challenge', ! app()->environment('testing'));
         }
 
-        if (strlen($rawToken) > 256) {
+        if (strlen($rawToken) > BotChallengeToken::MAX_TOKEN_BYTES) {
             return true;
         }
 
@@ -277,23 +291,56 @@ class BotDefenseService
         $data = $decoded !== false ? json_decode($decoded, true, 4) : null;
 
         return ! is_array($data)
-            || ! isset($data['sw'], $data['sh'], $data['tz'])
+            || ! isset($data['c'], $data['sw'], $data['sh'], $data['tz'])
+            || ! is_string($data['c'])
             || ! is_numeric($data['sw'])
             || ! is_numeric($data['sh'])
             || ! is_numeric($data['tz']);
     }
 
-    public function verifyTurnstile(Request $request, string $secretKey, ?string $expectedAction): bool
-    {
-        $token = (string) $request->input(self::TURNSTILE_FIELD, '');
-        if ($token === '') {
+    /**
+     * Verify the signed proof-of-render challenge embedded in the client device token.
+     */
+    public function failsSignedChallenge(
+        Request $request,
+        ?string $rawToken,
+        ?string $expectedAction,
+        bool $consumeNonce = true
+    ): bool {
+        $required = (bool) config('services.bot_defense.require_challenge', ! app()->environment('testing'));
+        $isEmpty = $rawToken === null || trim($rawToken) === '';
+
+        if ($isEmpty && ! $required) {
             return false;
         }
 
+        $result = BotChallengeToken::verify($request, $rawToken, $expectedAction, $consumeNonce);
+
+        return ! $result['valid'];
+    }
+
+    public function verifyTurnstile(Request $request, string $secretKey, ?string $expectedAction): bool
+    {
+        return $this->verifyTurnstileStatus($request, $secretKey, $expectedAction) === self::TURNSTILE_VERIFIED;
+    }
+
+    /**
+     * Verify a Cloudflare Turnstile response while distinguishing client-side bot rejections
+     * from upstream Cloudflare API outages so real users are never auto-banned during outages.
+     */
+    public function verifyTurnstileStatus(Request $request, string $secretKey, ?string $expectedAction): string
+    {
+        $token = (string) $request->input(self::TURNSTILE_FIELD, '');
+        if ($token === '') {
+            return self::TURNSTILE_REJECTED;
+        }
+
+        $status = self::TURNSTILE_UNAVAILABLE;
+
         try {
             $response = Http::withOptions(['force_ip_resolve' => 'v4'])
-                ->connectTimeout(5)
-                ->timeout(8)
+                ->connectTimeout(4)
+                ->timeout(6)
                 ->asForm()
                 ->post(self::VERIFY_URL, [
                     'secret' => $secretKey,
@@ -301,29 +348,33 @@ class BotDefenseService
                     'remoteip' => $request->ip(),
                 ]);
 
-            $verified = $response->successful()
-                && (bool) $response->json('success', false)
-                && $this->matchesAllowedHostnames((string) $response->json('hostname', ''))
-                && $this->matchesExpectedAction((string) $response->json('action', ''), $expectedAction);
+            if ($response->serverError()) {
+                Log::warning('Turnstile siteverify upstream error', ['status' => $response->status()]);
+            } else {
+                $verified = $response->successful()
+                    && (bool) $response->json('success', false)
+                    && $this->matchesAllowedHostnames((string) $response->json('hostname', ''))
+                    && $this->matchesExpectedAction((string) $response->json('action', ''), $expectedAction);
 
-            if (! $verified) {
-                Log::warning('Turnstile verification rejected', [
-                    'status' => $response->status(),
-                    'error_codes' => $response->json('error-codes', []),
-                    'hostname' => (string) $response->json('hostname', ''),
-                    'action' => (string) $response->json('action', ''),
-                    'expected_action' => $expectedAction,
-                ]);
+                if (! $verified) {
+                    Log::warning('Turnstile verification rejected', [
+                        'status' => $response->status(),
+                        'error_codes' => $response->json('error-codes', []),
+                        'hostname' => (string) $response->json('hostname', ''),
+                        'action' => (string) $response->json('action', ''),
+                        'expected_action' => $expectedAction,
+                    ]);
+                }
+
+                $status = $verified ? self::TURNSTILE_VERIFIED : self::TURNSTILE_REJECTED;
             }
-
-            return $verified;
         } catch (\Throwable $e) {
             Log::warning('Turnstile siteverify request failed', [
                 'error' => $e->getMessage(),
             ]);
-
-            return false;
         }
+
+        return $status;
     }
 
     public function matchesAllowedHostnames(string $hostname): bool

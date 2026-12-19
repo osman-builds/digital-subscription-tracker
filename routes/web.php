@@ -63,7 +63,7 @@ Route::middleware('guest')->group(function () {
         ->middleware('throttle:web-public')
         ->name('demo.show');
     Route::post('/demo/start', [DemoSandboxController::class, 'start'])
-        ->middleware([RejectBotSubmissions::class.':sandbox', 'throttle:5,10'])
+        ->middleware([RejectBotSubmissions::class.':sandbox', 'throttle:demo-start'])
         ->name('demo.start');
 });
 

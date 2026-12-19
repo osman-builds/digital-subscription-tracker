@@ -7,6 +7,7 @@ use App\Http\Middleware\TrustCloudflareConnectingIp;
 use App\Models\User;
 use App\Services\SecurityBanService;
 use App\Support\CloudflareProxies;
+use App\Support\SignedDeviceCookie;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -58,6 +59,7 @@ return Application::configure(basePath: dirname(__DIR__))
         );
         $middleware->encryptCookies(except: [
             SecurityBanService::DEVICE_COOKIE_NAME,
+            SignedDeviceCookie::HOST_COOKIE_NAME,
         ]);
         $middleware->append(SecurityHeaders::class);
         $middleware->append(EnforceRequestLimits::class);
