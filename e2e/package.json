@@ -9,6 +9,6 @@
     "test:mobile": "playwright test --project=mobile-android --project=mobile-ios"
   },
   "devDependencies": {
-    "@playwright/test": "^1.52.0"
+    "@playwright/test": "^1.66.0"
   }
 }
