@@ -19,7 +19,8 @@
   <img src="https://img.shields.io/badge/UI-Tailwind_CSS_v4-38BDF8?style=flat-square" alt="Tailwind CSS v4">
   <img src="https://img.shields.io/badge/Privacy-Zero_Bank_Logins-10B981?style=flat-square" alt="Zero Bank Logins">
   <img src="https://img.shields.io/badge/Receipts-Not_Stored-0EA5E9?style=flat-square" alt="Receipts Not Stored">
-  <img src="https://img.shields.io/badge/Tests-187_Passed-success?style=flat-square" alt="Test Suite">
+  <img src="https://img.shields.io/badge/Tests-275_PHPUnit_%2B_25_E2E-success?style=flat-square" alt="Test Suite">
+  <img src="https://img.shields.io/badge/Browsers-Chrome_%7C_Firefox_%7C_Safari_%7C_iOS_%7C_Android-6366F1?style=flat-square" alt="Cross-Browser & Mobile PWA">
   <img src="https://img.shields.io/badge/Lighthouse-100%2F100-success?style=flat-square" alt="Lighthouse 100/100">
 </p>
 
@@ -27,7 +28,7 @@
   <img src="docs/subshield-preview.gif" alt="SubShield walkthrough — live FX landing page, accessibility widget, dark-mode dashboard, subscriptions, expenditure analytics, AI receipt scanner, AI Copilot, and native mobile PWA" width="900">
 </p>
 
-<p align="center"><sub>Recorded automatically with Playwright against the 1-hour demo sandbox.</sub></p>
+<p align="center"><sub>Recorded automatically with Playwright against the 10-minute demo sandbox.</sub></p>
 
 ---
 
@@ -35,7 +36,7 @@
 
 Explore the live platform at **[https://mysubshield.me](https://mysubshield.me)** — on desktop or installed directly to your phone's home screen as a PWA.
 
-* **1-Hour Interactive Demo Sandbox:** Try the full dashboard with pre-loaded sample subscriptions and analytics — no sign-up required.
+* **10-Minute Interactive Demo Sandbox:** Try the full dashboard with pre-loaded sample subscriptions and analytics — no sign-up required; temporary data clears automatically on exit or timeout.
 * **Personal Account:** Create a free account with automatic local currency detection to manage your own subscriptions, receive renewal reminders, and scan invoices.
 
 ---
@@ -45,7 +46,7 @@ Explore the live platform at **[https://mysubshield.me](https://mysubshield.me)*
 ```mermaid
 flowchart LR
     Splash["Landing Page\n(Live Currency Preview & AI Concierge)"]
-    Demo["1-Hour Demo Sandbox\n(Instant Guest Workspace)"]
+    Demo["10-Min Demo Sandbox\n(Instant Guest Workspace)"]
     Auth["Sign Up / Sign In\n(Email OTP Verification)"]
 
     Dash["Dashboard\n(KPIs, Health Score & Alerts)"]
@@ -105,10 +106,41 @@ flowchart LR
 
 ---
 
+## Cross-Browser &amp; Mobile PWA Compatibility
+
+SubShield is continuously tested in CI with Playwright across all three major desktop browser engines and both mobile phone PWA platforms:
+
+| Platform | Target Device / Engine | Verified Scope |
+| :--- | :--- | :--- |
+| **Desktop Chrome** | Chromium (Blink) · `1366×900` | Full onboarding, live FX preview, dark/light persistence, AI Copilot & Concierge, Receipt Scanner, accessibility suite, keyboard `Escape` & landmarks |
+| **Desktop Firefox** | Firefox (Gecko) · `1366×900` | Full onboarding, live FX preview, dark/light persistence, AI Copilot & Concierge, Receipt Scanner, uniform accessibility controls & monochrome veil |
+| **Desktop Safari** | WebKit · `1366×900` | Full onboarding, live FX preview, dark/light persistence, AI Copilot & Concierge, Receipt Scanner, WebKit `-webkit-backdrop-filter` monochrome veil |
+| **Android Mobile PWA** | Pixel 7 (Chrome / Touch) · `412×915` &amp; `360×800` | Standalone manifest, non-cached service worker, offline fallback, 5-tab bottom navigation, `>= 40px` touch targets, zero overflow & popup bounds |
+| **iOS Mobile PWA** | iPhone 14 (Safari WebKit / Touch) · `390×844` &amp; `360×800` | Apple `apple-mobile-web-app-capable` &amp; `apple-touch-icon` meta tags, native mobile cards, bottom tab bar, touch-friendly controls, accessibility & zero overflow |
+
+### Running Tests Locally
+
+```bash
+# Backend PHPUnit test suite (275 tests)
+php artisan test
+
+# Install all Playwright browser engines (once)
+./e2e/node_modules/.bin/playwright install chromium firefox webkit
+
+# Run full 25-test cross-browser & mobile PWA suite
+E2E_BASE_URL=http://127.0.0.1:8011 npm --prefix e2e test
+
+# Or run desktop browsers or mobile PWAs separately
+E2E_BASE_URL=http://127.0.0.1:8011 npm --prefix e2e run test:desktop
+E2E_BASE_URL=http://127.0.0.1:8011 npm --prefix e2e run test:mobile
+```
+
+---
+
 ## Quality &amp; Verification
 
-* **Automated Test Suite:** 187 automated PHPUnit tests (1,051 assertions) + Playwright browser E2E checks across desktop and mobile viewports (360px, 390px), including popup and dropdown bounds.
-* **Static Analysis &amp; Formatting:** Continuously verified via automated CI pipelines.
+* **Automated Test Suite:** 275 automated PHPUnit tests (1,714 assertions) + 25 Playwright end-to-end tests across **Chrome, Firefox, Safari (WebKit), Android (Pixel 7 PWA), and iOS (iPhone 14 PWA)** covering accessibility landmarks, monochrome/high-contrast/font-size controls, touch targets, and popup/dropdown bounds.
+* **Static Analysis, Auditing &amp; Formatting:** Verified on every push via Larastan (PHPStan Level 5, 0 errors), Laravel Pint, `composer audit`, and `npm audit`.
 * **Lighthouse Scores:** Accessibility **100/100**, Best Practices **100/100**, SEO **100/100**, CLS **0.00**.
 
 ---

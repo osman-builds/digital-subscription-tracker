@@ -1,10 +1,12 @@
 {
   "name": "subshield-e2e",
   "private": true,
-  "description": "Playwright browser end-to-end tests for SubShield client-side UI flows",
+  "description": "Playwright cross-browser (Chrome, Firefox, Safari) and mobile PWA (Android, iOS) end-to-end tests for SubShield",
   "type": "module",
   "scripts": {
-    "test": "playwright test"
+    "test": "playwright test",
+    "test:desktop": "playwright test --project=chromium --project=firefox --project=webkit",
+    "test:mobile": "playwright test --project=mobile-android --project=mobile-ios"
   },
   "devDependencies": {
     "@playwright/test": "^1.52.0"

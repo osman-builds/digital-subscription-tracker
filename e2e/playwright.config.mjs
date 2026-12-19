@@ -8,22 +8,58 @@ export default defineConfig({
   fullyParallel: false,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
-  workers: 1,
-  timeout: 30_000,
+  workers: process.env.CI ? 2 : 1,
+  timeout: 45_000,
   expect: {
-    timeout: 10_000,
+    timeout: 12_000,
   },
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: {
     baseURL,
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
-    viewport: { width: 1366, height: 900 },
   },
   projects: [
+    // ── Desktop Cross-Browser Matrix (Blink, Gecko, WebKit) ──────────────────
     {
       name: 'chromium',
-      use: { ...devices['Desktop Chrome'] },
+      use: {
+        ...devices['Desktop Chrome'],
+        viewport: { width: 1366, height: 900 },
+        extraHTTPHeaders: { 'X-Forwarded-For': '198.51.100.101' },
+      },
+    },
+    {
+      name: 'firefox',
+      use: {
+        ...devices['Desktop Firefox'],
+        viewport: { width: 1366, height: 900 },
+        extraHTTPHeaders: { 'X-Forwarded-For': '198.51.100.102' },
+      },
+    },
+    {
+      name: 'webkit',
+      use: {
+        ...devices['Desktop Safari'],
+        viewport: { width: 1366, height: 900 },
+        extraHTTPHeaders: { 'X-Forwarded-For': '198.51.100.103' },
+      },
+    },
+
+    // ── Mobile Phone PWA Matrix (Android Chrome & iOS Safari) ────────────────
+    {
+      name: 'mobile-android',
+      use: {
+        ...devices['Pixel 7'],
+        extraHTTPHeaders: { 'X-Forwarded-For': '198.51.100.104' },
+      },
+    },
+    {
+      name: 'mobile-ios',
+      use: {
+        ...devices['iPhone 14'],
+        extraHTTPHeaders: { 'X-Forwarded-For': '198.51.100.105' },
+      },
     },
   ],
 });

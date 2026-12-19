@@ -64,7 +64,7 @@ jobs:
         run: php artisan test --compact
 
   e2e:
-    name: Browser E2E (Playwright)
+    name: Cross-Browser & Mobile PWA E2E (Playwright)
     runs-on: ubuntu-latest
 
     services:
@@ -105,14 +105,14 @@ jobs:
           php artisan key:generate
           php artisan migrate --force
 
-      - name: Install Playwright Chromium
+      - name: Install Playwright Browsers (Chrome, Firefox, Safari/WebKit)
         run: |
           npm --prefix e2e ci --ignore-scripts
-          ./e2e/node_modules/.bin/playwright install --with-deps chromium
+          ./e2e/node_modules/.bin/playwright install --with-deps chromium firefox webkit
 
-      - name: Run Playwright Browser E2E Tests
+      - name: Run Cross-Browser & Mobile PWA E2E Suite
         run: |
-          php artisan serve --host=127.0.0.1 --port=8011 > /tmp/laravel-e2e.log 2>&1 &
+          PHP_CLI_SERVER_WORKERS=4 php artisan serve --host=127.0.0.1 --port=8011 > /tmp/laravel-e2e.log 2>&1 &
           SERVER_PID=$!
           trap 'kill $SERVER_PID || true' EXIT
           for i in $(seq 1 30); do

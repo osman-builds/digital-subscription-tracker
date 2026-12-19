@@ -102,7 +102,7 @@
     {{-- ── Mobile Frosted Top Bar (Native PWA — no redundant hamburger menu) ── --}}
     <header class="mobile-topbar fixed inset-x-0 top-0 z-30 border-b border-white/10 md:hidden">
         <div class="mx-auto flex h-13 max-w-lg items-center justify-between gap-2 px-3.5">
-            <a href="{{ route('dashboard') }}" class="flex min-w-0 items-center gap-2 text-base font-bold tracking-tight text-white">
+            <a href="{{ route('dashboard') }}" class="flex min-h-10 min-w-0 items-center gap-2 text-base font-bold tracking-tight text-white">
                 <img src="/favicon.svg?v=2" width="24" height="24" alt="SubShield" class="shrink-0">
                 <span class="min-w-0 truncate">SubShield</span>
             </a>

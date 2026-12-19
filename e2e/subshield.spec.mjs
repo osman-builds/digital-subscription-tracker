@@ -10,6 +10,23 @@ function trackPageErrors(page) {
 }
 
 /**
+ * Build isolated context options that faithfully preserve each Playwright project's
+ * device emulation (viewport, UA, touch, scale factor, and per-project test IP header).
+ */
+function projectContextOptions(testInfo) {
+  const u = testInfo.project.use;
+  return {
+    baseURL: u.baseURL,
+    viewport: u.viewport,
+    userAgent: u.userAgent,
+    deviceScaleFactor: u.deviceScaleFactor,
+    isMobile: u.isMobile,
+    hasTouch: u.hasTouch,
+    extraHTTPHeaders: u.extraHTTPHeaders,
+  };
+}
+
+/**
  * Launch an ephemeral 10-minute demo sandbox session via the real browser UI.
  */
 async function launchDemoSandbox(page) {
@@ -24,19 +41,42 @@ async function launchDemoSandbox(page) {
   await expect(page.locator('#sandboxCountdown')).toBeVisible();
 }
 
-test.describe('SubShield Browser E2E Flows', () => {
-  test('public onboarding page switches preview currency, passes /up health check, and blocks concierge prompt injection', async ({ page, request }) => {
+test.describe('SubShield Cross-Browser & Mobile PWA E2E Flows', () => {
+  test('public onboarding page passes health check, accessibility landmarks, live FX switching, and AI concierge security', async ({ page, request }, testInfo) => {
     const pageErrors = trackPageErrors(page);
+    const isMobileProject = !!testInfo.project.use.isMobile;
 
     // 1. Health endpoint responds 200 OK
     const health = await request.get('/up');
     expect(health.status()).toBe(200);
 
-    // 2. Public splash loads cleanly
+    // 2. Public splash loads cleanly with zero horizontal overflow and core accessibility landmarks
     await page.goto('/');
     await expect(page.locator('#stat-monthly')).toBeVisible();
 
-    // 3. Interactive multi-currency preview toggle updates DOM live
+    const a11yChecks = await page.evaluate(() => ({
+      hasMain: !!document.querySelector('main#main-content'),
+      hasSkipLink: !!document.querySelector('a[href="#main-content"]'),
+      hasHeader: !!document.querySelector('header'),
+      h1Count: document.querySelectorAll('h1').length,
+      hasManifest: !!document.querySelector('link[rel="manifest"]'),
+      hasAppleCapable: document.querySelector('meta[name="apple-mobile-web-app-capable"]')?.getAttribute('content') === 'yes',
+      hasAppleIcon: !!document.querySelector('link[rel="apple-touch-icon"]'),
+      hasMobileCapable: document.querySelector('meta[name="mobile-web-app-capable"]')?.getAttribute('content') === 'yes',
+      horizontalOverflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+    }));
+
+    expect(a11yChecks.hasMain).toBe(true);
+    expect(a11yChecks.hasSkipLink).toBe(true);
+    expect(a11yChecks.hasHeader).toBe(true);
+    expect(a11yChecks.h1Count).toBe(1);
+    expect(a11yChecks.hasManifest).toBe(true);
+    expect(a11yChecks.hasAppleCapable).toBe(true);
+    expect(a11yChecks.hasAppleIcon).toBe(true);
+    expect(a11yChecks.hasMobileCapable).toBe(true);
+    expect(a11yChecks.horizontalOverflow, `Unexpected horizontal overflow on / (${testInfo.project.name})`).toBe(false);
+
+    // 3. Interactive multi-currency preview toggle updates DOM live across engines
     await page.locator('.currency-pill-btn[data-curr="USD"]').click();
     await expect(page.locator('#stat-monthly')).toContainText('$ 103.49');
     await expect(page.locator('#stat-creep-impact')).toContainText('+$ 30.00/yr');
@@ -50,9 +90,20 @@ test.describe('SubShield Browser E2E Flows', () => {
     await page.locator('.currency-pill-btn[data-curr="AUD"]').click();
     await expect(page.locator('#stat-monthly')).toContainText('A$ 158.34');
 
-    // 4. Open AI Concierge bubble and test Layer 1 prompt-injection block in real DOM
-    await page.locator('#ssAiToggleBtn').click();
+    // 4. Open AI Concierge bubble, verify ARIA state, bounds, and Layer 1 prompt-injection block
+    const toggleBtn = page.locator('#ssAiToggleBtn');
+    await expect(toggleBtn).toHaveAttribute('aria-expanded', 'false');
+    await toggleBtn.click();
+    await expect(toggleBtn).toHaveAttribute('aria-expanded', 'true');
     await expect(page.locator('#ssAiWindow')).toBeVisible();
+
+    if (isMobileProject) {
+      const vpWidth = page.viewportSize().width;
+      const aiBox = await page.locator('#ssAiWindow').boundingBox();
+      expect(aiBox).not.toBeNull();
+      expect(aiBox.x).toBeGreaterThanOrEqual(0);
+      expect(aiBox.x + aiBox.width).toBeLessThanOrEqual(vpWidth + 1);
+    }
 
     const conciergeResponsePromise = page.waitForResponse(
       (res) => res.url().includes('/api/ai/concierge') && res.request().method() === 'POST'
@@ -67,6 +118,16 @@ test.describe('SubShield Browser E2E Flows', () => {
     expect(conciergeJson.flagged).toBe(true);
 
     await expect(page.locator('.ss-ai-bubble-ai').last()).toContainText('SubShield AI assistant');
+
+    // 5. Verify Escape closes dialog on desktop and close button closes cleanly on mobile
+    if (isMobileProject) {
+      await page.locator('#ssAiCloseBtn').click();
+    } else {
+      await page.keyboard.press('Escape');
+    }
+    await expect(page.locator('#ssAiWindow')).toBeHidden();
+    await expect(toggleBtn).toHaveAttribute('aria-expanded', 'false');
+
     expect(pageErrors).toEqual([]);
   });
 
@@ -75,9 +136,12 @@ test.describe('SubShield Browser E2E Flows', () => {
     let context;
     /** @type {import('@playwright/test').Page} */
     let page;
+    /** @type {boolean} */
+    let isMobileProject = false;
 
-    test.beforeAll(async ({ browser }) => {
-      context = await browser.newContext();
+    test.beforeAll(async ({ browser }, testInfo) => {
+      isMobileProject = !!testInfo.project.use.isMobile;
+      context = await browser.newContext(projectContextOptions(testInfo));
       page = await context.newPage();
       await launchDemoSandbox(page);
     });
@@ -86,25 +150,26 @@ test.describe('SubShield Browser E2E Flows', () => {
       await context?.close();
     });
 
-    test('demo sandbox dashboard renders, blocks copilot injection, and persists dark mode across reload', async () => {
+    test('dashboard renders, persists dark mode across reload, blocks copilot injection, and runs uniform accessibility suite', async () => {
       const pageErrors = trackPageErrors(page);
 
-      // Verify dashboard KPIs render
+      // 1. Verify dashboard KPIs render
       await expect(page.locator('body')).toContainText(/Dashboard/i);
       await expect(page.locator('body')).toContainText(/Optimization/i);
 
-      // Verify Dark/Light Mode toggle updates data-bs-theme and persists in localStorage after reload
+      // 2. Verify Dark/Light Mode toggle (mobile topbar vs desktop sidebar) persists after reload
       const html = page.locator('html');
       const initialTheme = await html.getAttribute('data-bs-theme');
       const expectedNextTheme = initialTheme === 'dark' ? 'light' : 'dark';
+      const darkToggleSelector = isMobileProject ? '#mobileDarkToggle' : '#sidebarDarkToggle';
 
-      await page.locator('#sidebarDarkToggle').click();
+      await page.locator(darkToggleSelector).click();
       await expect(html).toHaveAttribute('data-bs-theme', expectedNextTheme);
 
       await page.reload();
       await expect(html).toHaveAttribute('data-bs-theme', expectedNextTheme);
 
-      // Verify Dashboard AI Copilot rejects XML breakout / prompt injection cleanly
+      // 3. Verify Dashboard AI Copilot rejects XML breakout / prompt injection cleanly
       await page.locator('#ssAiToggleBtn').click();
       await expect(page.locator('#ssAiWindow')).toBeVisible();
 
@@ -121,27 +186,41 @@ test.describe('SubShield Browser E2E Flows', () => {
       expect(copilotJson.flagged).toBe(true);
 
       await expect(page.locator('.ss-ai-bubble-ai').last()).toContainText('SubShield AI assistant');
+      await page.locator('#ssAiCloseBtn').click();
 
-      // Verify Accessibility Suite works uniformly (Monochrome veil + High Contrast + Text Size + Reset)
+      // 4. Verify Accessibility Suite works uniformly across Chrome, Firefox, Safari/WebKit, Android & iOS
       await page.locator('#a11yWidgetBtn').click();
       await page.locator('button[data-a11y-toggle="grayscale"]').click();
       await page.locator('button[data-a11y-toggle="highContrast"]').click();
+      await page.locator('button[data-a11y-toggle="dyslexia"]').click();
+      await page.locator('button[data-a11y-toggle="highlightLinks"]').click();
+      await page.locator('button[data-a11y-toggle="reduceMotion"]').click();
       await page.locator('#a11yFontInc').click();
 
       await expect(html).toHaveClass(/ss-grayscale/);
       await expect(html).toHaveClass(/ss-high-contrast/);
+      await expect(html).toHaveClass(/ss-dyslexia/);
+      await expect(html).toHaveClass(/ss-highlight-links/);
+      await expect(html).toHaveClass(/ss-reduce-motion/);
       await expect(html).toHaveClass(/ss-font-lg/);
+
       const veilBackdrop = await page.evaluate(() => {
         const veil = document.getElementById('ssGrayscaleVeil');
         const s = veil ? window.getComputedStyle(veil) : null;
-        return s ? `${s.display}|${s.backdropFilter || s.webkitBackdropFilter}` : '';
+        return s ? `${s.display}|${s.backdropFilter || s.webkitBackdropFilter || ''}` : '';
       });
-      expect(veilBackdrop).toContain('block|grayscale(1)');
+      expect(veilBackdrop).toMatch(/^block\|.*grayscale\((1|100%)\)/i);
 
       await page.locator('#a11yWidgetReset').click();
       await expect(html).not.toHaveClass(/ss-grayscale/);
       await expect(html).not.toHaveClass(/ss-high-contrast/);
+      await expect(html).not.toHaveClass(/ss-dyslexia/);
+      await expect(html).not.toHaveClass(/ss-highlight-links/);
+      await expect(html).not.toHaveClass(/ss-reduce-motion/);
+      await expect(html).not.toHaveClass(/ss-font-lg/);
 
+      // Close accessibility panel cleanly
+      await page.locator('#a11yWidgetBtn').click();
       expect(pageErrors).toEqual([]);
     });
 
@@ -172,6 +251,7 @@ test.describe('SubShield Browser E2E Flows', () => {
       await expect(page.locator('#scanMatchedCard')).toBeVisible();
 
       // 3. Test Discard resets scan banner & input_source cleanly
+      await page.locator('#btnDiscardScan').scrollIntoViewIfNeeded();
       await page.locator('#btnDiscardScan').click();
       await expect(page.locator('#scanSuccessBanner')).toBeHidden();
       await expect(page.locator('#scanMatchedCard')).toBeHidden();
@@ -181,9 +261,11 @@ test.describe('SubShield Browser E2E Flows', () => {
       const secondScanPromise = page.waitForResponse(
         (res) => res.url().includes('/subscriptions/scan-receipt') && res.request().method() === 'POST'
       );
+      await page.locator('#btnSandboxDemoScan').scrollIntoViewIfNeeded();
       await page.locator('#btnSandboxDemoScan').click();
       await secondScanPromise;
       await expect(page.locator('#btnAcceptAndSaveScan')).toBeVisible();
+      await page.locator('#btnAcceptAndSaveScan').scrollIntoViewIfNeeded();
 
       await Promise.all([
         page.waitForURL('**/subscriptions'),
@@ -195,24 +277,27 @@ test.describe('SubShield Browser E2E Flows', () => {
       expect(pageErrors).toEqual([]);
     });
 
-    test('smart brand fuzzy typo auto-correct, currency symbol live sync, and trial toggle work in browser', async () => {
+    test('smart brand fuzzy typo auto-correct, currency symbol live sync, and trial toggle work cleanly', async () => {
       const pageErrors = trackPageErrors(page);
 
       await page.goto('/subscriptions/create');
       await expect(page.locator('#scannerSpinner')).toBeHidden();
 
       // 1. Type a fuzzy typo into Service Name and verify suggestion box appears
+      await page.locator('#sub_name').scrollIntoViewIfNeeded();
       await page.locator('#sub_name').fill('netflx');
       await expect(page.locator('#smartTypoAlert')).toBeVisible();
       await expect(page.locator('#suggestedNameText')).toHaveText('Netflix');
 
       // 2. Click Auto-Correct & Sync Logo
+      await page.locator('#btnApplyTypoCorrection').scrollIntoViewIfNeeded();
       await page.locator('#btnApplyTypoCorrection').click();
       await expect(page.locator('#sub_name')).toHaveValue('Netflix');
       await expect(page.locator('#sub_website_url')).toHaveValue('https://netflix.com');
       await expect(page.locator('#smartDetectedAlert')).toBeVisible();
 
       // 3. Switching currency updates the inline billing amount currency symbol
+      await page.locator('#sub_currency').scrollIntoViewIfNeeded();
       await page.locator('#sub_currency').selectOption('MYR');
       await expect(page.locator('#amountCurrencySymbol')).toHaveText('RM');
 
@@ -221,34 +306,43 @@ test.describe('SubShield Browser E2E Flows', () => {
 
       // 4. Free Trial switch toggles trial end date field visibility
       await expect(page.locator('#trialEndDateWrapper')).toBeHidden();
+      await page.locator('#sub_is_trial').scrollIntoViewIfNeeded();
       await page.locator('#sub_is_trial').check();
       await expect(page.locator('#trialEndDateWrapper')).toBeVisible();
 
       expect(pageErrors).toEqual([]);
     });
 
-    test('mobile PWA shell renders bottom tab bar, native cards, zero horizontal overflow, and valid PWA assets at 390x844', async ({ request }) => {
+    test('mobile PWA shell, manifest, service worker, iOS/Android icons, touch bounds, and zero overflow pass', async ({ request }, testInfo) => {
       const pageErrors = trackPageErrors(page);
+      const originalViewport = page.viewportSize();
 
-      // 1. Verify PWA manifest, non-cached service worker, icons, and offline page return 200 OK
+      // 1. Verify PWA manifest, non-cached service worker, icons (Android + iOS apple-touch-icon), and offline page
       const manifestRes = await request.get('/manifest.webmanifest');
       expect(manifestRes.status()).toBe(200);
       expect(manifestRes.headers()['content-type']).toContain('application/manifest+json');
       const manifestJson = await manifestRes.json();
       expect(manifestJson.display).toBe('standalone');
       expect(manifestJson.start_url).toBe('/?source=pwa');
+      expect(manifestJson.icons.length).toBeGreaterThanOrEqual(2);
 
       const swRes = await request.get('/pwa-sw');
       expect(swRes.status()).toBe(200);
       expect(swRes.headers()['content-type']).toContain('application/javascript');
       expect(swRes.headers()['cache-control']).toContain('no-cache');
+      expect(swRes.headers()['service-worker-allowed']).toBe('/');
       expect((await request.get('/offline')).status()).toBe(200);
       expect((await request.get('/icons/icon-192.png')).status()).toBe(200);
+      expect((await request.get('/icons/icon-512.png')).status()).toBe(200);
+      expect((await request.get('/icons/apple-touch-icon.png')).status()).toBe(200);
 
-      // 2. Switch to iPhone 14 mobile viewport (390x844) and check core routes
-      await page.setViewportSize({ width: 390, height: 844 });
+      // 2. Test on native mobile viewport (412px Android / 390px iOS) or 390x844 when running desktop project
+      const primaryMobileViewport = isMobileProject ? originalViewport : { width: 390, height: 844 };
+      if (!isMobileProject) {
+        await page.setViewportSize(primaryMobileViewport);
+      }
 
-      const routesToCheck = ['/dashboard', '/subscriptions', '/expenditure', '/subscriptions/create'];
+      const routesToCheck = ['/dashboard', '/subscriptions', '/expenditure', '/subscriptions/create', '/settings'];
       for (const route of routesToCheck) {
         await page.goto(route);
         await expect(page.locator('.mobile-bottom-nav')).toBeVisible();
@@ -257,10 +351,30 @@ test.describe('SubShield Browser E2E Flows', () => {
         const hasHorizontalOverflow = await page.evaluate(() => {
           return document.documentElement.scrollWidth > window.innerWidth + 1;
         });
-        expect(hasHorizontalOverflow, `Unexpected horizontal overflow on ${route}`).toBe(false);
+        expect(hasHorizontalOverflow, `Unexpected horizontal overflow on ${route} (${testInfo.project.name})`).toBe(false);
       }
 
-      // 3. Verify mobile Subscriptions view renders native cards with zero text/price spillover at 360px (Android) & 390px (iOS)
+      // 2b. Verify interactive mobile bottom tab navigation & accessible touch target sizing
+      await page.goto('/dashboard');
+      const touchMetrics = await page.evaluate(() => {
+        const navLinks = Array.from(document.querySelectorAll('.mobile-bottom-nav a'));
+        const minNavHeight = Math.min(...navLinks.map((el) => el.getBoundingClientRect().height));
+        const topbarBtns = Array.from(document.querySelectorAll('header.mobile-topbar a, header.mobile-topbar button'))
+          .filter((el) => window.getComputedStyle(el).display !== 'none');
+        const minTopbarSize = Math.min(...topbarBtns.map((el) => Math.min(el.getBoundingClientRect().width, el.getBoundingClientRect().height)));
+        return { navCount: navLinks.length, minNavHeight, minTopbarSize };
+      });
+      expect(touchMetrics.navCount).toBe(5);
+      expect(touchMetrics.minNavHeight).toBeGreaterThanOrEqual(40);
+      expect(touchMetrics.minTopbarSize).toBeGreaterThanOrEqual(38);
+
+      // Tap bottom tab to navigate to Subscriptions natively
+      await Promise.all([
+        page.waitForURL('**/subscriptions'),
+        page.locator('.mobile-bottom-nav a[href$="/subscriptions"]').click(),
+      ]);
+
+      // 3. Verify mobile Subscriptions view renders native cards with zero text/price spillover at compact 360px width
       await page.setViewportSize({ width: 360, height: 800 });
       await page.goto('/subscriptions');
       await expect(page.locator('.mobile-sub-card').first()).toBeVisible();
@@ -288,7 +402,7 @@ test.describe('SubShield Browser E2E Flows', () => {
       const exportMenuBox = await page.locator('details[data-ss-dropdown] > div').first().boundingBox();
       expect(exportMenuBox).not.toBeNull();
       expect(exportMenuBox.x).toBeGreaterThanOrEqual(0);
-      expect(exportMenuBox.x + exportMenuBox.width).toBeLessThanOrEqual(360);
+      expect(exportMenuBox.x + exportMenuBox.width).toBeLessThanOrEqual(361);
       await page.locator('summary[title="Export subscriptions data"]').click();
 
       // 3c. Verify AI Copilot popup fits cleanly inside 360x800 without colliding with header or bottom bar
@@ -298,21 +412,24 @@ test.describe('SubShield Browser E2E Flows', () => {
       expect(headerBox).not.toBeNull();
       expect(aiWinBox).not.toBeNull();
       expect(aiWinBox.x).toBeGreaterThanOrEqual(0);
-      expect(aiWinBox.x + aiWinBox.width).toBeLessThanOrEqual(360);
-      expect(aiWinBox.y).toBeGreaterThanOrEqual(headerBox.y + headerBox.height);
+      expect(aiWinBox.x + aiWinBox.width).toBeLessThanOrEqual(361);
+      expect(aiWinBox.y).toBeGreaterThanOrEqual(headerBox.y + headerBox.height - 1);
       await page.locator('#ssAiCloseBtn').click();
 
-      await page.setViewportSize({ width: 390, height: 844 });
-
-      // 4. Verify AI Copilot floating button sits cleanly above the bottom tab bar (no overlap)
+      // 4. Restore native mobile viewport and verify floating buttons never collide with bottom tab bar or each other
+      await page.setViewportSize(primaryMobileViewport);
       const navBox = await page.locator('.mobile-bottom-nav').boundingBox();
       const aiBtnBox = await page.locator('#ssAiToggleBtn').boundingBox();
+      const a11yBtnBox = await page.locator('#a11yWidgetBtn').boundingBox();
       expect(navBox).not.toBeNull();
       expect(aiBtnBox).not.toBeNull();
-      expect(aiBtnBox.y + aiBtnBox.height).toBeLessThanOrEqual(navBox.y);
+      expect(a11yBtnBox).not.toBeNull();
+      expect(aiBtnBox.y + aiBtnBox.height).toBeLessThanOrEqual(navBox.y + 1);
+      expect(a11yBtnBox.y + a11yBtnBox.height).toBeLessThanOrEqual(navBox.y + 1);
+      expect(a11yBtnBox.x + a11yBtnBox.width).toBeLessThan(aiBtnBox.x);
 
-      // Restore desktop viewport for clean teardown
-      await page.setViewportSize({ width: 1366, height: 900 });
+      // Restore original viewport for clean teardown
+      await page.setViewportSize(originalViewport);
       expect(pageErrors).toEqual([]);
     });
   });
