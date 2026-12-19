@@ -6,7 +6,8 @@
   "scripts": {
     "test": "playwright test",
     "test:desktop": "playwright test --project=chromium --project=firefox --project=webkit",
-    "test:mobile": "playwright test --project=mobile-android --project=mobile-ios"
+    "test:mobile": "playwright test --project=mobile-android --project=mobile-ios",
+    "record:preview": "node record-preview.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.52.0"

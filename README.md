@@ -25,10 +25,10 @@
 </p>
 
 <p align="center">
-  <img src="docs/subshield-preview.gif" alt="SubShield walkthrough — live FX landing page, accessibility widget, dark-mode dashboard, subscriptions, expenditure analytics, AI receipt scanner, AI Copilot, and native mobile PWA" width="900">
+  <img src="docs/subshield-preview.gif" alt="SubShield walkthrough — live multi-currency FX landing page, uniform monochrome accessibility suite, 10-minute demo sandbox, dark-mode dashboard and optimization score, subscriptions portfolio, AI receipt and PDF scanner with price-hike detection, expenditure analytics, AI Copilot, and native iOS &amp; Android mobile PWA" width="900">
 </p>
 
-<p align="center"><sub>Recorded automatically with Playwright against the 10-minute demo sandbox.</sub></p>
+<p align="center"><sub>Recorded automatically with Playwright (<code>e2e/record-preview.mjs</code>) against the current Tailwind v4 UI and 10-minute demo sandbox.</sub></p>
 
 ---
 
