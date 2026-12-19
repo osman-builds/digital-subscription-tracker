@@ -12,7 +12,6 @@ use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Route;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -62,15 +61,6 @@ class EnforceSessionSecurity
     {
         if (app(SecurityBanService::class)->isUserBanned($user)) {
             return $this->terminateBannedUserSession($request, $user);
-        }
-
-        if ($user->isAdmin() && Auth::guard('web')->viaRemember()) {
-            return $this->terminateSession(
-                $request,
-                $user,
-                'admin_remember_me_blocked',
-                'Administrator sessions require interactive sign-in. Please sign in again.'
-            );
         }
 
         $violation = ! $this->initializeMissingSessionBindings($request, $user)
@@ -187,10 +177,6 @@ class EnforceSessionSecurity
 
         if ($request->expectsJson() || $request->is('api/*')) {
             return response()->json(['message' => $message], 401);
-        }
-
-        if ($user->isAdmin() && Route::has('admin.login')) {
-            return redirect()->route('admin.login')->with('status', $message);
         }
 
         return redirect()->route('login')->with('status', $message);

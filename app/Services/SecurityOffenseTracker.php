@@ -44,12 +44,12 @@ class SecurityOffenseTracker
     }
 
     /**
-     * Associate a verified signed device cookie with an authenticated non-admin user
+     * Associate a verified signed device cookie with an authenticated non-sandbox user
      * so early global edge middleware can attribute honeypot probes even before StartSession.
      */
     public function bindAuthenticatedDevice(Request $request, User $user, int $ttlSeconds = 86400): void
     {
-        if ($user->isSandbox() || $user->isAdmin()) {
+        if ($user->isSandbox()) {
             return;
         }
 
@@ -57,27 +57,11 @@ class SecurityOffenseTracker
         $this->rememberOffendingUser($deviceId, (int) $user->id, $ttlSeconds);
     }
 
-    /**
-     * Clear IP and device offense counters after a verified administrator authenticates cleanly.
-     */
-    public function clearIpAndDeviceOffenses(Request $request): void
-    {
-        $ipBucket = IpNormalizer::securityBucket((string) $request->ip());
-        if ($ipBucket !== '') {
-            Cache::forget(self::OFFENSE_PREFIX.'ip:'.$this->hashIdentifier(SecurityBan::TYPE_IP, $ipBucket));
-        }
-
-        $deviceId = SignedDeviceCookie::resolve($request);
-        if ($deviceId !== null) {
-            Cache::forget(self::OFFENSE_PREFIX.'dev:'.$this->hashIdentifier(SecurityBan::TYPE_DEVICE, $deviceId));
-        }
-    }
-
     public function resolveOffendingUser(Request $request, ?string $deviceId): ?User
     {
         $user = $request->user();
         if ($user instanceof User) {
-            return $user->isAdmin() ? null : $user;
+            return $user;
         }
 
         $cachedId = $deviceId !== null
@@ -86,7 +70,7 @@ class SecurityOffenseTracker
 
         $resolved = $cachedId > 0 ? User::find($cachedId) : null;
 
-        return ($resolved instanceof User && ! $resolved->isAdmin()) ? $resolved : null;
+        return $resolved instanceof User ? $resolved : null;
     }
 
     private function incrementCounters(Request $request, string $prefix, int $weight, int $ttlSeconds): int
@@ -103,7 +87,7 @@ class SecurityOffenseTracker
         }
 
         $user = $request->user();
-        if ($user instanceof User && ! $user->isSandbox() && ! $user->isAdmin()) {
+        if ($user instanceof User && ! $user->isSandbox()) {
             $keys[] = $prefix.'usr:'.$this->hashIdentifier(SecurityBan::TYPE_USER, (string) $user->id);
             $this->rememberOffendingUser($deviceId, (int) $user->id, $ttlSeconds);
         }

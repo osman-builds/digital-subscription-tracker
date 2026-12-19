@@ -1,7 +1,7 @@
 /* SubShield PWA Service Worker
  * Uses Navigation Preload for near-instant page loads and cache-first for versioned static assets.
  */
-const CACHE_NAME = 'subshield-shell-v6';
+const CACHE_NAME = 'subshield-shell-v7';
 const OFFLINE_URL = '/offline';
 const STATIC_ASSETS = [
   OFFLINE_URL,
@@ -41,7 +41,12 @@ async function handleNavigation(event) {
     return await fetch(event.request);
   } catch {
     try {
-      return await fetch(event.request, { cache: 'no-store' });
+      // Never pass init options onto a mode:'navigate' Request (throws TypeError in Firefox/Gecko)
+      return await fetch(event.request.url, {
+        credentials: 'same-origin',
+        cache: 'no-store',
+        redirect: 'follow',
+      });
     } catch {
       const offline = await caches.match(OFFLINE_URL);
       return offline || Response.error();

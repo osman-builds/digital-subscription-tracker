@@ -163,10 +163,13 @@ test.describe('SubShield Cross-Browser & Mobile PWA E2E Flows', () => {
       const expectedNextTheme = initialTheme === 'dark' ? 'light' : 'dark';
       const darkToggleSelector = isMobileProject ? '#mobileDarkToggle' : '#sidebarDarkToggle';
 
-      await page.locator(darkToggleSelector).click();
+      await Promise.all([
+        page.waitForResponse((res) => res.url().includes('/settings/dark-mode') && res.status() === 200),
+        page.locator(darkToggleSelector).click(),
+      ]);
       await expect(html).toHaveAttribute('data-bs-theme', expectedNextTheme);
 
-      await page.reload();
+      await page.reload({ waitUntil: 'domcontentloaded' });
       await expect(html).toHaveAttribute('data-bs-theme', expectedNextTheme);
 
       // 3. Verify Dashboard AI Copilot rejects XML breakout / prompt injection cleanly

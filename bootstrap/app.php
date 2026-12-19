@@ -4,7 +4,6 @@ use App\Exceptions\SafeExceptionRenderer;
 use App\Http\Middleware\EnforceRequestLimits;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\TrustCloudflareConnectingIp;
-use App\Models\User;
 use App\Services\SecurityBanService;
 use App\Support\CloudflareProxies;
 use App\Support\SignedDeviceCookie;
@@ -12,7 +11,6 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Route;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -21,16 +19,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->redirectUsersTo(static function (Request $request): string {
-            $user = $request->user();
-
-            return ($user instanceof User
-                && $user->isAdmin()
-                && $user->hasRealVerifiedEmail()
-                && Route::has('admin.index'))
-                ? route('admin.index')
-                : route('dashboard');
-        });
+        $middleware->redirectUsersTo(static fn (): string => route('dashboard'));
         $middleware->prepend(TrustCloudflareConnectingIp::class);
         $middleware->trustProxies(
             at: CloudflareProxies::cidrs(),

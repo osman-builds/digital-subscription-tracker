@@ -38,12 +38,6 @@ class NewPasswordController extends Controller
             'password' => ['required', 'string', 'max:128', 'confirmed', Rules\Password::defaults()],
         ]);
 
-        $normalizedEmail = strtolower(trim((string) $request->input('email')));
-        if (User::where('email', $normalizedEmail)->where('is_admin', true)->exists()) {
-            return back()->withInput($request->only('email'))
-                ->withErrors(['email' => __(Password::INVALID_TOKEN)]);
-        }
-
         // Here we will attempt to reset the user's password. If it is successful we
         // will update the password on an actual user model and persist it to the
         // database. Otherwise we will parse the error and return the response.

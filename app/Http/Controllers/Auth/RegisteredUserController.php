@@ -7,14 +7,12 @@ use App\Http\Middleware\EnforceSessionSecurity;
 use App\Models\User;
 use App\Models\UserSetting;
 use App\Notifications\ExistingAccountRegistrationAttemptNotification;
-use App\Services\SecurityBanService;
 use App\Support\CurrencyResolver;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\Rules;
 use Illuminate\Validation\ValidationException;
@@ -88,28 +86,17 @@ class RegisteredUserController extends Controller
     }
 
     /**
-     * Handle duplicate registration attempts without exposing whether the email (or an admin account) exists.
+     * Handle duplicate registration attempts without exposing whether the email already exists.
      */
     private function handleExistingEmailRegistration(Request $request, User $existing): RedirectResponse
     {
         // Constant-time password hash avoids timing side-channels against new registrations
         Hash::make((string) $request->password);
 
-        if ($existing->isAdmin()) {
-            Log::warning('Registration attempt matched protected administrator email', [
-                'ip' => $request->ip(),
-            ]);
-            app(SecurityBanService::class)->recordMaliciousOffense(
-                $request,
-                'Account enumeration targeting protected administrator email',
-                2
-            );
-        } else {
-            $notifyKey = 'reg-existing-notice:'.hash('sha256', strtolower($existing->email));
-            if (! RateLimiter::tooManyAttempts($notifyKey, 3)) {
-                RateLimiter::hit($notifyKey, 1800);
-                $existing->notify(new ExistingAccountRegistrationAttemptNotification);
-            }
+        $notifyKey = 'reg-existing-notice:'.hash('sha256', strtolower($existing->email));
+        if (! RateLimiter::tooManyAttempts($notifyKey, 3)) {
+            RateLimiter::hit($notifyKey, 1800);
+            $existing->notify(new ExistingAccountRegistrationAttemptNotification);
         }
 
         return redirect()->route('login')

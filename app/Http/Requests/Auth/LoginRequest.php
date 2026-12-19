@@ -9,7 +9,6 @@ use Illuminate\Auth\Events\Lockout;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -51,15 +50,6 @@ class LoginRequest extends FormRequest
     public function authenticate(): void
     {
         $this->ensureIsNotRateLimited();
-
-        $normalizedEmail = Str::lower(trim($this->string('email')->toString()));
-        $candidate = User::where('email', $normalizedEmail)->first();
-
-        if ($candidate instanceof User && $candidate->isAdmin()) {
-            // Constant-time password check prevents timing oracles while strictly blocking admin login on public /login
-            Hash::check($this->string('password')->toString(), (string) $candidate->password);
-            $this->recordFailedLoginAttempt();
-        }
 
         if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
             $this->recordFailedLoginAttempt();

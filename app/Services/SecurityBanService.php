@@ -151,7 +151,7 @@ class SecurityBanService
         ?int $durationSeconds = null,
         array $metadata = []
     ): ?SecurityBan {
-        if ($user->isSandbox() || $user->isAdmin()) {
+        if ($user->isSandbox()) {
             return null;
         }
 
@@ -204,7 +204,7 @@ class SecurityBanService
             $this->banDevice($deviceId, $reason, $ip, $verifiedUser, $durationSeconds, $context);
         }
 
-        if ($verifiedUser !== null && ! $verifiedUser->isSandbox() && ! $verifiedUser->isAdmin()) {
+        if ($verifiedUser !== null && ! $verifiedUser->isSandbox()) {
             $this->banUser($verifiedUser, $reason, $ip, $durationSeconds, $context);
         }
 
@@ -239,14 +239,6 @@ class SecurityBanService
         ]);
 
         return true;
-    }
-
-    /**
-     * Clear rolling offense counters for the current request's IP/device after verified admin login.
-     */
-    public function clearActorOffenses(Request $request): void
-    {
-        $this->tracker->clearIpAndDeviceOffenses($request);
     }
 
     /**
@@ -397,6 +389,6 @@ class SecurityBanService
 
     private function bannableUserId(?User $user): ?int
     {
-        return ($user !== null && ! $user->isSandbox() && ! $user->isAdmin()) ? (int) $user->id : null;
+        return ($user !== null && ! $user->isSandbox()) ? (int) $user->id : null;
     }
 }

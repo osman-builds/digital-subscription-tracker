@@ -19,7 +19,7 @@
   <img src="https://img.shields.io/badge/UI-Tailwind_CSS_v4-38BDF8?style=flat-square" alt="Tailwind CSS v4">
   <img src="https://img.shields.io/badge/Privacy-Zero_Bank_Logins-10B981?style=flat-square" alt="Zero Bank Logins">
   <img src="https://img.shields.io/badge/Receipts-Not_Stored-0EA5E9?style=flat-square" alt="Receipts Not Stored">
-  <img src="https://img.shields.io/badge/Tests-275_PHPUnit_%2B_25_E2E-success?style=flat-square" alt="Test Suite">
+  <img src="https://img.shields.io/badge/Tests-264_PHPUnit_%2B_25_E2E-success?style=flat-square" alt="Test Suite">
   <img src="https://img.shields.io/badge/Browsers-Chrome_%7C_Firefox_%7C_Safari_%7C_iOS_%7C_Android-6366F1?style=flat-square" alt="Cross-Browser & Mobile PWA">
   <img src="https://img.shields.io/badge/Lighthouse-100%2F100-success?style=flat-square" alt="Lighthouse 100/100">
 </p>
@@ -121,7 +121,7 @@ SubShield is continuously tested in CI with Playwright across all three major de
 ### Running Tests Locally
 
 ```bash
-# Backend PHPUnit test suite (275 tests)
+# Backend PHPUnit test suite (264 tests)
 php artisan test
 
 # Install all Playwright browser engines (once)
@@ -139,7 +139,7 @@ E2E_BASE_URL=http://127.0.0.1:8011 npm --prefix e2e run test:mobile
 
 ## Quality &amp; Verification
 
-* **Automated Test Suite:** 275 automated PHPUnit tests (1,714 assertions) + 25 Playwright end-to-end tests across **Chrome, Firefox, Safari (WebKit), Android (Pixel 7 PWA), and iOS (iPhone 14 PWA)** covering accessibility landmarks, monochrome/high-contrast/font-size controls, touch targets, and popup/dropdown bounds.
+* **Automated Test Suite:** 264 automated PHPUnit tests (1,546 assertions) + 25 Playwright end-to-end tests across **Chrome, Firefox, Safari (WebKit), Android (Pixel 7 PWA), and iOS (iPhone 14 PWA)** covering accessibility landmarks, monochrome/high-contrast/font-size controls, touch targets, and popup/dropdown bounds.
 * **Static Analysis, Auditing &amp; Formatting:** Verified on every push via Larastan (PHPStan Level 5, 0 errors), Laravel Pint, `composer audit`, and `npm audit`.
 * **Lighthouse Scores:** Accessibility **100/100**, Best Practices **100/100**, SEO **100/100**, CLS **0.00**.
 

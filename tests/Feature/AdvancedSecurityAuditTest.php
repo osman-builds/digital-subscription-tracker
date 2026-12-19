@@ -33,8 +33,6 @@ class AdvancedSecurityAuditTest extends TestCase
 
     private const TURNSTILE_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
 
-    private const ADMIN_EMAIL = 'audit.admin@gmail.com';
-
     private const NEW_MEMBER_EMAIL = 'member.audit@gmail.com';
 
     private const VALID_DATE = '2026-12-01';
@@ -323,7 +321,7 @@ class AdvancedSecurityAuditTest extends TestCase
         Http::assertSentCount(1);
     }
 
-    public function test_registration_and_account_update_hide_existing_and_admin_emails_and_alert_old_email(): void
+    public function test_registration_and_account_update_hide_existing_emails_and_alert_old_email(): void
     {
         Notification::fake();
 
@@ -331,13 +329,8 @@ class AdvancedSecurityAuditTest extends TestCase
             'email' => self::NEW_MEMBER_EMAIL,
             self::COL_EMAIL_VERIFIED_AT => now(),
         ]);
-        $admin = User::factory()->create([
-            'email' => self::ADMIN_EMAIL,
-            self::COL_EMAIL_VERIFIED_AT => now(),
-        ]);
-        $admin->forceFill(['is_admin' => true])->save();
 
-        // 1. Duplicate registration with existing regular email returns neutral redirect (no "already been taken")
+        // 1. Duplicate registration with existing email returns neutral redirect (no "already been taken")
         $this->withServerVariables([self::KEY_REMOTE_ADDR => '198.51.100.41'])
             ->post('/register', [
                 'name' => 'Duplicate Probe',
@@ -351,19 +344,7 @@ class AdvancedSecurityAuditTest extends TestCase
         $this->assertGuest();
         Notification::assertSentToTimes($existingUser, ExistingAccountRegistrationAttemptNotification::class, 1);
 
-        // 2. Duplicate registration targeting admin email sends ZERO email to admin and returns identical neutral redirect
-        $this->withServerVariables([self::KEY_REMOTE_ADDR => '198.51.100.42'])
-            ->post('/register', [
-                'name' => 'Admin Probe',
-                'email' => self::ADMIN_EMAIL,
-                'password' => self::PASSWORD_STRONG,
-                'password_confirmation' => self::PASSWORD_STRONG,
-            ])
-            ->assertRedirect(route('login'))
-            ->assertSessionHasNoErrors();
-        Notification::assertNotSentTo($admin, ExistingAccountRegistrationAttemptNotification::class);
-
-        // 3. Updating email to another user's email returns generic message without "already been taken"
+        // 2. Updating email to another user's email returns generic message without "already been taken"
         $otherUser = User::factory()->create([
             'email' => 'second.member@gmail.com',
             self::COL_EMAIL_VERIFIED_AT => now(),
@@ -371,13 +352,13 @@ class AdvancedSecurityAuditTest extends TestCase
         $collisionRes = $this->actingAs($otherUser)
             ->patch(route('settings.account'), [
                 'name' => 'Second Member',
-                'email' => self::ADMIN_EMAIL,
+                'email' => self::NEW_MEMBER_EMAIL,
                 'current_password' => 'password',
             ]);
         $collisionRes->assertSessionHasErrors('email');
         $this->assertStringNotContainsString('already been taken', (string) session('errors')->first('email'));
 
-        // 4. Legitimate email change notifies the OLD email address and rotates remember_token
+        // 3. Legitimate email change notifies the OLD email address and rotates remember_token
         $oldRemember = $otherUser->remember_token;
         $this->actingAs($otherUser)
             ->patch(route('settings.account'), [
@@ -390,44 +371,6 @@ class AdvancedSecurityAuditTest extends TestCase
         $otherUser->refresh();
         $this->assertNotSame($oldRemember, $otherUser->remember_token);
         Notification::assertSentOnDemand(SecurityEmailChangedNotification::class);
-    }
-
-    public function test_admin_blocked_from_shared_auth_reset_and_confirm_password_and_promote_purges_tokens(): void
-    {
-        $user = User::factory()->create([
-            'email' => self::ADMIN_EMAIL,
-            self::COL_EMAIL_VERIFIED_AT => now(),
-        ]);
-
-        // Pre-existing reset token created before admin promotion
-        Password::createToken($user);
-        $this->assertDatabaseHas(self::TABLE_PASSWORD_RESET_TOKENS, ['email' => self::ADMIN_EMAIL]);
-
-        // Promoting to admin purges pending password reset tokens
-        $this->artisan('security:admin', ['email' => self::ADMIN_EMAIL])->assertSuccessful();
-        $this->assertDatabaseMissing(self::TABLE_PASSWORD_RESET_TOKENS, ['email' => self::ADMIN_EMAIL]);
-
-        // Even if a reset token existed manually, POST /reset-password strictly refuses admin accounts
-        $user->refresh();
-        $manualToken = Password::createToken($user);
-        $this->post('/reset-password', [
-            'token' => $manualToken,
-            'email' => self::ADMIN_EMAIL,
-            'password' => 'HijackedPass999!',
-            'password_confirmation' => 'HijackedPass999!',
-        ])->assertSessionHasErrors('email');
-
-        // Signed-in admin cannot access shared end-user auth routes (/confirm-password, PUT /password)
-        $this->actingAs($user)
-            ->get('/confirm-password')
-            ->assertRedirect(route('admin.index'));
-        $this->actingAs($user)
-            ->put('/password', [
-                'current_password' => 'password',
-                'password' => 'ChangedPass999!',
-                'password_confirmation' => 'ChangedPass999!',
-            ])
-            ->assertRedirect(route('admin.index'));
     }
 
     public function test_edge_honeypot_ban_attributes_logged_in_user_via_signed_device_cookie_and_backup_supports_sealed_box(): void
