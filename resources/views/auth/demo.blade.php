@@ -1,6 +1,9 @@
 @extends('layouts.auth')
 
-@section('title', '10-Min Demo — SubShield')
+@section('title', 'Try Free Subscription Tracker Demo (No Signup) — SubShield')
+@section('robots', 'index, follow')
+@section('canonical', rtrim((string) config('app.url', 'https://mysubshield.me'), '/').'/demo')
+@section('description', 'Launch an instant 10-minute SubShield demo sandbox with sample multi-currency subscriptions, AI receipt scanning, spending forecasts, and renewal alerts — no signup or bank login required.')
 @section('heading', '10-Minute Temporary Demo')
 @section('subheading', 'Quick preview with sample data — nothing is saved here.')
 

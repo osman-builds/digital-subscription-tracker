@@ -10,7 +10,7 @@
             <div>
                 <div class="flex items-center gap-2">
                     <h2 class="text-lg font-bold">{{ config('branding.name', 'SubShield') }}</h2>
-                    <span class="ss-badge border border-white/25 bg-white/10 text-white">v{{ config('branding.version', '1.0.0') }}</span>
+                    <span class="ss-badge border border-white/25 bg-white/10 text-white">v{{ config('branding.version', '2.0.0') }}</span>
                 </div>
                 <p class="text-xs text-slate-300">Digital Subscription &amp; Renewal Manager</p>
             </div>

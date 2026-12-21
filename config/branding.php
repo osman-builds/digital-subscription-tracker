@@ -16,5 +16,5 @@ return [
     'domain' => env('BRAND_DOMAIN', 'mysubshield.me'),
     'support_email' => env('BRAND_SUPPORT_EMAIL', 'support@mysubshield.me'),
     'tagline' => env('BRAND_TAGLINE', 'Privacy-first digital subscription tracker & financial intelligence.'),
-    'version' => env('BRAND_VERSION', '1.0.0'),
+    'version' => env('BRAND_VERSION', '2.0.0'),
 ];

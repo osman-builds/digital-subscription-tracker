@@ -34,6 +34,43 @@ Route::get('/pwa-sw', function () {
 
 Route::view('/offline', 'offline')->name('pwa.offline');
 
+// ── Public SEO: Stateless XML Sitemap & Consumer Privacy Policy ───────────
+Route::get('/sitemap.xml', function () {
+    $baseUrl = rtrim((string) config('app.url', 'https://mysubshield.me'), '/');
+    $lastmod = now()->toDateString();
+    $urls = [
+        ['loc' => $baseUrl.'/', 'changefreq' => 'weekly', 'priority' => '1.0'],
+        ['loc' => $baseUrl.'/demo', 'changefreq' => 'monthly', 'priority' => '0.8'],
+        ['loc' => $baseUrl.'/privacy', 'changefreq' => 'monthly', 'priority' => '0.7'],
+    ];
+
+    $entries = array_map(
+        static fn (array $item): string => '  <url>'."\n"
+            .'    <loc>'.e($item['loc']).'</loc>'."\n"
+            .'    <lastmod>'.$lastmod.'</lastmod>'."\n"
+            .'    <changefreq>'.$item['changefreq'].'</changefreq>'."\n"
+            .'    <priority>'.$item['priority'].'</priority>'."\n"
+            .'  </url>',
+        $urls
+    );
+
+    $xml = '<?xml version="1.0" encoding="UTF-8"?>'."\n"
+        .'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'."\n"
+        .implode("\n", $entries)."\n"
+        .'</urlset>'."\n";
+
+    return response($xml, 200, [
+        'Content-Type' => 'application/xml; charset=utf-8',
+        'Cache-Control' => 'public, max-age=3600',
+    ]);
+})->withoutMiddleware('web')->name('seo.sitemap');
+
+Route::get('/privacy', function () {
+    return response()
+        ->view('privacy')
+        ->header('Cache-Control', 'public, max-age=3600');
+})->withoutMiddleware('web')->name('privacy');
+
 // ── Public: splash landing page ───────────────────────────────────────────
 Route::get('/', function (Request $request) {
     if (auth()->check()) {

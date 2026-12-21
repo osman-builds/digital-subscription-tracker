@@ -334,7 +334,7 @@ class SettingsTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('SubShield');
-        $response->assertSee('v1.0.0');
+        $response->assertSee('v2.0.0');
         $response->assertSee('No Bank Logins Required');
         $response->assertSee('Automatic Multi-Currency Conversion');
         $response->assertSee('support@mysubshield.me');

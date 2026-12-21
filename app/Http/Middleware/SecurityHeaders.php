@@ -36,6 +36,7 @@ class SecurityHeaders
         if ($request->user() !== null) {
             $response->headers->set('Cache-Control', 'no-store, no-cache, must-revalidate, private');
             $response->headers->set('Pragma', 'no-cache');
+            $response->headers->set('X-Robots-Tag', 'noindex, nofollow, noarchive');
         }
 
         $csp = "default-src 'self'; "

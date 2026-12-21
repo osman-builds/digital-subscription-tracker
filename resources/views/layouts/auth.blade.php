@@ -1,9 +1,25 @@
+@php
+    $canonicalBase = rtrim((string) config('app.url', 'https://mysubshield.me'), '/');
+    $ogBannerUrl = $canonicalBase.'/icons/og-banner.png';
+@endphp
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="description" content="@yield('description', 'SubShield — Privacy-first digital subscription tracker.')">
+    <meta name="robots" content="@yield('robots', 'noindex, follow')">
+    <meta name="description" content="@yield('description', 'SubShield — Privacy-first digital subscription tracker across 160+ currencies.')">
+    @hasSection('canonical')
+        <link rel="canonical" href="@yield('canonical')">
+    @endif
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="SubShield">
+    <meta property="og:title" content="@yield('title', 'SubShield')">
+    <meta property="og:description" content="@yield('description', 'SubShield — Privacy-first digital subscription tracker across 160+ currencies.')">
+    <meta property="og:image" content="{{ $ogBannerUrl }}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
     <x-pwa-head />
     <title>@yield('title', 'SubShield')</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2">
