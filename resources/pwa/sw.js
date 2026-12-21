@@ -1,14 +1,13 @@
 /* SubShield PWA Service Worker
  * Uses Navigation Preload for near-instant page loads and cache-first for versioned static assets.
  */
-const CACHE_NAME = 'subshield-shell-v7';
+const CACHE_NAME = 'subshield-shell-v8';
 const OFFLINE_URL = '/offline';
 const STATIC_ASSETS = [
   OFFLINE_URL,
   '/favicon.svg?v=2',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
-  '/vendor/bootstrap-icons/bootstrap-icons.min.css?v=1.11.3',
   '/vendor/bootstrap-icons/fonts/bootstrap-icons.woff2?dd67030699838ea613ee6dbda90effa6',
 ];
 

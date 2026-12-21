@@ -77,7 +77,6 @@ class SecurityHeaders
 
         $hints = [
             '</vendor/bootstrap-icons/fonts/bootstrap-icons.woff2?dd67030699838ea613ee6dbda90effa6>; rel=preload; as=font; type="font/woff2"; crossorigin',
-            '</vendor/bootstrap-icons/bootstrap-icons.min.css?v=1.11.3>; rel=preload; as=style',
         ];
 
         try {

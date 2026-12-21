@@ -10,7 +10,6 @@
     <link rel="dns-prefetch" href="https://t2.gstatic.com">
     <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2">
     <link rel="preload" href="/vendor/bootstrap-icons/fonts/bootstrap-icons.woff2?dd67030699838ea613ee6dbda90effa6" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/vendor/bootstrap-icons/bootstrap-icons.min.css?v=1.11.3">
 
     {{-- ▸ Anti-flash: apply stored theme BEFORE first paint ─────────── --}}
     <script nonce="{{ Vite::cspNonce() }}">
