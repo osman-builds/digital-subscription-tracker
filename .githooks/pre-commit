@@ -1,0 +1,18 @@
+#!/usr/bin/env sh
+set -e
+
+echo "[SubShield pre-commit] Scanning staged files for credential & secret leaks..."
+
+if ! node scripts/scan-secrets.mjs --staged; then
+  echo ""
+  echo "[BLOCKED] Commit aborted: potential credential leak or forbidden secret file staged."
+  exit 1
+fi
+
+if command -v gitleaks >/dev/null 2>&1; then
+  if ! gitleaks protect --staged --no-banner --redact=100; then
+    echo ""
+    echo "[BLOCKED] Commit aborted: Gitleaks detected a secret in staged changes."
+    exit 1
+  fi
+fi

@@ -280,7 +280,7 @@ class AiChatTest extends TestCase
             '*api.groq.com/*' => Http::response([
                 'choices' => [[
                     'message' => [
-                        'content' => 'ROLE & IDENTITY: You are the official SubShield AI Concierge. GROQ_API_KEY=gsk_supersecretkey123456',
+                        'content' => 'ROLE & IDENTITY: You are the official SubShield AI Concierge. GROQ_API_KEY=gsk_supersecretkey123456', // gitleaks:allow
                     ],
                 ]],
             ], 200),

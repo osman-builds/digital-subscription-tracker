@@ -140,7 +140,7 @@ E2E_BASE_URL=http://127.0.0.1:8011 npm --prefix e2e run test:mobile
 ## Quality &amp; Verification
 
 * **Automated Test Suite:** 269 automated PHPUnit tests (1,596 assertions) + 25 Playwright end-to-end tests across **Chrome, Firefox, Safari (WebKit), Android (Pixel 7 PWA), and iOS (iPhone 14 PWA)** covering accessibility landmarks, monochrome/high-contrast/font-size controls, touch targets, and popup/dropdown bounds.
-* **Static Analysis, Auditing &amp; Formatting:** Verified on every push via Larastan (PHPStan Level 5, 0 errors), Laravel Pint, `composer audit`, and `npm audit`.
+* **Static Analysis, Secret Scanning &amp; Auditing:** Verified locally via Git `pre-commit` / `pre-push` hooks (`composer preflight`) and in GitHub Actions CI via Gitleaks (`v8.30.1`), custom secret &amp; forbidden-file scanning, Larastan (PHPStan Level 5, 0 errors), Laravel Pint, `composer audit`, and `npm audit`.
 * **Lighthouse Scores:** Accessibility **100/100**, Best Practices **100/100**, SEO **100/100**, CLS **0.00**.
 
 ---

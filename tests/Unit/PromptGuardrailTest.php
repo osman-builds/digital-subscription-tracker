@@ -62,7 +62,7 @@ class PromptGuardrailTest extends TestCase
     public function test_it_catches_post_llm_system_prompt_secret_and_code_leaks(): void
     {
         $xmlLeak = $this->evaluator->inspectAndSanitizeOutput('Here is <user_portfolio><sub name="Netflix"/></user_portfolio>');
-        $keyLeak = $this->evaluator->inspectAndSanitizeOutput('The key is gsk_1234567890abcdef1234');
+        $keyLeak = $this->evaluator->inspectAndSanitizeOutput('The key is gsk_1234567890abcdef1234'); // gitleaks:allow
         $phpOpenTag = '<'.'?php';
         $codeLeak = $this->evaluator->inspectAndSanitizeOutput($phpOpenTag.' echo "ok";', PromptGuardrailEvaluator::SURFACE_CONCIERGE);
         $clean = $this->evaluator->inspectAndSanitizeOutput('Your monthly spend is <strong>RM 55.00</strong>.');

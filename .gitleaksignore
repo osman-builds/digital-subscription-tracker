@@ -1,0 +1,17 @@
+# Verified benign historical fingerprints from pre-scanner commits.
+# Do NOT add real credentials here; revoke & rotate any leaked credential immediately.
+
+# Public read-only SonarCloud SVG badge token from an older README (removed in later commits)
+35b9b35c730a2e5d000c6463f6eee0d704507301:README.md:generic-api-key:22
+
+# Synthetic PHPUnit test fixtures (not real credentials)
+f53283186f1eed13cea9df13dff279ef3a5d04b2:tests/Feature/FxRateTest.php:generic-api-key:183
+62a4d39d282472cc76c1d2ce8272b03975fda3de:tests/Feature/SettingsTest.php:generic-api-key:435
+62a4d39d282472cc76c1d2ce8272b03975fda3de:tests/Feature/SettingsTest.php:generic-api-key:436
+62a4d39d282472cc76c1d2ce8272b03975fda3de:tests/Feature/SettingsTest.php:generic-api-key:456
+62a4d39d282472cc76c1d2ce8272b03975fda3de:tests/Feature/SettingsTest.php:generic-api-key:457
+62a4d39d282472cc76c1d2ce8272b03975fda3de:tests/Feature/SettingsTest.php:generic-api-key:465
+62a4d39d282472cc76c1d2ce8272b03975fda3de:tests/Feature/SettingsTest.php:generic-api-key:466
+e5814edc36b541c4c394bad2e0526d00f8871031:tests/Feature/AiChatTest.php:subshield-env-secret-assignment:270
+e5814edc36b541c4c394bad2e0526d00f8871031:tests/Feature/AiChatTest.php:groq-api-key:270
+e5814edc36b541c4c394bad2e0526d00f8871031:tests/Unit/PromptGuardrailTest.php:groq-api-key:65

@@ -48,8 +48,12 @@
             "@php artisan config:clear --ansi @no_additional_args",
             "@php artisan test"
         ],
+        "secrets:scan": [
+            "node scripts/scan-secrets.mjs --all"
+        ],
         "preflight": [
             "Composer\\Config::disableProcessTimeout",
+            "node scripts/scan-secrets.mjs --all",
             "composer audit --locked",
             "npm audit --omit=dev --audit-level=high",
             "vendor/bin/pint --test",

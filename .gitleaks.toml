@@ -1,0 +1,70 @@
+title = "SubShield Gitleaks Configuration"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "laravel-app-key"
+description = "Laravel APP_KEY base64 encryption secret"
+regex = '''(?i)\bAPP_KEY[ \t]*[:=][ \t]*["']?base64:[A-Za-z0-9+/=]{32,}["']?'''
+keywords = ["app_key", "base64:"]
+
+[[rules]]
+id = "resend-api-key"
+description = "Resend transactional email API key"
+regex = '''\bre_[A-Za-z0-9_]{20,}\b'''
+keywords = ["re_"]
+
+[[rules]]
+id = "groq-api-key"
+description = "Groq Cloud AI API key"
+regex = '''\bgsk_[A-Za-z0-9]{20,}\b'''
+keywords = ["gsk_"]
+
+[[rules]]
+id = "cloudflare-turnstile-secret"
+description = "Cloudflare Turnstile live secret key"
+regex = '''\b0x4[A-Za-z0-9_-]{24,}\b'''
+keywords = ["0x4"]
+
+[[rules]]
+id = "subshield-env-secret-assignment"
+description = "Hardcoded secret assignment for SubShield service credentials"
+regex = '''(?i)\b(CLOUDFLARE_AI_API_TOKEN|CLOUDFLARE_API_TOKEN|CLOUDFLARE_ACCOUNT_ID|TURNSTILE_SECRET_KEY|EXCHANGERATE_API_KEY|RESEND_API_KEY|GROQ_API_KEY|MAIL_PASSWORD|DB_PASSWORD|AWS_SECRET_ACCESS_KEY|DEMO_PASSWORD)[ \t]*=[ \t]*["']?([A-Za-z0-9+/=._-]{16,})["']?'''
+secretGroup = 2
+keywords = [
+  "cloudflare_ai_api_token",
+  "cloudflare_api_token",
+  "cloudflare_account_id",
+  "turnstile_secret_key",
+  "exchangerate_api_key",
+  "resend_api_key",
+  "groq_api_key",
+  "mail_password",
+  "db_password",
+  "aws_secret_access_key",
+  "demo_password",
+]
+  [rules.allowlist]
+  regexes = [
+    '''(?i)^your_[a-z0-9_]+_here$''',
+    '''(?i)^change[-_]?me''',
+    '''(?i)placeholder''',
+  ]
+
+[allowlist]
+description = "Allowlist non-source vendor/lock artifacts and explicit synthetic test fixtures"
+paths = [
+  '''^vendor/''',
+  '''^node_modules/''',
+  '''^e2e/node_modules/''',
+  '''^public/build/''',
+  '''^storage/''',
+  '''(^|/)composer\.lock$''',
+  '''(^|/)package-lock\.json$''',
+]
+regexes = [
+  '''fx-secret-key-998877''',
+  '''NewStrongPass9''',
+  '''[123]x0000000000000000000000000000000AA''',
+]

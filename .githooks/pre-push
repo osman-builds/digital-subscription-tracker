@@ -3,7 +3,22 @@ set -e
 
 echo "[SubShield pre-push] Running local security & quality checks before push..."
 
-echo "  1/4 Composer security audit..."
+echo "  1/5 Credential & secret leak scan..."
+if ! node scripts/scan-secrets.mjs --all; then
+  echo ""
+  echo "[BLOCKED] Potential credential leak or forbidden secret file detected! Remove it before pushing."
+  exit 1
+fi
+
+if command -v gitleaks >/dev/null 2>&1; then
+  if ! gitleaks git --no-banner --redact=100 .; then
+    echo ""
+    echo "[BLOCKED] Gitleaks detected a credential in git history! Scrub and rotate it before pushing."
+    exit 1
+  fi
+fi
+
+echo "  2/5 Composer security audit..."
 if ! composer audit --locked; then
   echo ""
   echo "[BLOCKED] Composer security advisories found! Run:"
@@ -11,7 +26,7 @@ if ! composer audit --locked; then
   exit 1
 fi
 
-echo "  2/4 NPM production security audit..."
+echo "  3/5 NPM production security audit..."
 if ! npm audit --omit=dev --audit-level=high; then
   echo ""
   echo "[BLOCKED] High/critical npm vulnerabilities found! Run:"
@@ -19,14 +34,14 @@ if ! npm audit --omit=dev --audit-level=high; then
   exit 1
 fi
 
-echo "  3/4 Laravel Pint formatting check..."
+echo "  4/5 Laravel Pint formatting check..."
 if ! ./vendor/bin/pint --test; then
   echo ""
   echo "[BLOCKED] Code formatting issues found! Run: ./vendor/bin/pint"
   exit 1
 fi
 
-echo "  4/4 Larastan (PHPStan Level 5) static analysis..."
+echo "  5/5 Larastan (PHPStan Level 5) static analysis..."
 if ! ./vendor/bin/phpstan analyse --memory-limit=512M; then
   echo ""
   echo "[BLOCKED] Larastan static analysis failed. Fix reported issues before pushing."
