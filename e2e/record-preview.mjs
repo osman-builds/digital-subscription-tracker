@@ -106,11 +106,11 @@ function buildMobileShowcaseHtml(dashDataUri, subsDataUri) {
     width: 1280px;
     height: 720px;
     overflow: hidden;
-    background: radial-gradient(circle at 20% 20%, rgba(99,102,241,0.30), transparent 48%),
-                radial-gradient(circle at 82% 78%, rgba(16,185,129,0.22), transparent 45%),
-                linear-gradient(145deg, #070b14 0%, #0f172a 55%, #111827 100%);
+    background: radial-gradient(circle at 20% 20%, rgba(13,116,96,0.22), transparent 48%),
+                radial-gradient(circle at 82% 78%, rgba(209,169,78,0.16), transparent 45%),
+                linear-gradient(145deg, #0a0b0d 0%, #101216 55%, #14171c 100%);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-    color: #f8fafc;
+    color: #f4f4f6;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -129,9 +129,9 @@ function buildMobileShowcaseHtml(dashDataUri, subsDataUri) {
     width: fit-content;
     padding: 7px 14px;
     border-radius: 999px;
-    border: 1px solid rgba(129, 140, 248, 0.45);
-    background: rgba(99, 102, 241, 0.16);
-    color: #c7d2fe;
+    border: 1px solid rgba(52, 177, 153, 0.42);
+    background: rgba(13, 116, 96, 0.16);
+    color: #6fc5b3;
     font-size: 13px;
     font-weight: 700;
     letter-spacing: 0.04em;
@@ -141,8 +141,8 @@ function buildMobileShowcaseHtml(dashDataUri, subsDataUri) {
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background: #34d399;
-    box-shadow: 0 0 10px #34d399;
+    background: #34b199;
+    box-shadow: 0 0 10px #34b199;
   }
   h1 {
     font-size: 40px;
@@ -152,14 +152,14 @@ function buildMobileShowcaseHtml(dashDataUri, subsDataUri) {
     color: #ffffff;
   }
   h1 span {
-    background: linear-gradient(90deg, #818cf8, #38bdf8, #34d399);
+    background: linear-gradient(90deg, #34b199, #dfc074);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
   }
   p {
     font-size: 16px;
     line-height: 1.55;
-    color: #cbd5e1;
+    color: #a1a1aa;
   }
   .pills {
     display: flex;
@@ -170,9 +170,9 @@ function buildMobileShowcaseHtml(dashDataUri, subsDataUri) {
   .pill {
     padding: 8px 13px;
     border-radius: 12px;
-    border: 1px solid rgba(148, 163, 184, 0.24);
-    background: rgba(15, 23, 42, 0.72);
-    color: #e2e8f0;
+    border: 1px solid rgba(113, 113, 122, 0.28);
+    background: rgba(20, 23, 28, 0.85);
+    color: #e4e4e7;
     font-size: 13px;
     font-weight: 600;
   }
@@ -192,8 +192,8 @@ function buildMobileShowcaseHtml(dashDataUri, subsDataUri) {
     height: 608px;
     border-radius: 38px;
     padding: 10px;
-    background: linear-gradient(160deg, #334155 0%, #0f172a 100%);
-    border: 1px solid rgba(148, 163, 184, 0.35);
+    background: linear-gradient(160deg, #262b34 0%, #101216 100%);
+    border: 1px solid rgba(113, 113, 122, 0.35);
     box-shadow: 0 28px 65px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.06) inset;
     position: relative;
   }
@@ -202,7 +202,7 @@ function buildMobileShowcaseHtml(dashDataUri, subsDataUri) {
     height: 100%;
     border-radius: 29px;
     overflow: hidden;
-    background: #0b1120;
+    background: #0a0b0d;
   }
   .phone-screen img {
     width: 100%;

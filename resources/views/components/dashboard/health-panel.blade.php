@@ -4,9 +4,9 @@
     $healthScore = (int) ($intelligence['health_score'] ?? 100);
     $healthGrade = $intelligence['health_grade'] ?? 'Excellent';
     $healthTone = $healthScore >= 85
-        ? ['text' => 'text-emerald-600 dark:text-emerald-400', 'bar' => 'bg-emerald-500', 'badge' => 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30']
+        ? ['text' => 'text-brand-700 dark:text-brand-400', 'bar' => 'bg-brand-500', 'badge' => 'bg-brand-600/15 text-brand-700 dark:text-brand-300 border-brand-500/30']
         : ($healthScore >= 70
-            ? ['text' => 'text-indigo-600 dark:text-indigo-400', 'bar' => 'bg-indigo-500', 'badge' => 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border-indigo-500/30']
+            ? ['text' => 'text-gold-600 dark:text-gold-300', 'bar' => 'bg-gold-400', 'badge' => 'bg-gold-400/15 text-gold-700 dark:text-gold-300 border-gold-400/35']
             : ($healthScore >= 50
                 ? ['text' => 'text-amber-600 dark:text-amber-400', 'bar' => 'bg-amber-500', 'badge' => 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30']
                 : ['text' => 'text-rose-600 dark:text-rose-400', 'bar' => 'bg-rose-500', 'badge' => 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30']));
@@ -19,8 +19,8 @@
     {{-- Health Score Card --}}
     <div class="ss-card flex flex-col lg:col-span-4">
         <div class="ss-card-header">
-            <h2 class="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
-                <i class="bi bi-shield-check text-indigo-500"></i><span>Optimization Score</span>
+            <h2 class="flex items-center gap-2 text-sm font-bold text-zinc-900 dark:text-white">
+                <i class="bi bi-shield-check text-brand-600 dark:text-brand-400"></i><span>Optimization Score</span>
             </h2>
             <span class="ss-badge border {{ $healthTone['badge'] }}">{{ $healthGrade }}</span>
         </div>
@@ -47,9 +47,9 @@
                 @endif
             </div>
 
-            <div class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 text-xs font-semibold dark:border-slate-800">
-                <a href="{{ route('settings.index') }}" class="text-indigo-600 hover:text-indigo-500 dark:text-indigo-400">Configure Budget Cap</a>
-                <a href="{{ route('expenditure.index') }}" class="text-indigo-600 hover:text-indigo-500 dark:text-indigo-400">Spike Forecast <i class="bi bi-arrow-right"></i></a>
+            <div class="flex flex-wrap items-center justify-between gap-2 border-t border-[#eceae2] pt-3 text-xs font-semibold dark:border-surface-700">
+                <a href="{{ route('settings.index') }}" class="text-brand-700 hover:text-brand-600 dark:text-brand-400">Configure Budget Cap</a>
+                <a href="{{ route('expenditure.index') }}" class="text-brand-700 hover:text-brand-600 dark:text-brand-400">Spike Forecast <i class="bi bi-arrow-right"></i></a>
             </div>
         </div>
     </div>
@@ -98,7 +98,7 @@
                 </div>
             @empty
                 <div class="px-4 py-10 text-center text-xs text-slate-500 dark:text-slate-400">
-                    <i class="bi bi-stars mb-1.5 block text-2xl text-emerald-500"></i>
+                    <i class="bi bi-shield-check mb-1.5 block text-2xl text-brand-500"></i>
                     All clear — no active price hikes, budget breaches, or trial shocks right now.
                 </div>
             @endforelse

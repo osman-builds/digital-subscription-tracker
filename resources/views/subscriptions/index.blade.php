@@ -11,7 +11,7 @@
             <summary title="Export subscriptions data" class="ss-btn ss-btn-secondary w-full list-none py-2 text-xs sm:w-auto">
                 <i class="bi bi-download"></i><span>Export</span><i class="bi bi-chevron-down text-[10px]"></i>
             </summary>
-            <div class="absolute left-0 z-30 mt-1.5 w-56 max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border border-slate-200 bg-white py-1 shadow-xl sm:left-auto sm:right-0 sm:w-60 dark:border-slate-700 dark:bg-[#131a29]">
+            <div class="absolute left-0 z-30 mt-1.5 w-56 max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border border-[#e2dfd5] bg-white py-1 shadow-xl sm:left-auto sm:right-0 sm:w-60 dark:border-surface-700 dark:bg-surface-850">
                 <a href="{{ route('subscriptions.export') }}"
                    class="flex items-center gap-3 px-3.5 py-2.5 transition hover:bg-slate-50 dark:hover:bg-slate-800/70">
                     <i class="bi bi-filetype-csv text-lg text-emerald-500"></i>
@@ -162,7 +162,7 @@
         <div class="ss-card py-12 text-center text-xs text-slate-500 dark:text-slate-400">
             <i class="bi bi-inbox mb-2 block text-3xl text-slate-400"></i>
             No subscriptions found.
-            <a href="{{ route('subscriptions.create') }}" class="mt-2 block font-semibold text-indigo-600 hover:text-indigo-500">Add your first subscription</a>
+            <a href="{{ route('subscriptions.create') }}" class="mt-2 block font-semibold text-brand-700 hover:text-brand-600 dark:text-brand-400">Add your first subscription</a>
         </div>
     @endforelse
 
@@ -264,7 +264,7 @@
                         <td colspan="7" class="py-12 text-center text-xs text-slate-500 dark:text-slate-400">
                             <i class="bi bi-inbox mb-2 block text-3xl text-slate-400"></i>
                             No subscriptions found.
-                            <a href="{{ route('subscriptions.create') }}" class="mt-2 block font-semibold text-indigo-600 hover:text-indigo-500">Add your first subscription</a>
+                            <a href="{{ route('subscriptions.create') }}" class="mt-2 block font-semibold text-brand-700 hover:text-brand-600 dark:text-brand-400">Add your first subscription</a>
                         </td>
                     </tr>
                 @endforelse

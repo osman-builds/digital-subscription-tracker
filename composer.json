@@ -51,6 +51,14 @@
         "secrets:scan": [
             "node scripts/scan-secrets.mjs --all"
         ],
+        "ui:test": [
+            "Composer\\Config::disableProcessTimeout",
+            "node scripts/run-e2e.mjs"
+        ],
+        "ui:test:fast": [
+            "Composer\\Config::disableProcessTimeout",
+            "node scripts/run-e2e.mjs --project=chromium"
+        ],
         "preflight": [
             "Composer\\Config::disableProcessTimeout",
             "node scripts/scan-secrets.mjs --all",

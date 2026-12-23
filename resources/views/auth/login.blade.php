@@ -23,7 +23,7 @@
         <div class="mb-1.5 flex items-center justify-between">
             <label for="password" class="text-xs font-semibold text-slate-700">Password</label>
             @if(Route::has('password.request'))
-                <a href="{{ route('password.request') }}" class="text-xs font-medium text-indigo-600 hover:text-indigo-500">Forgot password?</a>
+                <a href="{{ route('password.request') }}" class="text-xs font-medium text-brand-700 hover:text-brand-600">Forgot password?</a>
             @endif
         </div>
         <div class="relative">
@@ -35,7 +35,7 @@
     </div>
 
     <label for="remember_me" class="flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
-        <input type="checkbox" name="remember" id="remember_me" class="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+        <input type="checkbox" name="remember" id="remember_me" class="h-4 w-4 rounded border-zinc-300 text-brand-600 focus:ring-brand-500">
         <span>Remember me</span>
     </label>
 
@@ -46,8 +46,8 @@
     </button>
 </form>
 
-<div class="mt-6 space-y-2 border-t border-slate-100 pt-5 text-center text-xs text-slate-500">
-    <p>Don't have an account? <a href="{{ route('register') }}" class="font-semibold text-indigo-600 hover:text-indigo-500">Create one</a></p>
-    <p>Just want to preview? <a href="{{ route('demo.show') }}" class="font-semibold text-indigo-600 hover:text-indigo-500">Try 10-Min Demo</a></p>
+<div class="mt-6 space-y-2 border-t border-zinc-100 pt-5 text-center text-xs text-zinc-500">
+    <p>Don't have an account? <a href="{{ route('register') }}" class="font-semibold text-brand-700 hover:text-brand-600">Create one</a></p>
+    <p>Just want to preview? <a href="{{ route('demo.show') }}" class="font-semibold text-brand-700 hover:text-brand-600">Try 10-Min Demo</a></p>
 </div>
 @endsection

@@ -31,7 +31,7 @@
                             @if($category->isSystem())
                                 <span class="ss-badge border border-slate-200 bg-slate-100 text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">Default</span>
                             @else
-                                <span class="ss-badge border border-indigo-500/30 bg-indigo-500/12 text-indigo-700 dark:text-indigo-300">Custom</span>
+                                <span class="ss-badge border border-brand-500/30 bg-brand-600/12 text-brand-700 dark:text-brand-300">Custom</span>
                             @endif
                         </div>
                         <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
@@ -60,8 +60,8 @@
                     <dialog x-show="open" x-cloak @keydown.escape.window="hide" open aria-modal="true" aria-label="Edit Category"
                             class="fixed inset-0 z-50 m-0 flex h-dvh max-h-none w-screen max-w-none items-center justify-center border-0 bg-transparent p-4">
                         <button type="button" @click="hide" data-modal-backdrop aria-label="Close modal"
-                                class="fixed inset-0 h-full w-full cursor-default border-0 bg-slate-950/70 backdrop-blur-xs"></button>
-                        <div class="relative z-10 w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl dark:border-slate-700 dark:bg-[#131a29]">
+                                class="fixed inset-0 h-full w-full cursor-default border-0 bg-black/75 backdrop-blur-xs"></button>
+                        <div class="relative z-10 w-full max-w-sm rounded-2xl border border-[#e2dfd5] bg-white p-5 shadow-2xl dark:border-surface-700 dark:bg-surface-850">
                             <div class="mb-4 flex items-center justify-between">
                                 <h3 class="text-sm font-bold text-slate-900 dark:text-white">Edit Category</h3>
                                 <button type="button" @click="hide" aria-label="Close" class="rounded-lg p-1 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
@@ -101,7 +101,7 @@
             <div class="ss-card py-12 text-center text-xs text-slate-500 sm:col-span-2 lg:col-span-3 dark:text-slate-400">
                 <i class="bi bi-tags mb-2 block text-3xl text-slate-400"></i>
                 No categories found.
-                <button type="button" @click="show" class="ml-1 font-semibold text-indigo-600 hover:text-indigo-500 cursor-pointer">Add one!</button>
+                <button type="button" @click="show" class="ml-1 cursor-pointer font-semibold text-brand-700 hover:text-brand-600 dark:text-brand-400">Add one!</button>
             </div>
         @endforelse
     </div>
@@ -110,8 +110,8 @@
     <dialog id="addCategoryModal" x-show="open" x-cloak @keydown.escape.window="hide" open aria-modal="true" aria-label="New Category"
             class="fixed inset-0 z-50 m-0 flex h-dvh max-h-none w-screen max-w-none items-center justify-center border-0 bg-transparent p-4">
         <button type="button" @click="hide" data-modal-backdrop aria-label="Close modal"
-                class="fixed inset-0 h-full w-full cursor-default border-0 bg-slate-950/70 backdrop-blur-xs"></button>
-        <div class="relative z-10 w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl dark:border-slate-700 dark:bg-[#131a29]">
+                class="fixed inset-0 h-full w-full cursor-default border-0 bg-black/75 backdrop-blur-xs"></button>
+        <div class="relative z-10 w-full max-w-sm rounded-2xl border border-[#e2dfd5] bg-white p-5 shadow-2xl dark:border-surface-700 dark:bg-surface-850">
             <div class="mb-4 flex items-center justify-between">
                 <h3 class="text-sm font-bold text-slate-900 dark:text-white">New Category</h3>
                 <button type="button" @click="hide" aria-label="Close" class="rounded-lg p-1 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
@@ -128,7 +128,7 @@
                 </div>
                 <div>
                     <label for="new_category_color" class="ss-label">Color <span class="text-rose-500">*</span></label>
-                    <input type="color" name="color" id="new_category_color" value="{{ $errors->default->any() ? old('color', '#6366f1') : '#6366f1' }}" required
+                    <input type="color" name="color" id="new_category_color" value="{{ $errors->default->any() ? old('color', '#0d7460') : '#0d7460' }}" required
                            class="h-10 w-full cursor-pointer rounded-xl border border-slate-300 bg-white p-1 dark:border-slate-700 dark:bg-slate-900">
                     @error('color')<p class="mt-1 text-xs font-medium text-rose-500">{{ $message }}</p>@enderror
                 </div>

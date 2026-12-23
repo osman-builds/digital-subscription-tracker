@@ -318,7 +318,7 @@ document.addEventListener('change', (event) => {
         } else {
             windowPane.removeAttribute('open');
             windowPane.style.display = 'none';
-            bubbleIcon.className = 'bi bi-stars ss-ai-bubble-icon';
+            bubbleIcon.className = 'bi bi-chat-square-text ss-ai-bubble-icon';
         }
     }
 

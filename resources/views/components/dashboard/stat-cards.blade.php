@@ -13,7 +13,7 @@
     <div class="ss-card flex flex-col justify-between p-4">
         <div class="mb-2 flex items-center justify-between gap-2">
             <span class="truncate text-[11px] font-bold tracking-wider text-slate-500 uppercase dark:text-slate-400">Monthly</span>
-            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-indigo-500/12 text-indigo-600 dark:text-indigo-400">
+            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-brand-600/12 text-brand-700 dark:text-brand-400">
                 <i class="bi bi-calendar-month text-sm"></i>
             </span>
         </div>

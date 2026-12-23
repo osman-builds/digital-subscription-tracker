@@ -17,38 +17,38 @@
 {{-- Modern SaaS Floating Bottom-Left Accessibility Suite (Native Semantic <details>) --}}
 <details id="a11yWidgetDetails" data-ss-dropdown class="{{ $positionClasses }}">
     <summary id="a11yWidgetBtn" aria-label="Accessibility menu" title="Accessibility options"
-             class="relative flex h-10 w-10 list-none cursor-pointer items-center justify-center rounded-full border border-slate-600/80 bg-[#131c2e]/95 text-indigo-300 shadow-lg shadow-black/50 backdrop-blur-md transition duration-200 hover:scale-105 hover:border-indigo-400 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 sm:h-12 sm:w-12">
+             class="relative flex h-10 w-10 list-none cursor-pointer items-center justify-center rounded-full border border-surface-700 bg-surface-850/95 text-gold-300 shadow-lg shadow-black/55 backdrop-blur-md transition duration-200 hover:-translate-y-0.5 hover:border-brand-400 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-300 sm:h-12 sm:w-12">
         <i class="bi bi-universal-access text-lg sm:text-xl" aria-hidden="true"></i>
-        <span id="a11yActiveDot" class="hidden absolute top-0.5 right-0.5 h-2.5 w-2.5 rounded-full border-2 border-[#131c2e] bg-amber-400 sm:h-3 sm:w-3" aria-hidden="true"></span>
+        <span id="a11yActiveDot" class="hidden absolute top-0.5 right-0.5 h-2.5 w-2.5 rounded-full border-2 border-surface-850 bg-gold-400 sm:h-3 sm:w-3" aria-hidden="true"></span>
     </summary>
 
     <section aria-label="Accessibility controls"
-             class="absolute bottom-12 left-0 w-[min(20rem,calc(100vw-1.5rem))] rounded-2xl border border-slate-600/80 bg-[#0f172a]/98 p-3.5 text-slate-100 shadow-2xl shadow-black/75 backdrop-blur-xl sm:bottom-15 sm:w-80 sm:p-4">
-        <div class="mb-3 flex items-center justify-between border-b border-slate-700/80 pb-2.5">
+             class="absolute bottom-12 left-0 w-[min(20rem,calc(100vw-1.5rem))] rounded-2xl border border-surface-700 bg-surface-900/98 p-3.5 text-zinc-100 shadow-2xl shadow-black/80 backdrop-blur-xl sm:bottom-15 sm:w-80 sm:p-4">
+        <div class="mb-3 flex items-center justify-between border-b border-surface-700 pb-2.5">
             <div class="flex items-center gap-2 text-xs font-bold tracking-wide text-white uppercase">
-                <i class="bi bi-universal-access text-base text-indigo-400" aria-hidden="true"></i>
+                <i class="bi bi-universal-access text-base text-brand-400" aria-hidden="true"></i>
                 <span>Accessibility</span>
             </div>
             <button type="button" id="a11yWidgetClose" aria-label="Close accessibility menu"
-                    class="cursor-pointer rounded-lg p-1 text-slate-400 transition hover:bg-white/10 hover:text-white">
+                    class="cursor-pointer rounded-lg p-1 text-zinc-400 transition hover:bg-white/10 hover:text-white">
                 <i class="bi bi-x-lg text-xs"></i>
             </button>
         </div>
 
         {{-- Text Size Stepper --}}
-        <div class="mb-3 flex items-center justify-between rounded-xl border border-slate-700/80 bg-slate-800/70 px-3 py-2">
+        <div class="mb-3 flex items-center justify-between rounded-xl border border-surface-700 bg-surface-850 px-3 py-2">
             <div class="flex items-center gap-2 text-xs font-semibold text-white">
-                <i class="bi bi-fonts text-base text-indigo-300" aria-hidden="true"></i>
+                <i class="bi bi-fonts text-base text-brand-400" aria-hidden="true"></i>
                 <span>Text Size</span>
             </div>
             <div class="flex items-center gap-1.5">
                 <button type="button" id="a11yFontDec" aria-label="Decrease text size"
-                        class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border border-slate-600 bg-slate-900 text-xs font-bold text-white transition hover:border-indigo-400">
+                        class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border border-surface-700 bg-surface-950 text-xs font-bold text-white transition hover:border-brand-400">
                     A-
                 </button>
-                <span id="a11yFontLabel" class="w-11 text-center text-xs font-bold tabular-nums text-indigo-200">100%</span>
+                <span id="a11yFontLabel" class="w-11 text-center text-xs font-bold tabular-nums text-gold-300">100%</span>
                 <button type="button" id="a11yFontInc" aria-label="Increase text size"
-                        class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border border-slate-600 bg-slate-900 text-xs font-bold text-white transition hover:border-indigo-400">
+                        class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border border-surface-700 bg-surface-950 text-xs font-bold text-white transition hover:border-brand-400">
                     A+
                 </button>
             </div>
@@ -57,41 +57,41 @@
         {{-- Standard WCAG Feature Grid --}}
         <div class="grid grid-cols-2 gap-2">
             <button type="button" data-a11y-toggle="highContrast" aria-pressed="false"
-                    class="a11y-tile flex cursor-pointer flex-col items-start gap-1.5 rounded-xl border border-slate-700/80 bg-slate-800/70 p-2.5 text-left transition hover:border-indigo-400/70">
-                <i class="bi bi-circle-half text-base text-indigo-300" aria-hidden="true"></i>
+                    class="a11y-tile flex cursor-pointer flex-col items-start gap-1.5 rounded-xl border border-surface-700 bg-surface-850 p-2.5 text-left transition hover:border-brand-400/70">
+                <i class="bi bi-circle-half text-base text-brand-400" aria-hidden="true"></i>
                 <span class="text-xs font-semibold text-white">High Contrast</span>
             </button>
 
             <button type="button" data-a11y-toggle="dyslexia" aria-pressed="false"
-                    class="a11y-tile flex cursor-pointer flex-col items-start gap-1.5 rounded-xl border border-slate-700/80 bg-slate-800/70 p-2.5 text-left transition hover:border-indigo-400/70">
-                <i class="bi bi-book text-base text-indigo-300" aria-hidden="true"></i>
+                    class="a11y-tile flex cursor-pointer flex-col items-start gap-1.5 rounded-xl border border-surface-700 bg-surface-850 p-2.5 text-left transition hover:border-brand-400/70">
+                <i class="bi bi-book text-base text-brand-400" aria-hidden="true"></i>
                 <span class="text-xs font-semibold text-white">Dyslexia Text</span>
             </button>
 
             <button type="button" data-a11y-toggle="highlightLinks" aria-pressed="false"
-                    class="a11y-tile flex cursor-pointer flex-col items-start gap-1.5 rounded-xl border border-slate-700/80 bg-slate-800/70 p-2.5 text-left transition hover:border-indigo-400/70">
-                <i class="bi bi-link-45deg text-base text-indigo-300" aria-hidden="true"></i>
+                    class="a11y-tile flex cursor-pointer flex-col items-start gap-1.5 rounded-xl border border-surface-700 bg-surface-850 p-2.5 text-left transition hover:border-brand-400/70">
+                <i class="bi bi-link-45deg text-base text-brand-400" aria-hidden="true"></i>
                 <span class="text-xs font-semibold text-white">Highlight Links</span>
             </button>
 
             <button type="button" data-a11y-toggle="grayscale" aria-pressed="false"
-                    class="a11y-tile flex cursor-pointer flex-col items-start gap-1.5 rounded-xl border border-slate-700/80 bg-slate-800/70 p-2.5 text-left transition hover:border-indigo-400/70">
-                <i class="bi bi-eye text-base text-indigo-300" aria-hidden="true"></i>
+                    class="a11y-tile flex cursor-pointer flex-col items-start gap-1.5 rounded-xl border border-surface-700 bg-surface-850 p-2.5 text-left transition hover:border-brand-400/70">
+                <i class="bi bi-eye text-base text-brand-400" aria-hidden="true"></i>
                 <span class="text-xs font-semibold text-white">Monochrome</span>
             </button>
 
             <button type="button" data-a11y-toggle="reduceMotion" aria-pressed="false"
-                    class="a11y-tile col-span-2 flex cursor-pointer items-center justify-between rounded-xl border border-slate-700/80 bg-slate-800/70 px-3 py-2 text-left transition hover:border-indigo-400/70">
+                    class="a11y-tile col-span-2 flex cursor-pointer items-center justify-between rounded-xl border border-surface-700 bg-surface-850 px-3 py-2 text-left transition hover:border-brand-400/70">
                 <span class="flex items-center gap-2 text-xs font-semibold text-white">
-                    <i class="bi bi-pause-circle text-base text-indigo-300" aria-hidden="true"></i>
+                    <i class="bi bi-pause-circle text-base text-brand-400" aria-hidden="true"></i>
                     <span>Pause Animations &amp; Motion</span>
                 </span>
-                <span class="a11y-state text-[11px] font-bold text-slate-400">Off</span>
+                <span class="a11y-state text-[11px] font-bold text-zinc-400">Off</span>
             </button>
         </div>
 
         <button type="button" id="a11yWidgetReset"
-                class="mt-3 w-full cursor-pointer rounded-xl border border-slate-600/80 bg-white/5 py-1.5 text-xs font-semibold text-slate-200 transition hover:bg-white/10 hover:text-white">
+                class="mt-3 w-full cursor-pointer rounded-xl border border-surface-700 bg-white/5 py-1.5 text-xs font-semibold text-zinc-200 transition hover:bg-white/10 hover:text-white">
             <i class="bi bi-arrow-counterclockwise mr-1"></i>Reset All
         </button>
     </section>
@@ -160,15 +160,15 @@
             var key = tile.getAttribute('data-a11y-toggle');
             var on = Boolean(prefs[key]);
             tile.setAttribute('aria-pressed', on ? 'true' : 'false');
-            tile.classList.toggle('border-indigo-400', on);
-            tile.classList.toggle('bg-indigo-600/25', on);
-            tile.classList.toggle('border-slate-700/80', !on);
-            tile.classList.toggle('bg-slate-800/70', !on);
+            tile.classList.toggle('border-brand-400', on);
+            tile.classList.toggle('bg-brand-600/25', on);
+            tile.classList.toggle('border-surface-700', !on);
+            tile.classList.toggle('bg-surface-850', !on);
             var stateEl = tile.querySelector('.a11y-state');
             if (stateEl) {
                 stateEl.textContent = on ? 'On' : 'Off';
-                stateEl.classList.toggle('text-emerald-300', on);
-                stateEl.classList.toggle('text-slate-400', !on);
+                stateEl.classList.toggle('text-brand-300', on);
+                stateEl.classList.toggle('text-zinc-400', !on);
             }
         });
 

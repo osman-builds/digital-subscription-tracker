@@ -23,9 +23,9 @@
     </button>
 </form>
 
-<div class="mt-5 flex items-center justify-between border-t border-slate-100 pt-4 text-xs">
-    <a href="{{ route('register') }}" class="font-semibold text-indigo-600 hover:text-indigo-500">Create Free Account</a>
-    <a href="{{ route('login') }}" class="text-slate-500 hover:text-slate-700">Sign In</a>
+<div class="mt-5 flex items-center justify-between border-t border-zinc-100 pt-4 text-xs">
+    <a href="{{ route('register') }}" class="font-semibold text-brand-700 hover:text-brand-600">Create Free Account</a>
+    <a href="{{ route('login') }}" class="text-zinc-500 hover:text-zinc-700">Sign In</a>
 </div>
 
 <x-ai-chat-bubble mode="concierge" />

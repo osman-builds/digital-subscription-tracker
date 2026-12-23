@@ -1,34 +1,34 @@
 {{-- Ephemeral In-Memory Multimodal Vision AI Receipt Image Scanner (Zero Disk / Zero DB Blob) --}}
-<div id="receiptScanner" class="ss-card mb-5 border-l-4 border-l-indigo-500 p-5">
+<div id="receiptScanner" class="ss-card mb-5 border-l-4 border-l-brand-600 p-5">
     <div class="mb-3 flex flex-wrap items-start justify-between gap-2">
         <div>
-            <h2 class="flex items-center gap-2 text-base font-bold text-slate-900 dark:text-white">
-                <i class="bi bi-file-earmark-richtext text-indigo-500"></i><span>AI Receipt Scanner (Images &amp; PDFs)</span>
+            <h2 class="flex items-center gap-2 text-base font-bold text-zinc-900 dark:text-white">
+                <i class="bi bi-file-earmark-richtext text-brand-600 dark:text-brand-400"></i><span>AI Receipt Scanner (Images &amp; PDFs)</span>
             </h2>
-            <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+            <p class="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
                 Upload a billing screenshot, receipt photo, or PDF invoice to auto-fill your subscription details and detect price changes.
             </p>
         </div>
-        <span class="ss-badge border border-emerald-500/30 bg-emerald-500/12 text-emerald-700 dark:text-emerald-300">
+        <span class="ss-badge border border-brand-500/30 bg-brand-600/12 text-brand-700 dark:text-brand-300">
             <i class="bi bi-shield-check"></i>Private
         </span>
     </div>
 
     <div class="flex flex-wrap items-center gap-2">
         <input type="file" id="receiptFileInput"
-               class="block w-full cursor-pointer rounded-xl border border-slate-300 bg-white text-xs text-slate-600 file:mr-3 file:border-0 file:bg-indigo-50 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-indigo-700 hover:file:bg-indigo-100 sm:max-w-xs dark:border-slate-700 dark:bg-[#0d1320] dark:text-slate-300 dark:file:bg-indigo-500/20 dark:file:text-indigo-300"
+               class="block w-full cursor-pointer rounded-xl border border-[#d6d2c6] bg-white text-xs text-zinc-600 file:mr-3 file:border-0 file:bg-brand-50 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-brand-700 hover:file:bg-brand-100 sm:max-w-xs dark:border-surface-700 dark:bg-surface-900 dark:text-zinc-300 dark:file:bg-brand-600/20 dark:file:text-brand-300"
                accept="image/jpeg,image/png,image/webp,application/pdf"
                aria-label="Upload subscription receipt image or PDF invoice">
         <button type="button" id="btnScanReceipt" class="ss-btn ss-btn-primary flex-1 px-3 py-2 text-xs whitespace-nowrap sm:flex-none">
-            <i class="bi bi-stars"></i><span>Scan &amp; Pre-Fill</span>
+            <i class="bi bi-file-earmark-medical"></i><span>Scan &amp; Pre-Fill</span>
         </button>
         @if(auth()->user()?->isSandbox())
             <button type="button" id="btnSandboxDemoScan" class="ss-btn ss-btn-outline-primary flex-1 px-3 py-2 text-xs whitespace-nowrap sm:flex-none">
                 <i class="bi bi-play-circle"></i><span><span class="hidden sm:inline">Try </span>Sample Receipt</span>
             </button>
         @endif
-        <span id="scannerSpinner" class="hidden items-center gap-1.5 text-xs font-medium text-indigo-600 dark:text-indigo-400">
-            <span class="h-3.5 w-3.5 animate-spin rounded-full border-2 border-indigo-500 border-t-transparent" aria-hidden="true"></span>
+        <span id="scannerSpinner" class="hidden items-center gap-1.5 text-xs font-medium text-brand-700 dark:text-brand-400">
+            <span class="h-3.5 w-3.5 animate-spin rounded-full border-2 border-brand-500 border-t-transparent" aria-hidden="true"></span>
             <span>Analyzing receipt...</span>
         </span>
     </div>
@@ -55,7 +55,7 @@
             <span id="scanConfidenceBadge" class="ss-badge bg-emerald-600 text-white">Confidence: --%</span>
         </div>
 
-        <div id="scanExtractedSummary" class="mt-2.5 flex flex-wrap gap-x-4 gap-y-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-slate-800 dark:border-slate-700 dark:bg-[#0d1320] dark:text-slate-200"></div>
+        <div id="scanExtractedSummary" class="mt-2.5 flex flex-wrap gap-x-4 gap-y-1.5 rounded-xl border border-[#e2dfd5] bg-white px-3.5 py-2.5 text-zinc-800 dark:border-surface-700 dark:bg-surface-900 dark:text-zinc-200"></div>
         <div id="scanFieldBadges" class="mt-2 flex flex-wrap gap-1.5"></div>
 
         <div class="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-emerald-500/25 pt-3">
@@ -148,8 +148,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function highlightField(el) {
         if (!el) return;
-        el.classList.add('ring-2', 'ring-indigo-500');
-        setTimeout(() => el.classList.remove('ring-2', 'ring-indigo-500'), 4000);
+        el.classList.add('ring-2', 'ring-brand-500');
+        setTimeout(() => el.classList.remove('ring-2', 'ring-brand-500'), 4000);
     }
 
     function appendSummaryItem(label, value) {

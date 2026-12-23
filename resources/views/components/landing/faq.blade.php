@@ -23,28 +23,28 @@
     ];
 @endphp
 
-<section id="faq" class="border-t border-slate-800/80 bg-[#0b0f19] py-20">
+<section id="faq" class="border-t border-surface-700/80 bg-surface-900 py-20">
     <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
         <div class="mb-10 text-center">
-            <span class="inline-flex items-center gap-1.5 rounded-full border border-indigo-400/35 bg-indigo-500/15 px-3 py-1 text-xs font-semibold text-indigo-200">
+            <span class="inline-flex items-center gap-1.5 rounded-md border border-gold-400/30 bg-gold-400/8 px-3 py-1 text-xs font-bold tracking-wider text-gold-300 uppercase">
                 <i class="bi bi-question-circle" aria-hidden="true"></i><span>Common Questions</span>
             </span>
             <h2 class="mt-4 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
                 Frequently Asked Questions
             </h2>
-            <p class="mt-2.5 text-sm text-slate-300">
+            <p class="mt-2.5 text-sm text-zinc-400">
                 Everything you need to know about tracking recurring bills, currencies, receipts, and privacy on SubShield.
             </p>
         </div>
 
         <div class="space-y-3">
             @foreach($faqs as $item)
-                <details class="group rounded-2xl border border-slate-700/70 bg-[#111827]/90 px-5 py-4 transition open:border-indigo-400/50">
+                <details class="group rounded-2xl border border-surface-700 bg-surface-850 px-5 py-4 transition open:border-brand-500/50">
                     <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold text-white sm:text-base">
                         <span>{{ $item['q'] }}</span>
-                        <i class="bi bi-chevron-down shrink-0 text-indigo-300 transition-transform duration-200 group-open:rotate-180" aria-hidden="true"></i>
+                        <i class="bi bi-chevron-down shrink-0 text-brand-400 transition-transform duration-200 group-open:rotate-180" aria-hidden="true"></i>
                     </summary>
-                    <p class="mt-3 text-sm leading-relaxed text-slate-300">
+                    <p class="mt-3 text-sm leading-relaxed text-zinc-300">
                         {{ $item['a'] }}
                     </p>
                 </details>

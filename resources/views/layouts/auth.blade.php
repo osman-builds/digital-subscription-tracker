@@ -22,7 +22,7 @@
     <meta name="twitter:card" content="summary_large_image">
     <x-pwa-head />
     <title>@yield('title', 'SubShield')</title>
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3">
     <link rel="preload" href="/vendor/bootstrap-icons/fonts/bootstrap-icons.woff2?dd67030699838ea613ee6dbda90effa6" as="font" type="font/woff2" crossorigin>
     <script nonce="{{ Vite::cspNonce() }}">
         (function () {
@@ -41,16 +41,18 @@
     </script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="flex min-h-dvh items-center justify-center bg-gradient-to-br from-slate-900 via-[#0f172a] to-[#0b0f19] px-4 py-8 text-slate-900 antialiased">
-<a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:rounded-xl focus:bg-indigo-600 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white focus:shadow-lg">
+<body class="flex min-h-dvh items-center justify-center bg-surface-950 px-4 py-8 text-zinc-900 antialiased">
+<a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:rounded-xl focus:bg-brand-600 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white focus:shadow-lg">
     Skip to main content
 </a>
 <main id="main-content" class="w-full max-w-md">
-    <div class="ss-auth-card rounded-2xl border border-white/10 bg-white p-6 shadow-2xl shadow-black/40 sm:p-8">
+    <div class="ss-auth-card overflow-hidden rounded-2xl border border-surface-700 bg-white shadow-2xl shadow-black/60">
+        <div class="h-[3px] w-full bg-gradient-to-r from-brand-600 via-brand-500 to-gold-400"></div>
+        <div class="p-6 sm:p-8">
         <div class="mb-6 text-center">
-            <img src="/favicon.svg?v=2" width="54" height="54" alt="SubShield" class="mx-auto mb-3">
-            <h1 class="text-xl font-bold tracking-tight text-slate-900">@yield('heading', 'SubShield')</h1>
-            <p class="mt-1 text-xs text-slate-500">@yield('subheading')</p>
+            <img src="/favicon.svg?v=3" width="54" height="54" alt="SubShield" class="mx-auto mb-3">
+            <h1 class="text-xl font-bold tracking-tight text-zinc-950">@yield('heading', 'SubShield')</h1>
+            <p class="mt-1 text-xs text-zinc-500">@yield('subheading')</p>
         </div>
 
         @if(session('status') && session('status') !== 'verification-link-sent')
@@ -68,6 +70,7 @@
         @endif
 
         @yield('content')
+        </div>
     </div>
 </main>
 <x-accessibility-widget />

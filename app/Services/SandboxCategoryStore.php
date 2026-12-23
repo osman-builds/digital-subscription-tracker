@@ -139,14 +139,14 @@ class SandboxCategoryStore
     public function defaultVirtualCategories(): Collection
     {
         $defaults = [
-            ['id' => 1, 'name' => 'Entertainment', 'color' => '#ef4444'],
-            ['id' => 2, 'name' => 'Productivity', 'color' => '#3b82f6'],
-            ['id' => 3, 'name' => 'Music', 'color' => '#a855f7'],
-            ['id' => 4, 'name' => 'Cloud Storage', 'color' => '#06b6d4'],
-            ['id' => 5, 'name' => 'Gaming', 'color' => '#f97316'],
-            ['id' => 6, 'name' => 'News & Reading', 'color' => '#10b981'],
-            ['id' => 7, 'name' => 'Health & Fitness', 'color' => '#ec4899'],
-            ['id' => 8, 'name' => 'Software & Dev', 'color' => '#6366f1'],
+            ['id' => 1, 'name' => 'Entertainment', 'color' => '#e05a54'],
+            ['id' => 2, 'name' => 'Productivity', 'color' => '#3b82c4'],
+            ['id' => 3, 'name' => 'Music', 'color' => '#c88a2e'],
+            ['id' => 4, 'name' => 'Cloud Storage', 'color' => '#1b9aaa'],
+            ['id' => 5, 'name' => 'Gaming', 'color' => '#df7a57'],
+            ['id' => 6, 'name' => 'News & Reading', 'color' => '#3d9970'],
+            ['id' => 7, 'name' => 'Health & Fitness', 'color' => '#d95370'],
+            ['id' => 8, 'name' => 'Software & Dev', 'color' => '#14967d'],
         ];
 
         return collect($defaults)->map(function (array $cat): Category {

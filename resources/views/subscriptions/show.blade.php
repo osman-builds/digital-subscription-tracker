@@ -47,7 +47,7 @@
             <div class="flex flex-wrap items-center gap-1.5">
                 @if($subscription->input_source && $subscription->input_source !== 'manual')
                     <span class="ss-badge border border-sky-500/30 bg-sky-500/12 text-sky-700 dark:text-sky-300">
-                        <i class="bi bi-stars"></i>{{ strtoupper(str_replace('_', ' ', $subscription->input_source)) }}
+                        <i class="bi bi-file-earmark-richtext"></i>{{ strtoupper(str_replace('_', ' ', $subscription->input_source)) }}
                     </span>
                 @endif
                 @if($subscription->is_trial)
@@ -101,7 +101,7 @@
                         : null;
                 @endphp
                 @if($safeWebsiteUrl)
-                    <a href="{{ $safeWebsiteUrl }}" target="_blank" rel="noopener noreferrer" class="mt-0.5 inline-flex items-center gap-1 text-sm font-medium text-indigo-600 hover:text-indigo-500 dark:text-indigo-400">
+                    <a href="{{ $safeWebsiteUrl }}" target="_blank" rel="noopener noreferrer" class="mt-0.5 inline-flex items-center gap-1 text-sm font-medium text-brand-700 hover:text-brand-600 dark:text-brand-400">
                         <i class="bi bi-box-arrow-up-right text-xs"></i><span>Visit site</span>
                     </a>
                 @else
@@ -134,7 +134,7 @@
     <div class="ss-card flex flex-col md:col-span-5">
         <div class="ss-card-header">
             <h2 class="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
-                <i class="bi bi-bar-chart-fill text-indigo-500"></i><span>Cost Breakdown</span>
+                <i class="bi bi-bar-chart-fill text-brand-600 dark:text-brand-400"></i><span>Cost Breakdown</span>
             </h2>
         </div>
         <div class="divide-y divide-slate-100 px-5 py-2 dark:divide-slate-800/80">
@@ -154,7 +154,7 @@
             </div>
             <div class="flex items-center justify-between py-3 text-sm">
                 <span class="font-semibold text-slate-900 dark:text-white">Yearly</span>
-                <strong class="text-indigo-600 dark:text-indigo-400">{{ $subscription->currency ?? 'MYR' }} {{ number_format($subscription->yearlyAmount(), 2) }}</strong>
+                <strong class="text-brand-700 dark:text-brand-400">{{ $subscription->currency ?? 'MYR' }} {{ number_format($subscription->yearlyAmount(), 2) }}</strong>
             </div>
         </div>
     </div>
@@ -188,7 +188,7 @@
     <div class="ss-card">
         <div class="ss-card-header">
             <h2 class="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
-                <i class="bi bi-receipt text-indigo-500"></i><span>Billing Ledger History</span>
+                <i class="bi bi-receipt text-brand-600 dark:text-brand-400"></i><span>Billing Ledger History</span>
             </h2>
         </div>
         <div class="divide-y divide-slate-100 p-5 pt-2 dark:divide-slate-800/80">

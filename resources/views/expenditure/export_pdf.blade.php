@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Expenditure Report {{ $year }} – {{ now()->format('Y-m-d') }} – SubShield</title>
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3">
     @vite(['resources/css/app.css'])
     <style>
         .pdf-table {
@@ -84,10 +84,10 @@
 <body class="bg-slate-100 text-slate-800 antialiased">
 
     {{-- Screen-only toolbar --}}
-    <div class="no-print sticky top-0 z-30 bg-slate-900 px-4 py-2.5 text-white shadow-sm">
+    <div class="no-print sticky top-0 z-30 bg-surface-950 px-4 py-2.5 text-white shadow-sm">
         <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2 text-xs font-semibold">
-                <img src="/favicon.svg?v=2" width="20" height="20" alt="SubShield" class="shrink-0">
+                <img src="/favicon.svg?v=3" width="20" height="20" alt="SubShield" class="shrink-0">
                 <span>Annual Expenditure Report ({{ $year }})</span>
                 <span class="rounded-full bg-slate-700 px-2 py-0.5 text-[10px]">A4 Landscape</span>
             </div>
@@ -113,20 +113,20 @@
         {{-- Branded Executive Header --}}
         <div class="mb-4 flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-3">
             <div class="flex items-center gap-3">
-                <img src="/favicon.svg?v=2" width="38" height="38" alt="SubShield Brand Icon" class="h-9.5 w-9.5 shrink-0">
+                <img src="/favicon.svg?v=3" width="38" height="38" alt="SubShield Brand Icon" class="h-9.5 w-9.5 shrink-0">
                 <div>
                     <div class="flex items-center gap-2">
-                        <span class="text-sm font-extrabold tracking-tight text-indigo-700">SubShield</span>
-                        <span class="text-slate-300">|</span>
-                        <h1 class="text-base font-bold tracking-tight text-slate-900">Annual Expenditure &amp; Billing Audit ({{ $year }})</h1>
+                        <span class="text-sm font-extrabold tracking-tight text-brand-700">SubShield</span>
+                        <span class="text-zinc-300">|</span>
+                        <h1 class="text-base font-bold tracking-tight text-zinc-900">Annual Expenditure &amp; Billing Audit ({{ $year }})</h1>
                     </div>
-                    <p class="text-[11px] text-slate-500">Concise monthly spend summary, category distribution, and FX-snapshotted ledger</p>
+                    <p class="text-[11px] text-zinc-500">Concise monthly spend summary, category distribution, and FX-snapshotted ledger</p>
                 </div>
             </div>
-            <div class="shrink-0 space-y-0.5 text-right text-[11px] leading-tight text-slate-600">
-                <div><span class="text-slate-400">Generated:</span> <strong class="text-slate-800">{{ now()->format('M d, Y · H:i') }}</strong></div>
-                <div><span class="text-slate-400">Account:</span> <strong class="text-slate-800">{{ $user->name }}</strong> ({{ $user->email }})</div>
-                <div><span class="text-slate-400">Base Currency:</span> <span class="inline-block rounded bg-indigo-50 px-1.5 py-0.5 text-[10px] font-bold text-indigo-700 ring-1 ring-indigo-500/25">{{ $baseCurrency }}</span></div>
+            <div class="shrink-0 space-y-0.5 text-right text-[11px] leading-tight text-zinc-600">
+                <div><span class="text-zinc-400">Generated:</span> <strong class="text-zinc-800">{{ now()->format('M d, Y · H:i') }}</strong></div>
+                <div><span class="text-zinc-400">Account:</span> <strong class="text-zinc-800">{{ $user->name }}</strong> ({{ $user->email }})</div>
+                <div><span class="text-zinc-400">Base Currency:</span> <span class="inline-block rounded bg-brand-50 px-1.5 py-0.5 text-[10px] font-bold text-brand-700 ring-1 ring-brand-600/25">{{ $baseCurrency }}</span></div>
             </div>
         </div>
 
@@ -134,7 +134,7 @@
         <div class="print-grid-4 mb-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
             <div class="rounded-lg border border-slate-200 bg-slate-50/90 px-3 py-2">
                 <div class="text-[9px] font-bold tracking-wider text-slate-500 uppercase">Yearly Total ({{ $year }})</div>
-                <div class="mt-0.5 text-base font-extrabold tabular-nums text-indigo-700">{{ $currencySymbol }} {{ number_format($yearlyTotal, 2) }}</div>
+                <div class="mt-0.5 text-base font-extrabold tabular-nums text-brand-700">{{ $currencySymbol }} {{ number_format($yearlyTotal, 2) }}</div>
             </div>
             <div class="rounded-lg border border-slate-200 bg-slate-50/90 px-3 py-2">
                 <div class="text-[9px] font-bold tracking-wider text-slate-500 uppercase">Average Monthly</div>
@@ -197,7 +197,7 @@
                     <tfoot class="bg-slate-100 font-bold">
                         <tr>
                             <td colspan="4" class="border border-slate-200 px-2 py-1 text-[10px] text-slate-800 uppercase">Full Year Total (12 Months)</td>
-                            <td class="border border-slate-200 px-2 py-1 text-right font-mono tabular-nums whitespace-nowrap text-indigo-700">{{ $currencySymbol }} {{ number_format($yearlyTotal, 2) }}</td>
+                            <td class="border border-slate-200 px-2 py-1 text-right font-mono tabular-nums whitespace-nowrap text-brand-700">{{ $currencySymbol }} {{ number_format($yearlyTotal, 2) }}</td>
                             <td class="border border-slate-200 px-1.5 py-1 text-right font-mono tabular-nums">100%</td>
                         </tr>
                     </tfoot>

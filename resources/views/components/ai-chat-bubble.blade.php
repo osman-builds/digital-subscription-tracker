@@ -27,9 +27,8 @@
 <div id="subshieldAiWidget" class="ss-ai-root ss-ai-mode-{{ $mode }}" data-endpoint="{{ $endpoint }}" data-mode="{{ $mode }}" data-csrf="{{ csrf_token() }}" data-bot-challenge="{{ $conciergeChallenge }}">
     {{-- Floating Action Bubble --}}
     <button type="button" id="ssAiToggleBtn" class="ss-ai-bubble-btn" aria-label="Open SubShield AI Chat" aria-expanded="false" aria-controls="ssAiWindow" title="{{ $title }}">
-        <div class="ss-ai-bubble-pulse"></div>
         <div class="ss-ai-bubble-inner">
-            <i class="bi bi-stars ss-ai-bubble-icon" id="ssAiBubbleIcon"></i>
+            <i class="bi bi-chat-square-text ss-ai-bubble-icon" id="ssAiBubbleIcon"></i>
             <span class="ss-ai-bubble-dot" id="ssAiBubbleDot"></span>
         </div>
     </button>
@@ -40,7 +39,7 @@
         <div class="ss-ai-header">
             <div class="flex items-center gap-2">
                 <div class="ss-ai-avatar">
-                    <img src="/favicon.svg?v=2" width="22" height="22" alt="SubShield AI">
+                    <img src="/favicon.svg?v=3" width="22" height="22" alt="SubShield AI">
                     <span class="ss-ai-status-dot"></span>
                 </div>
                 <div>
@@ -82,7 +81,7 @@
         {{-- Typing Indicator --}}
         <div class="ss-ai-typing" id="ssAiTyping" style="display: none;">
             <div class="ss-ai-typing-avatar">
-                <img src="/favicon.svg?v=2" width="16" height="16" alt="AI">
+                <img src="/favicon.svg?v=3" width="16" height="16" alt="AI">
             </div>
             <div class="ss-ai-typing-dots">
                 <span></span><span></span><span></span>
@@ -101,7 +100,7 @@
                     </button>
                 </div>
                 <div class="mt-1 flex items-center justify-between px-1">
-                    <span class="ss-ai-disclaimer"><i class="bi bi-shield-check mr-1 text-emerald-400"></i>Privacy-guaranteed &bull; Zero bank scraping</span>
+                    <span class="ss-ai-disclaimer"><i class="bi bi-shield-check mr-1 text-brand-400"></i>Privacy-guaranteed &bull; Zero bank scraping</span>
                     <span class="ss-ai-char-counter" id="ssAiCounter">0/250</span>
                 </div>
             </form>

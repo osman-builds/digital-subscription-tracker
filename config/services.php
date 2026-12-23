@@ -43,8 +43,8 @@ return [
 
     // Optional Cloudflare Turnstile CAPTCHA (enforced only when both keys are non-empty)
     'turnstile' => [
-        'site_key' => env('TURNSTILE_SITE_KEY', ''),
-        'secret_key' => env('TURNSTILE_SECRET_KEY', ''),
+        'site_key' => trim((string) env('TURNSTILE_SITE_KEY', '')),
+        'secret_key' => trim((string) env('TURNSTILE_SECRET_KEY', '')),
         'hostnames' => array_values(array_filter(array_map('trim', explode(',', (string) env('TURNSTILE_HOSTNAMES', ''))))),
     ],
 

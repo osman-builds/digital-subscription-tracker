@@ -17,18 +17,18 @@
     ];
 @endphp
 
-<div class="mb-5 rounded-2xl border border-dashed border-indigo-400/40 bg-indigo-500/5 p-4">
+<div class="mb-5 rounded-2xl border border-dashed border-brand-500/35 bg-brand-50/70 p-4 dark:bg-brand-600/8">
     <div class="mb-2.5 flex flex-wrap items-center justify-between gap-2">
-        <span class="text-xs font-bold text-indigo-600 dark:text-indigo-400">
+        <span class="text-xs font-bold text-brand-700 dark:text-brand-300">
             <i class="bi bi-magic mr-1"></i>Quick Brand Auto-Fill
         </span>
-        <span class="text-[11px] text-slate-500 dark:text-slate-400">Pick a popular service or type below — spelling typos are automatically detected</span>
+        <span class="text-[11px] text-zinc-500 dark:text-zinc-400">Pick a popular service or type below — spelling typos are automatically detected</span>
     </div>
 
     <div class="flex flex-wrap gap-1.5" id="quickPills">
         @foreach($quickBrands as [$label, $name, $url, $category, $cycle])
             <button type="button"
-                    class="quick-brand-btn inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:border-indigo-400 hover:bg-indigo-50 hover:text-indigo-700 dark:border-slate-700/80 dark:bg-slate-800/80 dark:text-slate-200 dark:hover:border-indigo-500/60 dark:hover:bg-indigo-500/15 cursor-pointer"
+                    class="quick-brand-btn inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#e2dfd5] bg-white px-2.5 py-1.5 text-xs font-medium text-zinc-700 transition hover:border-brand-500 hover:bg-brand-50 hover:text-brand-700 dark:border-surface-700 dark:bg-surface-800 dark:text-zinc-200 dark:hover:border-brand-400/60 dark:hover:bg-brand-600/15"
                     data-name="{{ $name }}" data-url="{{ $url }}" data-category="{{ $category }}" data-cycle="{{ $cycle }}">
                 <img src="https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url={{ $url }}&size=32" width="14" height="14" loading="lazy" decoding="async" alt="" class="rounded-xs">
                 <span>{{ $label }}</span>

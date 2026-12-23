@@ -22,7 +22,7 @@
         : null;
     $fallbackSrc = ($duckDuckGoUrl && $logoUrl !== $duckDuckGoUrl) ? $duckDuckGoUrl : '';
 
-    $color = $subscription->category->color ?? '#6366f1';
+    $color = $subscription->category->color ?? '#0d7460';
     $initial = strtoupper(mb_substr($name, 0, 1));
     $radiusClass = match ($rounded) {
         'rounded-2' => 'rounded-lg',

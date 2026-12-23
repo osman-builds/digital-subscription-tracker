@@ -10,23 +10,23 @@
     <div class="md:col-span-6">
         <label for="sub_website_url" class="ss-label flex items-center gap-1.5">
             <span>Service Website URL</span>
-            <span class="ss-badge bg-indigo-500/12 text-indigo-600 dark:text-indigo-400">Auto-Detects Brand</span>
+            <span class="ss-badge bg-brand-600/12 text-brand-700 dark:text-brand-300">Auto-Detects Brand</span>
         </label>
-        <div class="flex overflow-hidden rounded-xl border border-slate-300 bg-white focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-500/20 dark:border-slate-700 dark:bg-[#0d1320] @error('website_url') border-rose-500 @enderror">
-            <span class="flex items-center px-3 text-slate-400"><i class="bi bi-globe"></i></span>
+        <div class="flex overflow-hidden rounded-xl border border-[#d6d2c6] bg-white focus-within:border-brand-600 focus-within:ring-2 focus-within:ring-brand-500/20 dark:border-surface-700 dark:bg-surface-900 @error('website_url') border-rose-500 @enderror">
+            <span class="flex items-center px-3 text-zinc-400"><i class="bi bi-globe"></i></span>
             <input type="text" id="sub_website_url" name="website_url"
-                   class="w-full min-w-0 border-0 bg-transparent py-2.5 pr-2 text-base text-slate-900 placeholder:text-slate-400 focus:outline-none sm:text-sm dark:text-slate-100"
+                   class="w-full min-w-0 border-0 bg-transparent py-2.5 pr-2 text-base text-zinc-900 placeholder:text-zinc-400 focus:outline-none sm:text-sm dark:text-zinc-100"
                    value="{{ old('website_url', $subscription->website_url ?? '') }}"
                    placeholder="e.g. calm.com, strava.com, or any domain"
                    autocomplete="off">
             <button type="button" id="btnFetchIcon" title="Fetch Brand Icon" aria-label="Fetch Brand Icon"
-                    class="border-l border-slate-200 px-3 text-slate-500 transition hover:bg-slate-50 hover:text-indigo-600 dark:border-slate-700 dark:hover:bg-slate-800 cursor-pointer">
+                    class="cursor-pointer border-l border-[#e2dfd5] px-3 text-zinc-500 transition hover:bg-[#f2f0e8] hover:text-brand-700 dark:border-surface-700 dark:hover:bg-surface-800 dark:hover:text-brand-400">
                 <i class="bi bi-arrow-clockwise"></i>
             </button>
         </div>
-        <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
+        <p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
             Type any domain to resolve its icon automatically.
-            <button type="button" id="btnToggleCustomLogo" class="ml-1 font-semibold text-indigo-600 hover:text-indigo-500 dark:text-indigo-400 cursor-pointer">Custom icon URL</button>
+            <button type="button" id="btnToggleCustomLogo" class="ml-1 cursor-pointer font-semibold text-brand-700 hover:text-brand-600 dark:text-brand-400">Custom icon URL</button>
         </p>
         <div id="tldSuggestionWrapper" class="mt-1.5 hidden">
             <span class="mr-1 text-xs text-slate-500">Quick domain:</span>
@@ -38,8 +38,8 @@
     {{-- Service Name with Live Logo Preview --}}
     <div class="md:col-span-6">
         <label for="sub_name" class="ss-label">Service Name <span class="text-rose-500">*</span></label>
-        <div class="flex overflow-hidden rounded-xl border border-slate-300 bg-white focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-500/20 dark:border-slate-700 dark:bg-[#0d1320] @error('name') border-rose-500 @enderror">
-            <span class="flex w-11 shrink-0 items-center justify-center border-r border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-900">
+        <div class="flex overflow-hidden rounded-xl border border-[#d6d2c6] bg-white focus-within:border-brand-600 focus-within:ring-2 focus-within:ring-brand-500/20 dark:border-surface-700 dark:bg-surface-900 @error('name') border-rose-500 @enderror">
+            <span class="flex w-11 shrink-0 items-center justify-center border-r border-[#e2dfd5] bg-[#f6f5f1] dark:border-surface-700 dark:bg-surface-850">
                 <img id="liveLogoPreview"
                      src="{{ old('logo_url', $subscription->logo_url ?? '') ?: 'data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'24\' height=\'24\' fill=\'%2394a3b8\' viewBox=\'0 0 16 16\'><path d=\'M8 0a8 8 0 1 0 0 16A8 8 0 0 0 8 0zm0 14A6 6 0 1 1 8 2a6 6 0 0 1 0 12z\'/></svg>' }}"
                      width="26" height="26" class="rounded" alt="Icon">
@@ -92,8 +92,8 @@
     {{-- Amount --}}
     <div class="md:col-span-4">
         <label for="sub_amount" class="ss-label">Billing Amount <span class="text-rose-500">*</span></label>
-        <div class="flex overflow-hidden rounded-xl border border-slate-300 bg-white focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-500/20 dark:border-slate-700 dark:bg-[#0d1320] @error('amount') border-rose-500 @enderror">
-            <span id="amountCurrencySymbol" class="flex items-center border-r border-slate-200 bg-slate-50 px-3 text-xs font-bold text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300">$</span>
+        <div class="flex overflow-hidden rounded-xl border border-[#d6d2c6] bg-white focus-within:border-brand-600 focus-within:ring-2 focus-within:ring-brand-500/20 dark:border-surface-700 dark:bg-surface-900 @error('amount') border-rose-500 @enderror">
+            <span id="amountCurrencySymbol" class="flex items-center border-r border-[#e2dfd5] bg-[#f6f5f1] px-3 text-xs font-bold text-zinc-700 dark:border-surface-700 dark:bg-surface-850 dark:text-zinc-300">$</span>
             <input type="number" id="sub_amount" step="0.01" min="0" name="amount"
                    class="w-full min-w-0 border-0 bg-transparent px-3 py-2.5 text-base text-slate-900 placeholder:text-slate-400 focus:outline-none sm:text-sm dark:text-slate-100"
                    value="{{ old('amount', $subscription->amount ?? '') }}" placeholder="9.99" required>
@@ -158,7 +158,7 @@
     <div class="md:col-span-4">
         <div class="mb-1.5 flex items-center justify-between">
             <label for="sub_next_billing_date" class="text-xs font-semibold text-slate-700 dark:text-slate-300">Next Billing Date <span class="text-rose-500">*</span></label>
-            <button type="button" id="btnPlusMonth" class="text-xs font-semibold text-indigo-600 hover:text-indigo-500 dark:text-indigo-400 cursor-pointer">+1 Month</button>
+            <button type="button" id="btnPlusMonth" class="cursor-pointer text-xs font-semibold text-brand-700 hover:text-brand-600 dark:text-brand-400">+1 Month</button>
         </div>
         <input type="date" id="sub_next_billing_date" name="next_billing_date"
                class="ss-input @error('next_billing_date') ss-input-invalid @enderror"
@@ -258,8 +258,8 @@ document.addEventListener('DOMContentLoaded', function() {
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.className = tld === selectedTld
-                ? 'rounded-full bg-indigo-600 px-2 py-0.5 text-[11px] font-semibold text-white cursor-pointer'
-                : 'rounded-full border border-slate-300 px-2 py-0.5 text-[11px] font-medium text-slate-600 hover:border-indigo-400 dark:border-slate-700 dark:text-slate-300 cursor-pointer';
+                ? 'rounded-full bg-brand-600 px-2 py-0.5 text-[11px] font-semibold text-white cursor-pointer'
+                : 'rounded-full border border-zinc-300 px-2 py-0.5 text-[11px] font-medium text-zinc-600 hover:border-brand-400 dark:border-surface-700 dark:text-zinc-300 cursor-pointer';
             btn.textContent = tld;
             btn.addEventListener('click', function(e) {
                 e.preventDefault();

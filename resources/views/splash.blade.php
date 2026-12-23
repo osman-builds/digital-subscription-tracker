@@ -113,7 +113,7 @@
     <script type="application/ld+json" nonce="{{ Vite::cspNonce() }}">{!! json_encode($structuredData, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
     <link rel="preconnect" href="https://t2.gstatic.com" crossorigin>
     <link rel="dns-prefetch" href="https://t2.gstatic.com">
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3">
     <link rel="preload" href="/vendor/bootstrap-icons/fonts/bootstrap-icons.woff2?dd67030699838ea613ee6dbda90effa6" as="font" type="font/woff2" crossorigin>
     <script nonce="{{ Vite::cspNonce() }}">
         (function () {
@@ -147,62 +147,62 @@
         }
     </style>
 </head>
-<body x-data="splashShell" @keydown.escape.window="handleEscape" class="bg-[#0b0f19] text-slate-100 antialiased selection:bg-indigo-500/40 selection:text-white">
+<body x-data="splashShell" @keydown.escape.window="handleEscape" class="bg-surface-950 text-zinc-100 antialiased selection:bg-brand-600/40 selection:text-white">
 
 {{-- Keyboard Accessibility Skip Link --}}
-<a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-xl focus:bg-amber-300 focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-slate-950 focus:shadow-lg">
+<a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-xl focus:bg-gold-300 focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-zinc-950 focus:shadow-lg">
     Skip to main content
 </a>
 
-{{-- ── Sticky Glass Navbar ────────────────────────────────────────────── --}}
-<header class="fixed inset-x-0 top-0 z-40 border-b border-slate-700/70 bg-[#0b0f19]/95 backdrop-blur-xl">
+{{-- ── Sticky Obsidian Navbar ─────────────────────────────────────────── --}}
+<header class="fixed inset-x-0 top-0 z-40 border-b border-surface-700/80 bg-surface-950/95 backdrop-blur-xl">
     <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
-        <a href="{{ route('splash') }}" class="flex items-center gap-2.5 text-lg font-bold tracking-tight text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 rounded-lg">
-            <img src="/favicon.svg?v=2" width="32" height="32" alt="SubShield">
+        <a href="{{ route('splash') }}" class="flex items-center gap-2.5 rounded-lg text-lg font-bold tracking-tight text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-300">
+            <img src="/favicon.svg?v=3" width="32" height="32" alt="SubShield">
             <span>SubShield</span>
         </a>
 
-        <nav class="hidden items-center gap-7 text-sm font-semibold text-slate-200 lg:flex" aria-label="Primary navigation">
-            <a href="#intelligence" class="rounded-lg px-1.5 py-1 transition hover:text-white focus-visible:outline-2 focus-visible:outline-amber-300">Features &amp; AI</a>
-            <a href="#how-it-works" class="rounded-lg px-1.5 py-1 transition hover:text-white focus-visible:outline-2 focus-visible:outline-amber-300">Fast Onboarding</a>
-            <a href="#security" class="rounded-lg px-1.5 py-1 transition hover:text-white focus-visible:outline-2 focus-visible:outline-amber-300">Privacy</a>
-            <a href="{{ route('demo.show') }}" class="rounded-lg px-1.5 py-1 transition hover:text-white focus-visible:outline-2 focus-visible:outline-amber-300">Try Demo</a>
+        <nav class="hidden items-center gap-7 text-sm font-semibold text-zinc-300 lg:flex" aria-label="Primary navigation">
+            <a href="#intelligence" class="rounded-lg px-1.5 py-1 transition hover:text-white focus-visible:outline-2 focus-visible:outline-gold-300">Features &amp; AI</a>
+            <a href="#how-it-works" class="rounded-lg px-1.5 py-1 transition hover:text-white focus-visible:outline-2 focus-visible:outline-gold-300">Fast Onboarding</a>
+            <a href="#security" class="rounded-lg px-1.5 py-1 transition hover:text-white focus-visible:outline-2 focus-visible:outline-gold-300">Privacy</a>
+            <a href="{{ route('demo.show') }}" class="rounded-lg px-1.5 py-1 transition hover:text-white focus-visible:outline-2 focus-visible:outline-gold-300">Try Demo</a>
         </nav>
 
         <div class="hidden items-center gap-2.5 lg:flex">
-            <a href="{{ route('demo.show') }}" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-600/80 bg-white/8 px-3.5 py-2 text-xs font-semibold text-white transition hover:border-indigo-400/70 hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-amber-300">
-                <i class="bi bi-play-circle text-indigo-300"></i><span>Demo Sandbox</span>
+            <a href="{{ route('demo.show') }}" class="inline-flex items-center gap-1.5 rounded-xl border border-surface-700 bg-surface-850 px-3.5 py-2 text-xs font-semibold text-zinc-100 transition hover:border-brand-400/60 hover:bg-surface-800 focus-visible:outline-2 focus-visible:outline-gold-300">
+                <i class="bi bi-play-circle text-brand-400"></i><span>Demo Sandbox</span>
             </a>
-            <a href="{{ route('login') }}" class="inline-flex items-center rounded-xl px-3.5 py-2 text-xs font-semibold text-slate-100 transition hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-amber-300">
+            <a href="{{ route('login') }}" class="inline-flex items-center rounded-xl px-3.5 py-2 text-xs font-semibold text-zinc-200 transition hover:bg-white/8 hover:text-white focus-visible:outline-2 focus-visible:outline-gold-300">
                 Sign In
             </a>
-            <a href="{{ route('register') }}" class="inline-flex items-center rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-sm shadow-indigo-500/40 transition hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-amber-300">
+            <a href="{{ route('register') }}" class="inline-flex items-center rounded-xl bg-brand-600 px-4 py-2 text-xs font-semibold text-white shadow-xs shadow-black/30 transition hover:bg-brand-500 focus-visible:outline-2 focus-visible:outline-gold-300">
                 Get Started Free
             </a>
         </div>
 
         <div class="flex items-center gap-2 lg:hidden">
             <button id="splashInstallBtn" type="button"
-                    class="hidden cursor-pointer items-center gap-1.5 rounded-xl border border-indigo-400/50 bg-indigo-500/25 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-indigo-500/35">
+                    class="hidden cursor-pointer items-center gap-1.5 rounded-xl border border-brand-500/45 bg-brand-600/20 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-brand-600/35">
                 <i class="bi bi-download"></i><span>Install App</span>
             </button>
             <button type="button" @click="toggleNav" :aria-expanded="navOpen" aria-controls="splashMobileNav" aria-label="Toggle navigation"
-                    class="flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border border-slate-600/80 bg-white/8 text-white">
+                    class="flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border border-surface-700 bg-surface-850 text-white">
                 <i class="bi bi-list text-lg"></i>
             </button>
         </div>
     </div>
 
     {{-- Mobile Dropdown Nav --}}
-    <div id="splashMobileNav" x-show="navOpen" x-cloak class="border-t border-slate-700/80 bg-[#0d1322] px-4 py-4 lg:hidden">
-        <div class="flex flex-col gap-2 text-sm font-semibold text-slate-100">
-            <a href="#intelligence" @click="closeNav" class="rounded-lg px-3 py-2 hover:bg-white/10">Features &amp; AI</a>
-            <a href="#how-it-works" @click="closeNav" class="rounded-lg px-3 py-2 hover:bg-white/10">Fast Onboarding</a>
-            <a href="#security" @click="closeNav" class="rounded-lg px-3 py-2 hover:bg-white/10">Privacy</a>
-            <a href="{{ route('demo.show') }}" class="rounded-lg px-3 py-2 hover:bg-white/10">Try Demo</a>
-            <div class="mt-2 flex flex-wrap items-center justify-center gap-2.5 border-t border-slate-700/80 pt-3">
-                <a href="{{ route('login') }}" class="inline-flex items-center justify-center rounded-xl border border-slate-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-white/10">Sign In</a>
-                <a href="{{ route('register') }}" class="inline-flex items-center justify-center rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-indigo-500">Get Started Free</a>
+    <div id="splashMobileNav" x-show="navOpen" x-cloak class="border-t border-surface-700 bg-surface-900 px-4 py-4 lg:hidden">
+        <div class="flex flex-col gap-2 text-sm font-semibold text-zinc-100">
+            <a href="#intelligence" @click="closeNav" class="rounded-lg px-3 py-2 hover:bg-white/8">Features &amp; AI</a>
+            <a href="#how-it-works" @click="closeNav" class="rounded-lg px-3 py-2 hover:bg-white/8">Fast Onboarding</a>
+            <a href="#security" @click="closeNav" class="rounded-lg px-3 py-2 hover:bg-white/8">Privacy</a>
+            <a href="{{ route('demo.show') }}" class="rounded-lg px-3 py-2 hover:bg-white/8">Try Demo</a>
+            <div class="mt-2 flex flex-wrap items-center justify-center gap-2.5 border-t border-surface-700 pt-3">
+                <a href="{{ route('login') }}" class="inline-flex items-center justify-center rounded-xl border border-surface-700 px-4 py-2 text-xs font-semibold text-white transition hover:bg-white/8">Sign In</a>
+                <a href="{{ route('register') }}" class="inline-flex items-center justify-center rounded-xl bg-brand-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-brand-500">Get Started Free</a>
             </div>
         </div>
     </div>
@@ -221,13 +221,13 @@
 <dialog id="pwaInstallGuideModal" x-show="installGuideOpen" x-cloak open aria-modal="true" aria-labelledby="pwaInstallGuideLabel"
         class="fixed inset-0 z-50 m-0 flex h-dvh max-h-none w-screen max-w-none items-center justify-center border-0 bg-transparent p-4">
     <button type="button" @click="closeInstallGuide" data-modal-backdrop aria-label="Close install guide"
-            class="fixed inset-0 h-full w-full cursor-default border-0 bg-slate-950/80 backdrop-blur-xs"></button>
-    <div class="relative z-10 w-full max-w-sm rounded-2xl border border-slate-600 bg-[#111827] p-5 text-white shadow-2xl">
+            class="fixed inset-0 h-full w-full cursor-default border-0 bg-black/80 backdrop-blur-xs"></button>
+    <div class="relative z-10 w-full max-w-sm rounded-2xl border border-surface-700 bg-surface-850 p-5 text-white shadow-2xl">
         <div class="mb-3 flex items-center justify-between">
             <h2 id="pwaInstallGuideLabel" class="flex items-center gap-2 text-sm font-bold">
-                <i class="bi bi-phone text-indigo-300"></i><span>Install SubShield App</span>
+                <i class="bi bi-phone text-brand-400"></i><span>Install SubShield App</span>
             </h2>
-            <button type="button" @click="closeInstallGuide" aria-label="Close" class="cursor-pointer rounded-lg p-1 text-slate-300 hover:bg-white/10">
+            <button type="button" @click="closeInstallGuide" aria-label="Close" class="cursor-pointer rounded-lg p-1 text-zinc-400 hover:bg-white/10 hover:text-white">
                 <i class="bi bi-x-lg text-xs"></i>
             </button>
         </div>
@@ -283,12 +283,12 @@
             autoToggleBtn.innerHTML = autoCycleEnabled
                 ? '<i class="bi bi-pause-fill"></i><span>Auto FX</span>'
                 : '<i class="bi bi-play-fill"></i><span>Auto FX</span>';
-            autoToggleBtn.classList.toggle('border-emerald-400/50', autoCycleEnabled);
-            autoToggleBtn.classList.toggle('bg-emerald-500/15', autoCycleEnabled);
-            autoToggleBtn.classList.toggle('text-emerald-200', autoCycleEnabled);
-            autoToggleBtn.classList.toggle('border-slate-600', !autoCycleEnabled);
-            autoToggleBtn.classList.toggle('bg-slate-800/80', !autoCycleEnabled);
-            autoToggleBtn.classList.toggle('text-slate-300', !autoCycleEnabled);
+            autoToggleBtn.classList.toggle('border-brand-500/40', autoCycleEnabled);
+            autoToggleBtn.classList.toggle('bg-brand-600/15', autoCycleEnabled);
+            autoToggleBtn.classList.toggle('text-brand-300', autoCycleEnabled);
+            autoToggleBtn.classList.toggle('border-surface-700', !autoCycleEnabled);
+            autoToggleBtn.classList.toggle('bg-surface-800', !autoCycleEnabled);
+            autoToggleBtn.classList.toggle('text-zinc-400', !autoCycleEnabled);
         }
 
         function applyPreviewCurrency(curr, instant) {
@@ -297,12 +297,12 @@
                 var isActive = b.getAttribute('data-curr') === curr;
                 b.setAttribute('aria-pressed', isActive ? 'true' : 'false');
                 b.classList.toggle('active', isActive);
-                b.classList.toggle('bg-indigo-600', isActive);
+                b.classList.toggle('bg-brand-600', isActive);
                 b.classList.toggle('text-white', isActive);
-                b.classList.toggle('border-indigo-300', isActive);
-                b.classList.toggle('bg-slate-800/80', !isActive);
-                b.classList.toggle('text-slate-200', !isActive);
-                b.classList.toggle('border-slate-600/80', !isActive);
+                b.classList.toggle('border-brand-400/70', isActive);
+                b.classList.toggle('bg-surface-800', !isActive);
+                b.classList.toggle('text-zinc-300', !isActive);
+                b.classList.toggle('border-surface-700', !isActive);
             });
 
             var monthly = document.getElementById('stat-monthly');

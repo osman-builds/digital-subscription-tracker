@@ -10,14 +10,14 @@ class CategorySeeder extends Seeder
     public function run(): void
     {
         $categories = [
-            ['name' => 'Entertainment',  'color' => '#ef4444'],
-            ['name' => 'Productivity',   'color' => '#3b82f6'],
-            ['name' => 'Music',          'color' => '#a855f7'],
-            ['name' => 'Cloud Storage',  'color' => '#06b6d4'],
-            ['name' => 'Gaming',         'color' => '#f97316'],
-            ['name' => 'News & Reading', 'color' => '#10b981'],
-            ['name' => 'Health & Fitness', 'color' => '#ec4899'],
-            ['name' => 'Software & Dev', 'color' => '#6366f1'],
+            ['name' => 'Entertainment',    'color' => '#e05a54'],
+            ['name' => 'Productivity',     'color' => '#3b82c4'],
+            ['name' => 'Music',            'color' => '#c88a2e'],
+            ['name' => 'Cloud Storage',    'color' => '#1b9aaa'],
+            ['name' => 'Gaming',           'color' => '#df7a57'],
+            ['name' => 'News & Reading',   'color' => '#3d9970'],
+            ['name' => 'Health & Fitness', 'color' => '#d95370'],
+            ['name' => 'Software & Dev',   'color' => '#14967d'],
         ];
 
         foreach ($categories as $cat) {

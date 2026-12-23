@@ -34,7 +34,7 @@
 <div class="flex items-center justify-between border-t border-slate-100 pt-4 text-xs">
     <form method="POST" action="{{ route('verification.send') }}">
         @csrf
-        <button type="submit" class="font-semibold text-indigo-600 hover:text-indigo-500 cursor-pointer">
+        <button type="submit" class="cursor-pointer font-semibold text-brand-700 hover:text-brand-600">
             <i class="bi bi-arrow-clockwise mr-1"></i>Resend Code
         </button>
     </form>

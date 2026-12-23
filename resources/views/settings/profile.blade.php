@@ -65,7 +65,7 @@
     <div class="ss-card overflow-hidden">
         <div class="ss-card-header">
             <h2 class="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
-                <i class="bi bi-card-checklist text-indigo-500"></i><span>Account Overview</span>
+                <i class="bi bi-card-checklist text-brand-600 dark:text-brand-400"></i><span>Account Overview</span>
             </h2>
         </div>
         <div class="grid gap-3 p-5 sm:grid-cols-3">
@@ -93,7 +93,7 @@
     </div>
 
     {{-- 3. Danger Zone --}}
-    <div class="overflow-hidden rounded-2xl border border-rose-500/30 bg-white shadow-xs dark:bg-[#131a29]">
+    <div class="overflow-hidden rounded-2xl border border-rose-500/30 bg-white shadow-xs dark:bg-surface-850">
         <div class="border-b border-rose-500/20 bg-rose-500/10 px-5 py-3.5">
             <h2 class="flex items-center gap-2 text-sm font-bold text-rose-600 dark:text-rose-400">
                 <i class="bi bi-exclamation-octagon-fill"></i><span>Danger Zone</span>
@@ -125,8 +125,8 @@
     <dialog id="deleteAccountModal" x-show="open" x-cloak @keydown.escape.window="hide" open aria-modal="true" aria-labelledby="deleteAccountModalLabel"
             class="fixed inset-0 z-50 m-0 flex h-dvh max-h-none w-screen max-w-none items-center justify-center border-0 bg-transparent p-4">
         <button type="button" @click="hide" data-modal-backdrop aria-label="Close modal"
-                class="fixed inset-0 h-full w-full cursor-default border-0 bg-slate-950/75 backdrop-blur-xs"></button>
-        <div class="relative z-10 w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-700 dark:bg-[#131a29]">
+                class="fixed inset-0 h-full w-full cursor-default border-0 bg-black/75 backdrop-blur-xs"></button>
+        <div class="relative z-10 w-full max-w-md rounded-2xl border border-[#e2dfd5] bg-white p-6 shadow-2xl dark:border-surface-700 dark:bg-surface-850">
             <div class="mb-4 flex items-center justify-between">
                 <div class="flex items-center gap-2.5">
                     <span class="flex h-10 w-10 items-center justify-center rounded-full bg-rose-500/15 text-rose-600 dark:text-rose-400">

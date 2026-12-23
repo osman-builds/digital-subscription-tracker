@@ -1,68 +1,25 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
   <defs>
-    <!-- Deep Obsidian App Canvas -->
-    <linearGradient id="bgPlate" x1="8" y1="4" x2="56" y2="60" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#17203A" />
-      <stop offset="55%" stop-color="#0D1426" />
-      <stop offset="100%" stop-color="#070B14" />
+    <linearGradient id="ssShield" x1="16" y1="10" x2="48" y2="55" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#139078" />
+      <stop offset="100%" stop-color="#0A5C4C" />
     </linearGradient>
-
-    <!-- Rim Highlight -->
-    <linearGradient id="plateRim" x1="4" y1="4" x2="60" y2="60" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.7" />
-      <stop offset="50%" stop-color="#6366F1" stop-opacity="0.55" />
-      <stop offset="100%" stop-color="#10B981" stop-opacity="0.45" />
-    </linearGradient>
-
-    <!-- Inner Shield Facet -->
-    <linearGradient id="shieldShell" x1="16" y1="10" x2="48" y2="54" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#1E293B" stop-opacity="0.95" />
-      <stop offset="100%" stop-color="#0B1120" stop-opacity="0.98" />
-    </linearGradient>
-
-    <!-- Upper Interlocking S-Shield Wing (Cyan -> Electric Indigo) -->
-    <linearGradient id="arcUpper" x1="16" y1="14" x2="48" y2="38" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#38BDF8" />
-      <stop offset="55%" stop-color="#6366F1" />
-      <stop offset="100%" stop-color="#4F46E5" />
-    </linearGradient>
-
-    <!-- Lower Interlocking Recurring Wing (Emerald -> Indigo) -->
-    <linearGradient id="arcLower" x1="48" y1="50" x2="16" y2="26" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#10B981" />
-      <stop offset="48%" stop-color="#06B6D4" />
-      <stop offset="100%" stop-color="#6366F1" />
-    </linearGradient>
-
-    <!-- Subtle Ambient Core Glow -->
-    <radialGradient id="ambientCore" cx="50%" cy="46%" r="44%">
-      <stop offset="0%" stop-color="#6366F1" stop-opacity="0.34" />
-      <stop offset="100%" stop-color="#6366F1" stop-opacity="0" />
-    </radialGradient>
+    <clipPath id="ssShieldClip">
+      <path d="M32 9.5L51.5 16V31.5C51.5 43.3 43 51.6 32 55.5C21 51.6 12.5 43.3 12.5 31.5V16L32 9.5Z" />
+    </clipPath>
   </defs>
 
-  <!-- 1. Sleek Rounded Fintech Squircle Plate -->
-  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#bgPlate)" stroke="url(#plateRim)" stroke-width="1.5" />
+  <!-- Matte Obsidian Squircle Base -->
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="#0E1114" stroke="#262C35" stroke-width="1.5" />
 
-  <!-- 2. Ambient Radial Glow -->
-  <circle cx="32" cy="31" r="22" fill="url(#ambientCore)" />
+  <!-- Architectural Sovereign Emerald Shield -->
+  <path d="M32 9.5L51.5 16V31.5C51.5 43.3 43 51.6 32 55.5C21 51.6 12.5 43.3 12.5 31.5V16L32 9.5Z" fill="url(#ssShield)" />
 
-  <!-- 3. Geometric Precision Shield Crest -->
-  <path d="M32 9.5 L49.5 16.5 V30.5 C49.5 42.2 41.8 50.6 32 54.8 C22.2 50.6 14.5 42.2 14.5 30.5 V16.5 L32 9.5 Z"
-        fill="url(#shieldShell)"
-        stroke="url(#plateRim)"
-        stroke-width="1.35"
-        stroke-linejoin="round" />
+  <!-- Subtle Burnished Gold Upper Crown Bevel -->
+  <g clip-path="url(#ssShieldClip)">
+    <path d="M32 9.5L51.5 16V20.5L32 14V9.5Z" fill="#DFB864" />
+  </g>
 
-  <!-- 4. Bold Sculpted Upper 'S' Shield Ribbon (readable from 16px to 512px) -->
-  <path d="M41.5 23.2 C41.5 18.8 37.5 16.2 31.8 16.2 C25.2 16.2 21.2 19.6 21.2 24.4 C21.2 29.4 25.4 31.4 31.9 32.8 C35.5 33.6 37.6 34.4 38.4 36.2 C40.5 34.2 41.5 31.7 41.5 28.9 C39.4 27.6 36.1 26.8 32.2 26.0 C28.6 25.2 27.0 24.4 27.0 22.9 C27.0 21.2 28.9 20.1 31.8 20.1 C35.0 20.1 37.0 21.3 37.6 23.2 H41.5 Z"
-        fill="url(#arcUpper)" />
-
-  <!-- 5. Bold Sculpted Lower Recurring Ribbon (locks the shield cycle) -->
-  <path d="M22.5 40.4 C22.5 44.8 26.5 47.6 32.2 47.6 C38.8 47.6 42.8 44.2 42.8 39.2 C42.8 34.2 38.6 32.2 32.1 30.8 C28.5 30.0 26.4 29.2 25.6 27.4 C23.5 29.4 22.5 31.9 22.5 34.7 C24.6 36.0 27.9 36.8 31.8 37.6 C35.4 38.4 37.0 39.2 37.0 40.7 C37.0 42.4 35.1 43.5 32.2 43.5 C29.0 43.5 27.0 42.3 26.4 40.4 H22.5 Z"
-        fill="url(#arcLower)" />
-
-  <!-- 6. Precision Emerald Guard Spark -->
-  <circle cx="44.2" cy="18.2" r="2.3" fill="#10B981" />
-  <circle cx="44.2" cy="18.2" r="1.0" fill="#ECFDF5" />
+  <!-- Sculpted Architectural 'S' Monogram (optically centered inside shield) -->
+  <path d="M41.5 26.2C41.5 22.3 37.8 19.9 32 19.9C26.2 19.9 22.5 22.7 22.5 26.8C22.5 30.9 25.7 32.7 31.4 33.8L33.2 34.2C35.8 34.7 36.8 35.5 36.8 36.9C36.8 38.6 35.1 39.7 32.2 39.7C29 39.7 27.2 38.5 26.8 36.5H22.1C22.5 41.1 26.3 44 32.3 44C38.4 44 42 41.1 42 36.6C42 32.5 39 30.6 33.1 29.4L31.4 29.1C28.5 28.5 27.6 27.8 27.6 26.5C27.6 25 29.3 24.1 32 24.1C34.8 24.1 36.4 25.1 36.8 26.9H41.5V26.2Z" fill="#F6F5F1" />
 </svg>

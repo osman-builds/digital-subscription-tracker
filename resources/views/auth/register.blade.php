@@ -6,9 +6,9 @@
 @section('subheading', 'Create your free account')
 
 @section('content')
-<div class="mb-4 rounded-xl border border-indigo-500/20 bg-indigo-500/8 px-3 py-2 text-center text-xs text-slate-600">
+<div class="mb-4 rounded-xl border border-brand-600/20 bg-brand-50 px-3 py-2 text-center text-xs text-zinc-700">
     Want a quick preview first?
-    <a href="{{ route('demo.show') }}" class="font-semibold text-indigo-600 hover:text-indigo-500">
+    <a href="{{ route('demo.show') }}" class="font-semibold text-brand-700 hover:text-brand-600">
         <i class="bi bi-play-circle mr-0.5"></i>Try 10-Min Demo
     </a>
 </div>
@@ -64,8 +64,8 @@
     </button>
 </form>
 
-<p class="mt-6 border-t border-slate-100 pt-4 text-center text-xs text-slate-500">
+<p class="mt-6 border-t border-zinc-100 pt-4 text-center text-xs text-zinc-500">
     Already have an account?
-    <a href="{{ route('login') }}" class="font-semibold text-indigo-600 hover:text-indigo-500">Sign in</a>
+    <a href="{{ route('login') }}" class="font-semibold text-brand-700 hover:text-brand-600">Sign in</a>
 </p>
 @endsection

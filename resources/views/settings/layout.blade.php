@@ -26,16 +26,16 @@
         <nav class="ss-card grid grid-cols-2 gap-1.5 p-2 lg:grid-cols-1" aria-label="Settings sections">
             @php
                 $navItems = [
-                    ['route' => 'settings.index', 'icon' => 'bi-sliders2', 'tint' => 'bg-indigo-500/12 text-indigo-600 dark:text-indigo-400', 'short' => 'Preferences', 'full' => 'Preferences', 'sub' => 'Currency, theme, alerts'],
+                    ['route' => 'settings.index', 'icon' => 'bi-sliders2', 'tint' => 'bg-brand-600/12 text-brand-700 dark:text-brand-400', 'short' => 'Preferences', 'full' => 'Preferences', 'sub' => 'Currency, theme, alerts'],
                     ['route' => 'settings.profile', 'icon' => 'bi-person-circle', 'tint' => 'bg-sky-500/12 text-sky-600 dark:text-sky-400', 'short' => 'Profile', 'full' => 'Profile & Account', 'sub' => 'Identity & danger zone'],
-                    ['route' => 'settings.security', 'icon' => 'bi-shield-lock-fill', 'tint' => 'bg-amber-500/12 text-amber-600 dark:text-amber-400', 'short' => 'Security', 'full' => 'Security', 'sub' => 'Password & sessions'],
+                    ['route' => 'settings.security', 'icon' => 'bi-shield-lock-fill', 'tint' => 'bg-gold-400/15 text-gold-600 dark:text-gold-300', 'short' => 'Security', 'full' => 'Security', 'sub' => 'Password & sessions'],
                     ['route' => 'settings.about', 'icon' => 'bi-info-circle-fill', 'tint' => 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-400', 'short' => 'About', 'full' => 'About & Privacy', 'sub' => 'Guarantees & telemetry'],
                 ];
             @endphp
             @foreach($navItems as $item)
                 @php $isActive = request()->routeIs($item['route']); @endphp
                 <a href="{{ route($item['route']) }}" @if($isActive) aria-current="page" @endif
-                   class="flex items-center gap-2.5 rounded-xl border px-3 py-2.5 transition {{ $isActive ? 'border-indigo-500/30 bg-indigo-500/12 text-indigo-700 dark:border-indigo-400/35 dark:bg-indigo-500/18 dark:text-indigo-200' : 'border-transparent text-slate-700 hover:border-indigo-500/20 hover:bg-indigo-500/5 dark:text-slate-300 dark:hover:bg-white/5' }}">
+                   class="flex items-center gap-2.5 rounded-xl border px-3 py-2.5 transition {{ $isActive ? 'border-brand-500/35 bg-brand-600/12 text-brand-800 dark:border-brand-400/35 dark:bg-brand-600/20 dark:text-brand-200' : 'border-transparent text-zinc-700 hover:border-brand-500/20 hover:bg-brand-600/6 dark:text-zinc-300 dark:hover:bg-white/5' }}">
                     <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg {{ $item['tint'] }} lg:h-9 lg:w-9">
                         <i class="bi {{ $item['icon'] }} text-sm lg:text-base"></i>
                     </span>
@@ -51,9 +51,9 @@
         </nav>
 
         {{-- User Identity Summary --}}
-        <div class="ss-card bg-gradient-to-br from-indigo-500/5 to-sky-500/5 p-4">
+        <div class="ss-card p-4">
             <div class="flex items-center gap-3">
-                <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-base font-bold text-white shadow-xs">
+                <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-600 text-base font-bold text-white shadow-xs">
                     {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
                 </div>
                 <div class="min-w-0 flex-1">

@@ -9,7 +9,7 @@
 <div class="space-y-3 rounded-2xl border border-slate-200/80 bg-slate-50/80 p-4 dark:border-slate-800 dark:bg-slate-900/50">
     <label for="sub_is_trial" class="inline-flex items-center gap-2.5 text-sm font-semibold text-slate-800 dark:text-slate-200 cursor-pointer">
         <input type="checkbox" id="sub_is_trial" name="is_trial" value="1"
-               class="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 dark:border-slate-600 dark:bg-slate-800"
+               class="h-4 w-4 rounded border-zinc-300 text-brand-600 focus:ring-brand-500 dark:border-surface-700 dark:bg-surface-800"
                {{ $isTrial ? 'checked' : '' }}>
         <span><i class="bi bi-gift mr-1 text-amber-500"></i>Currently on a Free Trial?</span>
     </label>

@@ -15,7 +15,7 @@
             <summary title="Export expenditure data" class="ss-btn ss-btn-secondary h-9 list-none py-0 text-xs">
                 <i class="bi bi-download"></i><span>Export</span><i class="bi bi-chevron-down text-[10px]"></i>
             </summary>
-            <div class="absolute left-0 z-30 mt-1.5 w-56 max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border border-slate-200 bg-white py-1 shadow-xl sm:left-auto sm:right-0 sm:w-60 dark:border-slate-700 dark:bg-[#131a29]">
+            <div class="absolute left-0 z-30 mt-1.5 w-56 max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border border-[#e2dfd5] bg-white py-1 shadow-xl sm:left-auto sm:right-0 sm:w-60 dark:border-surface-700 dark:bg-surface-850">
                 <a href="{{ route('expenditure.export_csv', ['year' => $year]) }}"
                    class="flex items-center gap-3 px-3.5 py-2.5 transition hover:bg-slate-50 dark:hover:bg-slate-800/70">
                     <i class="bi bi-filetype-csv text-lg text-emerald-500"></i>
@@ -58,7 +58,7 @@
     <div class="ss-card p-4">
         <div class="mb-2 flex items-center justify-between gap-2">
             <span class="truncate text-[11px] font-bold tracking-wider text-slate-500 uppercase dark:text-slate-400">Yearly</span>
-            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-indigo-500/12 text-indigo-600 dark:text-indigo-400"><i class="bi bi-calendar2-range text-sm"></i></span>
+            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-brand-600/12 text-brand-700 dark:text-brand-400"><i class="bi bi-calendar2-range text-sm"></i></span>
         </div>
         <div class="truncate text-lg font-extrabold text-slate-900 sm:text-2xl dark:text-white">{{ $currencySymbol ?? 'RM' }} {{ number_format($yearlyTotal, 2) }}</div>
         <div class="mt-0.5 truncate text-xs text-slate-500 dark:text-slate-400">{{ $year }} ({{ $baseCurrency ?? 'MYR' }})</div>
@@ -96,8 +96,8 @@
 <div class="mb-5 grid gap-4 lg:grid-cols-12">
     <div class="ss-card flex flex-col lg:col-span-8">
         <div class="ss-card-header">
-            <h2 class="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
-                <i class="bi bi-bar-chart-fill text-indigo-500"></i><span>Monthly Spend — {{ $year }}</span>
+            <h2 class="flex items-center gap-2 text-sm font-bold text-zinc-900 dark:text-white">
+                <i class="bi bi-bar-chart-fill text-brand-600 dark:text-brand-400"></i><span>Monthly Spend — {{ $year }}</span>
             </h2>
         </div>
         <div class="p-5">
@@ -115,8 +115,8 @@
         </div>
         <div class="flex flex-1 items-center justify-center p-5">
             @if($categoryBreakdown->isNotEmpty())
-                <div class="relative mx-auto w-full max-w-[260px]">
-                    <canvas id="categoryChart" class="max-h-[240px]" aria-label="Yearly subscription spending by category doughnut chart"></canvas>
+                <div class="relative mx-auto h-[260px] w-full max-w-[280px]">
+                    <canvas id="categoryChart" aria-label="Yearly subscription spending by category doughnut chart"></canvas>
                 </div>
             @else
                 <p class="text-xs text-slate-400">No data</p>
@@ -128,8 +128,8 @@
 {{-- Per-Subscription Yearly Breakdown --}}
 <div class="ss-card mb-5 overflow-hidden">
     <div class="ss-card-header">
-        <h2 class="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
-            <i class="bi bi-table text-indigo-500"></i><span>Yearly Cost per Subscription</span>
+        <h2 class="flex items-center gap-2 text-sm font-bold text-zinc-900 dark:text-white">
+            <i class="bi bi-table text-brand-600 dark:text-brand-400"></i><span>Yearly Cost per Subscription</span>
         </h2>
     </div>
 
@@ -148,7 +148,7 @@
                     </div>
                 </div>
                 <div class="shrink-0 text-right">
-                    <div class="text-sm font-bold whitespace-nowrap text-indigo-600 dark:text-indigo-400">{{ $currencySymbol ?? 'RM' }} {{ number_format($sub->yearlyAmountIn($baseCurrency ?? 'MYR'), 2) }}/yr</div>
+                    <div class="text-sm font-bold whitespace-nowrap text-brand-700 dark:text-brand-400">{{ $currencySymbol ?? 'RM' }} {{ number_format($sub->yearlyAmountIn($baseCurrency ?? 'MYR'), 2) }}/yr</div>
                     <div class="text-xs whitespace-nowrap text-emerald-600 dark:text-emerald-400">{{ $currencySymbol ?? 'RM' }} {{ number_format($sub->monthlyAmountIn($baseCurrency ?? 'MYR'), 2) }}/mo</div>
                 </div>
             </div>
@@ -157,7 +157,7 @@
             <div class="flex items-center justify-between bg-slate-50 px-4 py-3.5 font-bold dark:bg-slate-900/60">
                 <span class="text-xs tracking-wider text-slate-600 uppercase dark:text-slate-300">Total</span>
                 <div class="text-right">
-                    <div class="text-sm text-indigo-600 dark:text-indigo-400">{{ $currencySymbol ?? 'RM' }} {{ number_format($yearlyTotal, 2) }}/yr</div>
+                    <div class="text-sm text-brand-700 dark:text-brand-400">{{ $currencySymbol ?? 'RM' }} {{ number_format($yearlyTotal, 2) }}/yr</div>
                     <div class="text-xs text-emerald-600 dark:text-emerald-400">{{ $currencySymbol ?? 'RM' }} {{ number_format($subscriptionYearly->sum(fn($s) => $s->monthlyAmountIn($baseCurrency ?? 'MYR')), 2) }}/mo</div>
                 </div>
             </div>
@@ -193,14 +193,14 @@
                         <td><span class="ss-badge border border-slate-200 bg-slate-100 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">{{ $sub->billingCycleLabel() }}</span></td>
                         <td class="text-slate-600 dark:text-slate-300">{{ $sub->currency }} {{ number_format($sub->amount, 2) }}</td>
                         <td class="font-semibold text-emerald-600 dark:text-emerald-400">{{ $currencySymbol ?? 'RM' }} {{ number_format($sub->monthlyAmountIn($baseCurrency ?? 'MYR'), 2) }}</td>
-                        <td class="font-bold text-indigo-600 dark:text-indigo-400">{{ $currencySymbol ?? 'RM' }} {{ number_format($sub->yearlyAmountIn($baseCurrency ?? 'MYR'), 2) }}</td>
+                        <td class="font-bold text-brand-700 dark:text-brand-400">{{ $currencySymbol ?? 'RM' }} {{ number_format($sub->yearlyAmountIn($baseCurrency ?? 'MYR'), 2) }}</td>
                     </tr>
                 @endforeach
                 @if($subscriptionYearly->isNotEmpty())
                     <tr class="bg-slate-50/90 font-bold dark:bg-slate-900/60">
                         <td colspan="5" class="text-right text-xs tracking-wider text-slate-600 uppercase dark:text-slate-300">Total</td>
                         <td class="text-emerald-600 dark:text-emerald-400">{{ $currencySymbol ?? 'RM' }} {{ number_format($subscriptionYearly->sum(fn($s) => $s->monthlyAmountIn($baseCurrency ?? 'MYR')), 2) }}</td>
-                        <td class="text-indigo-600 dark:text-indigo-400">{{ $currencySymbol ?? 'RM' }} {{ number_format($yearlyTotal, 2) }}</td>
+                        <td class="text-brand-700 dark:text-brand-400">{{ $currencySymbol ?? 'RM' }} {{ number_format($yearlyTotal, 2) }}</td>
                     </tr>
                 @endif
             </tbody>
@@ -211,7 +211,7 @@
         <div class="py-10 text-center text-xs text-slate-500 dark:text-slate-400">
             <i class="bi bi-inbox mb-2 block text-3xl text-slate-400"></i>
             No active subscriptions found.
-            <a href="{{ route('subscriptions.create') }}" class="mt-2 block font-semibold text-indigo-600 hover:text-indigo-500">Add one!</a>
+            <a href="{{ route('subscriptions.create') }}" class="mt-2 block font-semibold text-brand-700 hover:text-brand-600 dark:text-brand-400">Add one!</a>
         </div>
     @endif
 </div>
@@ -279,8 +279,8 @@
 <div class="ss-card overflow-hidden">
     <div class="ss-card-header">
         <div>
-            <h2 class="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
-                <i class="bi bi-journal-check text-indigo-500"></i><span>Billing History</span>
+            <h2 class="flex items-center gap-2 text-sm font-bold text-zinc-900 dark:text-white">
+                <i class="bi bi-journal-check text-brand-600 dark:text-brand-400"></i><span>Billing History</span>
             </h2>
             <p class="text-xs text-slate-500 dark:text-slate-400">Past charges recorded at each billing date</p>
         </div>
@@ -343,7 +343,7 @@
 <script nonce="{{ Vite::cspNonce() }}">
 document.addEventListener('DOMContentLoaded', function () {
     if (typeof Chart === 'undefined') return;
-    const palette = ['#6366f1','#ef4444','#f97316','#eab308','#22c55e','#06b6d4','#a855f7','#ec4899','#10b981','#3b82f6'];
+    const palette = ['#14967d','#d1a94e','#4d8bb8','#d97254','#2b8a6e','#7f8a99','#c88a2e','#e06377','#389890','#64748b'];
 
     function isDark() {
         return document.documentElement.getAttribute('data-bs-theme') === 'dark';
@@ -355,9 +355,9 @@ document.addEventListener('DOMContentLoaded', function () {
         const dark = isDark();
         const hc = isHighContrast();
         return {
-            text: hc ? (dark ? '#ffffff' : '#000000') : (dark ? '#94a3b8' : '#64748b'),
-            grid: dark ? 'rgba(255,255,255,.07)' : 'rgba(15,23,42,.07)',
-            border: hc ? (dark ? '#070b14' : '#ffffff') : (dark ? '#131a29' : '#ffffff'),
+            text: hc ? (dark ? '#ffffff' : '#000000') : (dark ? '#9ba1ae' : '#555b66'),
+            grid: dark ? 'rgba(255,255,255,.07)' : 'rgba(17,19,21,.07)',
+            border: hc ? (dark ? '#000000' : '#ffffff') : (dark ? '#14171c' : '#ffffff'),
         };
     }
 
@@ -376,8 +376,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 datasets: [{
                     label: 'Monthly Spend ({{ $currencySymbol ?? 'RM' }})',
                     data: @json($monthly->pluck('total')),
-                    backgroundColor: 'rgba(99,102,241,0.82)',
-                    borderColor: 'rgba(99,102,241,1)',
+                    backgroundColor: 'rgba(20,150,125,0.84)',
+                    borderColor: '#14967d',
                     borderWidth: 1,
                     borderRadius: 8,
                 }]
@@ -422,10 +422,19 @@ document.addEventListener('DOMContentLoaded', function () {
             },
             options: {
                 responsive: true,
+                maintainAspectRatio: false,
+                cutout: '62%',
                 plugins: {
                     legend: {
                         position: 'bottom',
-                        labels: { font: { size: 11 }, color: c.text, boxWidth: 14 }
+                        labels: {
+                            font: { size: 11 },
+                            color: c.text,
+                            boxWidth: 10,
+                            usePointStyle: true,
+                            pointStyle: 'circle',
+                            padding: 12,
+                        }
                     },
                     tooltip: { callbacks: { label: ctx => ' {{ $currencySymbol ?? 'RM' }} ' + ctx.parsed.toFixed(2) + '/yr' } }
                 }

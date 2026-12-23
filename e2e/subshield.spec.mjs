@@ -64,6 +64,17 @@ test.describe('SubShield Cross-Browser & Mobile PWA E2E Flows', () => {
       hasAppleIcon: !!document.querySelector('link[rel="apple-touch-icon"]'),
       hasMobileCapable: document.querySelector('meta[name="mobile-web-app-capable"]')?.getAttribute('content') === 'yes',
       horizontalOverflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+      legacySlopHits: Array.from(document.querySelectorAll('*'))
+        .map((el) => (typeof el.className === 'string' ? el.className : ''))
+        .filter((cls) => /\b(?:[a-z0-9-]+:)*(?:bg|text|border|ring|from|via|to|fill|stroke)-(?:indigo|purple|violet)-\d+|\bbi-stars\b/i.test(cls))
+        .slice(0, 5),
+      brokenFirstPartyImages: Array.from(document.querySelectorAll('img'))
+        .filter((img) => {
+          const rect = img.getBoundingClientRect();
+          const src = img.currentSrc || img.src || '';
+          return (rect.width > 0 || rect.height > 0) && src.startsWith(window.location.origin) && (!img.complete || img.naturalWidth === 0);
+        })
+        .map((img) => img.currentSrc || img.src),
     }));
 
     expect(a11yChecks.hasMain).toBe(true);
@@ -75,6 +86,8 @@ test.describe('SubShield Cross-Browser & Mobile PWA E2E Flows', () => {
     expect(a11yChecks.hasAppleIcon).toBe(true);
     expect(a11yChecks.hasMobileCapable).toBe(true);
     expect(a11yChecks.horizontalOverflow, `Unexpected horizontal overflow on / (${testInfo.project.name})`).toBe(false);
+    expect(a11yChecks.legacySlopHits, `Legacy indigo/purple/slop classes on / (${testInfo.project.name})`).toEqual([]);
+    expect(a11yChecks.brokenFirstPartyImages, `Broken first-party images on / (${testInfo.project.name})`).toEqual([]);
 
     // 3. Interactive multi-currency preview toggle updates DOM live across engines
     await page.locator('.currency-pill-btn[data-curr="USD"]').click();
@@ -434,6 +447,176 @@ test.describe('SubShield Cross-Browser & Mobile PWA E2E Flows', () => {
       // Restore original viewport for clean teardown
       await page.setViewportSize(originalViewport);
       expect(pageErrors).toEqual([]);
+    });
+
+    test('frontend UI/UX regression guard: chart hover stability, zero console/asset errors, and brand palette enforcement', async ({}, testInfo) => {
+      const consoleErrors = [];
+      const pageErrors = [];
+      const failedResponses = [];
+
+      const onConsole = (msg) => {
+        if (msg.type() === 'error') {
+          consoleErrors.push(msg.text());
+        }
+      };
+      const onPageError = (err) => pageErrors.push(err.message);
+      const onResponse = (res) => {
+        const url = res.url();
+        const isFirstParty = url.startsWith(testInfo.project.use.baseURL || 'http://127.0.0.1');
+        if (isFirstParty && res.status() >= 400) {
+          failedResponses.push(`${res.status()} ${url}`);
+        }
+      };
+
+      page.on('console', onConsole);
+      page.on('pageerror', onPageError);
+      page.on('response', onResponse);
+
+      const assertChartHoverStability = async (canvasSelector, label) => {
+        const canvas = page.locator(canvasSelector);
+        await expect(canvas).toBeVisible();
+        await canvas.scrollIntoViewIfNeeded();
+
+        // Wait for Chart.js animation/render to settle with non-trivial dimensions and painted pixels
+        await expect
+          .poll(async () => {
+            const box = await canvas.boundingBox();
+            if (!box || Math.min(box.width, box.height) < 150) return false;
+            return canvas.evaluate((el) => {
+              if (!(el instanceof HTMLCanvasElement) || el.width === 0 || el.height === 0) {
+                return false;
+              }
+              const ctx = el.getContext('2d');
+              if (!ctx) return false;
+              const data = ctx.getImageData(0, 0, el.width, el.height).data;
+              for (let i = 3; i < data.length; i += 64) {
+                if (data[i] > 0) return true;
+              }
+              return false;
+            });
+          }, { message: `${label} must render at healthy dimensions with painted pixels` })
+          .toBe(true);
+
+        const before = await canvas.boundingBox();
+        expect(before).not.toBeNull();
+
+        // Sweep pointer across multiple coordinates inside the chart to catch ResizeObserver collapse loops
+        const hoverOffsets = [
+          [0.5, 0.3],
+          [0.7, 0.5],
+          [0.5, 0.65],
+          [0.3, 0.5],
+          [0.5, 0.45],
+        ];
+        for (const [rx, ry] of hoverOffsets) {
+          await page.mouse.move(before.x + before.width * rx, before.y + before.height * ry);
+          await page.waitForTimeout(90);
+        }
+        await page.waitForTimeout(350);
+
+        const after = await canvas.boundingBox();
+        expect(after).not.toBeNull();
+        expect(after.width, `${label} collapsed horizontally on hover (${before.width} -> ${after.width})`).toBeGreaterThanOrEqual(before.width - 4);
+        expect(after.height, `${label} collapsed vertically on hover (${before.height} -> ${after.height})`).toBeGreaterThanOrEqual(before.height - 4);
+        expect(after.width).toBeGreaterThanOrEqual(150);
+        expect(after.height).toBeGreaterThanOrEqual(150);
+      };
+
+      const assertPageUiIntegrity = async (route) => {
+        await page.goto(route, { waitUntil: 'domcontentloaded' });
+        await page.waitForLoadState('networkidle').catch(() => {});
+
+        const audit = await page.evaluate(() => {
+          const bannedRgb = new Set([
+            'rgb(99, 102, 241)',
+            'rgb(79, 70, 229)',
+            'rgb(129, 140, 248)',
+            'rgb(168, 85, 247)',
+            'rgb(124, 58, 237)',
+            'rgb(147, 51, 234)',
+            'rgb(139, 92, 246)',
+          ]);
+          const bannedClassRe = /\b(?:[a-z0-9-]+:)*(?:bg|text|border|ring|from|via|to|fill|stroke)-(?:indigo|purple|violet)-\d+/i;
+          const legacyClassHits = [];
+          const legacyColorHits = [];
+          const brokenImages = [];
+          const origin = window.location.origin;
+
+          document.querySelectorAll('*').forEach((el) => {
+            const cls = typeof el.className === 'string' ? el.className : '';
+            if (cls && bannedClassRe.test(cls)) {
+              legacyClassHits.push(`${el.tagName.toLowerCase()}.${cls.slice(0, 80)}`);
+            }
+            if (cls && /\bbi-stars\b/.test(cls)) {
+              legacyClassHits.push(`bi-stars on ${el.tagName.toLowerCase()}`);
+            }
+
+            const rect = el.getBoundingClientRect();
+            if (rect.width > 0 && rect.height > 0) {
+              const style = window.getComputedStyle(el);
+              for (const prop of ['color', 'backgroundColor', 'borderTopColor']) {
+                const val = style[prop];
+                if (val && bannedRgb.has(val)) {
+                  legacyColorHits.push(`${el.tagName.toLowerCase()}[${prop}=${val}] "${(el.textContent || '').trim().slice(0, 30)}"`);
+                }
+              }
+            }
+          });
+
+          document.querySelectorAll('img').forEach((img) => {
+            const rect = img.getBoundingClientRect();
+            if (rect.width === 0 && rect.height === 0) return;
+            const src = img.currentSrc || img.src || '';
+            if (src.startsWith(origin) && (!img.complete || img.naturalWidth === 0)) {
+              brokenImages.push(src);
+            }
+          });
+
+          return {
+            horizontalOverflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+            legacyClassHits: legacyClassHits.slice(0, 10),
+            legacyColorHits: legacyColorHits.slice(0, 10),
+            brokenImages,
+          };
+        });
+
+        expect(audit.horizontalOverflow, `Horizontal overflow on ${route} (${testInfo.project.name})`).toBe(false);
+        expect(audit.legacyClassHits, `Banned purple/indigo/slop classes found on ${route}`).toEqual([]);
+        expect(audit.legacyColorHits, `Banned purple/indigo computed colors found on ${route}`).toEqual([]);
+        expect(audit.brokenImages, `Broken first-party images found on ${route}`).toEqual([]);
+      };
+
+      try {
+        // 1. Audit core authenticated pages for brand palette, broken assets, and overflow
+        for (const route of ['/dashboard', '/expenditure', '/subscriptions', '/subscriptions/create', '/categories', '/settings']) {
+          await assertPageUiIntegrity(route);
+        }
+
+        // 2. Verify Dashboard category doughnut stays rock-solid under cursor hover
+        await page.goto('/dashboard', { waitUntil: 'domcontentloaded' });
+        await assertChartHoverStability('#categoryChart', 'Dashboard Monthly by Category doughnut');
+
+        // 3. Verify Expenditure monthly bar + yearly category doughnut stay rock-solid under hover
+        await page.goto('/expenditure', { waitUntil: 'domcontentloaded' });
+        await assertChartHoverStability('#monthlyChart', 'Expenditure Monthly Spend bar chart');
+        await assertChartHoverStability('#categoryChart', 'Expenditure Yearly by Category doughnut');
+
+        // 4. Toggle dark/light theme on Expenditure and verify rebuilt doughnut stays stable on hover
+        const darkToggleSelector = isMobileProject ? '#mobileDarkToggle' : '#sidebarDarkToggle';
+        await Promise.all([
+          page.waitForResponse((res) => res.url().includes('/settings/dark-mode') && res.status() === 200),
+          page.locator(darkToggleSelector).click(),
+        ]);
+        await assertChartHoverStability('#categoryChart', 'Expenditure doughnut after theme toggle');
+      } finally {
+        page.off('console', onConsole);
+        page.off('pageerror', onPageError);
+        page.off('response', onResponse);
+      }
+
+      expect(consoleErrors, `Unexpected browser console errors (${testInfo.project.name})`).toEqual([]);
+      expect(pageErrors, `Unexpected uncaught JS errors (${testInfo.project.name})`).toEqual([]);
+      expect(failedResponses, `Unexpected failed first-party HTTP responses (${testInfo.project.name})`).toEqual([]);
     });
   });
 });

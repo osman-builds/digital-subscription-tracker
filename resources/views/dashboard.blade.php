@@ -42,20 +42,21 @@
 </div>
 
 @if($totalActive === 0)
-    <div class="mb-5 rounded-2xl border border-indigo-500/30 bg-gradient-to-br from-[#1e1b4b] to-[#0f172a] p-5 text-white shadow-sm">
-        <div class="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
+    <div class="mb-5 overflow-hidden rounded-2xl border border-surface-700 bg-surface-900 text-white shadow-sm">
+        <div class="h-[2px] w-full bg-gradient-to-r from-brand-600 via-brand-400 to-gold-400"></div>
+        <div class="flex flex-col justify-between gap-4 p-5 lg:flex-row lg:items-center">
             <div class="min-w-0">
                 <h2 class="text-base font-bold text-white">Welcome to SubShield, {{ auth()->user()->name }}!</h2>
-                <p class="mt-1 text-xs text-slate-300">Scan a receipt, add your first subscription, or set a monthly budget to get started.</p>
+                <p class="mt-1 text-xs text-zinc-400">Scan a receipt, add your first subscription, or set a monthly budget to get started.</p>
             </div>
             <div class="flex shrink-0 flex-wrap gap-2">
                 <a href="{{ route('subscriptions.create') }}#receiptScanner" class="ss-btn ss-btn-primary py-2 text-xs">
                     <i class="bi bi-file-earmark-medical"></i><span>Scan Receipt</span>
                 </a>
-                <a href="{{ route('subscriptions.create') }}" class="ss-btn border border-white/20 bg-white/10 py-2 text-xs text-white hover:bg-white/15">
+                <a href="{{ route('subscriptions.create') }}" class="ss-btn border border-surface-700 bg-surface-850 py-2 text-xs text-white hover:bg-surface-800">
                     <i class="bi bi-plus-circle"></i><span>Add Manually</span>
                 </a>
-                <a href="{{ route('settings.index') }}" class="ss-btn border border-white/20 bg-white/10 py-2 text-xs text-white hover:bg-white/15">
+                <a href="{{ route('settings.index') }}" class="ss-btn border border-surface-700 bg-surface-850 py-2 text-xs text-white hover:bg-surface-800">
                     <i class="bi bi-sliders"></i><span>Set Budget</span>
                 </a>
             </div>
@@ -81,14 +82,14 @@
     {{-- Category Doughnut --}}
     <div class="ss-card flex flex-col lg:col-span-4">
         <div class="ss-card-header">
-            <h2 class="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
-                <i class="bi bi-pie-chart text-indigo-500"></i><span>Monthly by Category</span>
+            <h2 class="flex items-center gap-2 text-sm font-bold text-zinc-900 dark:text-white">
+                <i class="bi bi-pie-chart text-brand-600 dark:text-brand-400"></i><span>Monthly by Category</span>
             </h2>
         </div>
         <div class="flex flex-1 items-center justify-center p-5">
             @if($categoryBreakdown->isNotEmpty())
-                <div class="relative mx-auto w-full max-w-[260px]">
-                    <canvas id="categoryChart" class="max-h-[230px]" aria-label="Monthly subscription spending by category doughnut chart"></canvas>
+                <div class="relative mx-auto h-[250px] w-full max-w-[280px]">
+                    <canvas id="categoryChart" aria-label="Monthly subscription spending by category doughnut chart"></canvas>
                 </div>
             @else
                 <p class="py-6 text-center text-xs text-slate-400">No data yet</p>
@@ -110,8 +111,8 @@
 <div class="ss-card overflow-hidden">
     <div class="ss-card-header">
         <div>
-            <h2 class="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
-                <i class="bi bi-list-check text-indigo-500"></i><span>Active Subscriptions</span>
+            <h2 class="flex items-center gap-2 text-sm font-bold text-zinc-900 dark:text-white">
+                <i class="bi bi-list-check text-brand-600 dark:text-brand-400"></i><span>Active Subscriptions</span>
             </h2>
             <p class="text-xs text-slate-500 dark:text-slate-400">All amounts normalised to {{ $baseCurrency ?? 'MYR' }}</p>
         </div>
@@ -181,7 +182,7 @@
                         <td>
                             <div class="flex items-center gap-2.5">
                                 <x-brand-logo :subscription="$sub" :size="30" rounded="rounded-lg" />
-                                <a href="{{ route('subscriptions.show', $sub) }}" class="font-semibold text-slate-900 hover:text-indigo-600 dark:text-white dark:hover:text-indigo-400">{{ $sub->name }}</a>
+                                <a href="{{ route('subscriptions.show', $sub) }}" class="font-semibold text-zinc-900 hover:text-brand-700 dark:text-white dark:hover:text-brand-400">{{ $sub->name }}</a>
                             </div>
                         </td>
                         <td>
@@ -224,7 +225,7 @@
 <script nonce="{{ Vite::cspNonce() }}">
 document.addEventListener('DOMContentLoaded', function() {
     if (typeof Chart === 'undefined') return;
-    const palette = ['#6366f1','#ef4444','#f97316','#eab308','#22c55e','#06b6d4','#a855f7','#ec4899','#10b981','#3b82f6'];
+    const palette = ['#14967d','#d1a94e','#4d8bb8','#d97254','#2b8a6e','#7f8a99','#c88a2e','#e06377','#389890','#64748b'];
 
     function isDark() {
         return document.documentElement.getAttribute('data-bs-theme') === 'dark';
@@ -238,8 +239,8 @@ document.addEventListener('DOMContentLoaded', function() {
         const dark = isDark();
         const hc = isHighContrast();
         return {
-            text: hc ? (dark ? '#ffffff' : '#000000') : (dark ? '#94a3b8' : '#64748b'),
-            border: hc ? (dark ? '#070b14' : '#ffffff') : (dark ? '#131a29' : '#ffffff'),
+            text: hc ? (dark ? '#ffffff' : '#000000') : (dark ? '#9ba1ae' : '#555b66'),
+            border: hc ? (dark ? '#000000' : '#ffffff') : (dark ? '#14171c' : '#ffffff'),
         };
     }
 
@@ -265,10 +266,19 @@ document.addEventListener('DOMContentLoaded', function() {
             },
             options: {
                 responsive: true,
+                maintainAspectRatio: false,
+                cutout: '62%',
                 plugins: {
                     legend: {
                         position: 'bottom',
-                        labels: { font: { size: 11 }, color: c.text, boxWidth: 14 }
+                        labels: {
+                            font: { size: 11 },
+                            color: c.text,
+                            boxWidth: 10,
+                            usePointStyle: true,
+                            pointStyle: 'circle',
+                            padding: 12,
+                        }
                     },
                     tooltip: {
                         callbacks: { label: ctx => ' {{ $currencySymbol ?? 'RM' }} ' + ctx.parsed.toFixed(2) + '/mo' }

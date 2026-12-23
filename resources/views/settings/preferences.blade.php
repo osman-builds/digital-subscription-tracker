@@ -7,7 +7,7 @@
     <div class="ss-card overflow-hidden">
         <div class="ss-card-header">
             <div class="flex items-center gap-3">
-                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-500/12 text-indigo-600 dark:text-indigo-400">
+                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-600/12 text-brand-700 dark:text-brand-400">
                     <i class="bi bi-sliders2 text-lg"></i>
                 </span>
                 <div>
@@ -40,7 +40,7 @@
                                 <input type="checkbox" role="switch" id="darkModeToggle"
                                        aria-checked="{{ $settings->dark_mode ? 'true' : 'false' }}"
                                        {{ $settings->dark_mode ? 'checked' : '' }}
-                                       class="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+                                       class="h-4 w-4 rounded border-zinc-300 text-brand-600 focus:ring-brand-500">
                                 <span id="darkModeLabel">{{ $settings->dark_mode ? 'Dark' : 'Light' }} mode</span>
                             </label>
                             <p class="mt-1.5 text-xs text-slate-500 dark:text-slate-400">Theme preference saves automatically and syncs instantly across devices.</p>
@@ -87,7 +87,7 @@
                                    aria-checked="{{ $settings->alert_7_days ? 'true' : 'false' }}"
                                    {{ $settings->alert_7_days ? 'checked' : '' }}
                                    {{ auth()->user()->isSandbox() ? 'disabled' : '' }}
-                                   class="mt-0.5 h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+                                   class="mt-0.5 h-4 w-4 rounded border-zinc-300 text-brand-600 focus:ring-brand-500">
                             <span class="text-xs">
                                 <strong class="text-slate-900 dark:text-white">7-day email reminder</strong>
                                 <span class="block text-slate-500 sm:ml-1 sm:inline dark:text-slate-400">— Send a renewal reminder email 7 days before billing</span>
@@ -99,7 +99,7 @@
                                    aria-checked="{{ $settings->alert_3_days ? 'true' : 'false' }}"
                                    {{ $settings->alert_3_days ? 'checked' : '' }}
                                    {{ auth()->user()->isSandbox() ? 'disabled' : '' }}
-                                   class="mt-0.5 h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+                                   class="mt-0.5 h-4 w-4 rounded border-zinc-300 text-brand-600 focus:ring-brand-500">
                             <span class="text-xs">
                                 <strong class="text-slate-900 dark:text-white">3-day urgent email reminder</strong>
                                 <span class="block text-slate-500 sm:ml-1 sm:inline dark:text-slate-400">— Send an urgent renewal reminder email 3 days before billing</span>

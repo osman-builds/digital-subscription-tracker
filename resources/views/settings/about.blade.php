@@ -5,14 +5,15 @@
 
     {{-- 1. Overview --}}
     <div class="ss-card overflow-hidden">
-        <div class="flex flex-wrap items-center gap-3.5 bg-gradient-to-br from-slate-800 to-[#0f172a] p-5 text-white">
-            <img src="/favicon.svg?v=2" width="52" height="52" alt="SubShield icon" class="shrink-0">
+        <div class="h-[2px] w-full bg-gradient-to-r from-brand-600 via-brand-400 to-gold-400"></div>
+        <div class="flex flex-wrap items-center gap-3.5 bg-surface-900 p-5 text-white">
+            <img src="/favicon.svg?v=3" width="52" height="52" alt="SubShield icon" class="shrink-0">
             <div>
                 <div class="flex items-center gap-2">
                     <h2 class="text-lg font-bold">{{ config('branding.name', 'SubShield') }}</h2>
-                    <span class="ss-badge border border-white/25 bg-white/10 text-white">v{{ config('branding.version', '2.0.0') }}</span>
+                    <span class="ss-badge border border-gold-400/35 bg-gold-400/10 text-gold-300">v{{ config('branding.version', '2.0.0') }}</span>
                 </div>
-                <p class="text-xs text-slate-300">Digital Subscription &amp; Renewal Manager</p>
+                <p class="text-xs text-zinc-400">Digital Subscription &amp; Renewal Manager</p>
             </div>
         </div>
         <div class="p-5">
@@ -25,14 +26,14 @@
     {{-- 2. Core Principles --}}
     <div class="ss-card overflow-hidden">
         <div class="ss-card-header">
-            <h2 class="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
-                <i class="bi bi-stars text-indigo-500"></i><span>Built for Clarity &amp; Privacy</span>
+            <h2 class="flex items-center gap-2 text-sm font-bold text-zinc-900 dark:text-white">
+                <i class="bi bi-shield-check text-brand-600 dark:text-brand-400"></i><span>Built for Clarity &amp; Privacy</span>
             </h2>
         </div>
         <div class="grid gap-3.5 p-5 md:grid-cols-2">
             @foreach([
-                ['bi-shield-check', 'bg-indigo-500/12 text-indigo-600 dark:text-indigo-400', 'No Bank Logins Required', 'Track every subscription without linking bank accounts or sharing card numbers.'],
-                ['bi-currency-exchange', 'bg-amber-500/12 text-amber-600 dark:text-amber-400', 'Automatic Multi-Currency Conversion', 'Enter bills in their original currency and view unified monthly and annual totals in your preferred currency.'],
+                ['bi-shield-check', 'bg-brand-600/12 text-brand-700 dark:text-brand-400', 'No Bank Logins Required', 'Track every subscription without linking bank accounts or sharing card numbers.'],
+                ['bi-currency-exchange', 'bg-gold-400/15 text-gold-600 dark:text-gold-300', 'Automatic Multi-Currency Conversion', 'Enter bills in their original currency and view unified monthly and annual totals in your preferred currency.'],
                 ['bi-bell', 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-400', 'Proactive Renewal Alerts', 'Get ahead of upcoming renewals, expiring free trials, and unexpected price increases.'],
                 ['bi-trash3-fill', 'bg-rose-500/12 text-rose-600 dark:text-rose-400', 'Full Control of Your Data', 'Export your records anytime or permanently delete your account and all data in one step.'],
             ] as [$icon, $tint, $title, $desc])
