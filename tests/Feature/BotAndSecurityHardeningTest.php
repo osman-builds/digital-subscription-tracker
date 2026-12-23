@@ -339,14 +339,13 @@ class BotAndSecurityHardeningTest extends TestCase
         $this->assertStringContainsString('Access temporarily restricted', (string) $jailed->getContent());
     }
 
-    public function test_robots_txt_disallows_authenticated_routes_and_allows_root(): void
+    public function test_robots_txt_disallows_all_crawlers(): void
     {
         $robots = file_get_contents(public_path('robots.txt'));
 
         $this->assertIsString($robots);
-        $this->assertStringContainsString('Allow: /', $robots);
-        $this->assertStringContainsString('Disallow: /dashboard', $robots);
-        $this->assertStringContainsString('Disallow: /subscriptions', $robots);
-        $this->assertStringContainsString('Disallow: /settings', $robots);
+        $this->assertStringContainsString('User-agent: *', $robots);
+        $this->assertStringContainsString('Disallow: /', $robots);
+        $this->assertStringNotContainsString('Allow:', $robots);
     }
 }

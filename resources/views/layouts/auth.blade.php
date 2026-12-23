@@ -7,7 +7,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="robots" content="@yield('robots', 'noindex, follow')">
+    <meta name="robots" content="@yield('robots', 'noindex, nofollow, noarchive, nosnippet')">
     <meta name="description" content="@yield('description', 'SubShield — Privacy-first digital subscription tracker across 160+ currencies.')">
     @hasSection('canonical')
         <link rel="canonical" href="@yield('canonical')">

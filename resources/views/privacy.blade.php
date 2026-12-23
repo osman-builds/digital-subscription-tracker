@@ -10,7 +10,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <x-pwa-head />
     <title>Privacy Policy — SubShield</title>
-    <meta name="robots" content="index, follow">
+    <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
     <meta name="description" content="Learn how SubShield protects your privacy: zero bank logins required, receipts are discarded after extraction, and you can export or permanently delete your account anytime.">
     <link rel="canonical" href="{{ $canonicalUrl }}">
     <meta property="og:type" content="website">

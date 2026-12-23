@@ -34,36 +34,20 @@ Route::get('/pwa-sw', function () {
 
 Route::view('/offline', 'offline')->name('pwa.offline');
 
-// ── Public SEO: Stateless XML Sitemap & Consumer Privacy Policy ───────────
+// ── De-indexed: Permanently remove XML sitemaps so search engines purge cached entries ──
 Route::get('/sitemap.xml', function () {
-    $baseUrl = rtrim((string) config('app.url', 'https://mysubshield.me'), '/');
-    $lastmod = now()->toDateString();
-    $urls = [
-        ['loc' => $baseUrl.'/', 'changefreq' => 'weekly', 'priority' => '1.0'],
-        ['loc' => $baseUrl.'/demo', 'changefreq' => 'monthly', 'priority' => '0.8'],
-        ['loc' => $baseUrl.'/privacy', 'changefreq' => 'monthly', 'priority' => '0.7'],
-    ];
-
-    $entries = array_map(
-        static fn (array $item): string => '  <url>'."\n"
-            .'    <loc>'.e($item['loc']).'</loc>'."\n"
-            .'    <lastmod>'.$lastmod.'</lastmod>'."\n"
-            .'    <changefreq>'.$item['changefreq'].'</changefreq>'."\n"
-            .'    <priority>'.$item['priority'].'</priority>'."\n"
-            .'  </url>',
-        $urls
-    );
-
-    $xml = '<?xml version="1.0" encoding="UTF-8"?>'."\n"
-        .'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'."\n"
-        .implode("\n", $entries)."\n"
-        .'</urlset>'."\n";
-
-    return response($xml, 200, [
-        'Content-Type' => 'application/xml; charset=utf-8',
-        'Cache-Control' => 'public, max-age=3600',
+    return response('Gone', 410, [
+        'Content-Type' => 'text/plain; charset=utf-8',
+        'X-Robots-Tag' => 'noindex, nofollow, noarchive, nosnippet, noimageindex',
     ]);
 })->withoutMiddleware('web')->name('seo.sitemap');
+
+Route::get('/sitemap_index.xml', function () {
+    return response('Gone', 410, [
+        'Content-Type' => 'text/plain; charset=utf-8',
+        'X-Robots-Tag' => 'noindex, nofollow, noarchive, nosnippet, noimageindex',
+    ]);
+})->withoutMiddleware('web');
 
 Route::get('/privacy', function () {
     return response()

@@ -1,21 +1,2 @@
 User-agent: *
-Allow: /
-Allow: /demo
-Allow: /privacy
-Disallow: /api/
-Disallow: /up
-Disallow: /pwa-sw
-Disallow: /dashboard
-Disallow: /subscriptions
-Disallow: /categories
-Disallow: /expenditure
-Disallow: /settings
-Disallow: /login
-Disallow: /register
-Disallow: /forgot-password
-Disallow: /reset-password
-Disallow: /verify-email
-Disallow: /confirm-password
-Disallow: /demo/start
-
-Sitemap: https://mysubshield.me/sitemap.xml
+Disallow: /

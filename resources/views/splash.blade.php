@@ -2,90 +2,6 @@
     $canonicalBase = rtrim((string) config('app.url', 'https://mysubshield.me'), '/');
     $canonicalUrl = $canonicalBase.'/';
     $ogBannerUrl = $canonicalBase.'/icons/og-banner.png';
-    $structuredData = [
-        '@context' => 'https://schema.org',
-        '@graph' => [
-            [
-                '@type' => 'WebSite',
-                'name' => 'SubShield',
-                'alternateName' => 'SubShield Subscription Tracker',
-                'url' => $canonicalUrl,
-            ],
-            [
-                '@type' => 'Organization',
-                'name' => 'SubShield',
-                'url' => $canonicalUrl,
-                'logo' => $canonicalBase.'/icons/icon-512.png',
-            ],
-            [
-                '@type' => 'SoftwareApplication',
-                'name' => 'SubShield',
-                'applicationCategory' => 'FinanceApplication',
-                'operatingSystem' => 'Web, iOS, Android',
-                'url' => $canonicalUrl,
-                'image' => $ogBannerUrl,
-                'description' => 'Privacy-first digital subscription tracker across 160+ currencies with AI receipt and PDF scanning, price-hike alerts, renewal forecasting, and an installable mobile PWA — without linking a bank account.',
-                'offers' => [
-                    '@type' => 'Offer',
-                    'price' => '0',
-                    'priceCurrency' => 'USD',
-                ],
-                'featureList' => [
-                    'Track recurring subscriptions with zero bank logins',
-                    'Normalize spending across 160+ currencies automatically',
-                    'AI receipt screenshot and PDF invoice auto-fill',
-                    'Stealth price-hike and free-trial expiration alerts',
-                    '12-month renewal spike forecast and CSV/PDF exports',
-                    'Installable mobile PWA for iOS and Android',
-                ],
-            ],
-            [
-                '@type' => 'FAQPage',
-                'mainEntity' => [
-                    [
-                        '@type' => 'Question',
-                        'name' => 'Can I track my subscriptions without linking a bank account?',
-                        'acceptedAnswer' => [
-                            '@type' => 'Answer',
-                            'text' => 'Yes. SubShield is built with zero bank logins and zero card scraping. You add subscriptions manually, pick from popular services, or upload a billing receipt or PDF invoice to pre-fill details in seconds.',
-                        ],
-                    ],
-                    [
-                        '@type' => 'Question',
-                        'name' => 'Are my uploaded receipt screenshots or PDF invoices stored?',
-                        'acceptedAnswer' => [
-                            '@type' => 'Answer',
-                            'text' => 'No. Uploaded receipt images and PDF invoices are analyzed transiently to extract the service name, amount, billing cycle, and renewal date, then immediately discarded. Nothing is added to your account until you review and confirm.',
-                        ],
-                    ],
-                    [
-                        '@type' => 'Question',
-                        'name' => 'Does SubShield support multiple currencies?',
-                        'acceptedAnswer' => [
-                            '@type' => 'Answer',
-                            'text' => 'Yes. You can record each subscription in its original billing currency across 160+ world currencies (such as USD, EUR, GBP, AUD, SGD, and MYR) and automatically see unified monthly and annual totals in your preferred display currency.',
-                        ],
-                    ],
-                    [
-                        '@type' => 'Question',
-                        'name' => 'Can I install SubShield as a mobile app on iPhone or Android?',
-                        'acceptedAnswer' => [
-                            '@type' => 'Answer',
-                            'text' => 'Yes. SubShield is an installable Progressive Web App (PWA) with a dedicated mobile interface, 5-tab bottom navigation, and dark/light themes that you can add directly to your iOS or Android home screen from Safari or Chrome.',
-                        ],
-                    ],
-                    [
-                        '@type' => 'Question',
-                        'name' => 'Can I try SubShield for free before creating an account?',
-                        'acceptedAnswer' => [
-                            '@type' => 'Answer',
-                            'text' => 'Yes. Launch the instant 10-minute Demo Sandbox with pre-loaded sample subscriptions, expenditure forecasts, and AI tools—no sign-up or email required. Temporary demo edits clear automatically when you exit.',
-                        ],
-                    ],
-                ],
-            ],
-        ],
-    ];
 @endphp
 <!DOCTYPE html>
 <html lang="en" class="dark" data-bs-theme="dark">
@@ -94,7 +10,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <x-pwa-head />
     <title>SubShield — Privacy-First Subscription Tracker &amp; Renewal Alerts</title>
-    <meta name="robots" content="index, follow">
+    <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
     <meta name="description" content="Track recurring subscriptions across 160+ currencies, scan receipts and PDFs, and catch silent price hikes and trial renewals — with zero bank logins required.">
     <link rel="canonical" href="{{ $canonicalUrl }}">
     <meta property="og:type" content="website">
@@ -110,7 +26,6 @@
     <meta name="twitter:title" content="SubShield — Track Subscriptions Without Linking Your Bank">
     <meta name="twitter:description" content="Track recurring bills across 160+ currencies, scan receipts and PDFs, and catch silent price hikes — zero bank logins required.">
     <meta name="twitter:image" content="{{ $ogBannerUrl }}">
-    <script type="application/ld+json" nonce="{{ Vite::cspNonce() }}">{!! json_encode($structuredData, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
     <link rel="preconnect" href="https://t2.gstatic.com" crossorigin>
     <link rel="dns-prefetch" href="https://t2.gstatic.com">
     <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3">
