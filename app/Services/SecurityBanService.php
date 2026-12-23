@@ -82,10 +82,8 @@ class SecurityBanService
     {
         $ip = trim((string) $request->ip());
         $deviceId = SignedDeviceCookie::resolve($request);
-        $ipKey = $ip !== '' ? self::CACHE_PREFIX.SecurityBan::TYPE_IP.':'.$this->tracker->hashIdentifier(SecurityBan::TYPE_IP, $ip) : null;
-        $deviceKey = ($deviceId !== null && trim($deviceId) !== '')
-            ? self::CACHE_PREFIX.SecurityBan::TYPE_DEVICE.':'.$this->tracker->hashIdentifier(SecurityBan::TYPE_DEVICE, $deviceId)
-            : null;
+        $ipKey = $this->banCacheKey(SecurityBan::TYPE_IP, $ip);
+        $deviceKey = $this->banCacheKey(SecurityBan::TYPE_DEVICE, $deviceId);
 
         // Single batched cache lookup avoids 3-5 per-request DB round trips on clean traffic
         $cached = Cache::many(array_values(array_filter([self::ACTIVE_ANY_KEY, $ipKey, $deviceKey])));
@@ -98,17 +96,39 @@ class SecurityBanService
         }
 
         $banType = null;
-        if (is_bool($ipCached) ? $ipCached : $this->isIpBanned($ip)) {
+        if ($this->isCachedOrFreshBan($ipCached, fn (): bool => $this->isIpBanned($ip))) {
+            $this->crossBanDeviceForBannedIp($deviceId, $deviceCached, $ip);
             $banType = SecurityBan::TYPE_IP;
-            if ($deviceId !== null && ! (is_bool($deviceCached) ? $deviceCached : $this->isDeviceBanned($deviceId))) {
-                $this->banDevice($deviceId, 'Device linked to permanently banned IP', $ip);
-            }
-        } elseif (is_bool($deviceCached) ? $deviceCached : $this->isDeviceBanned($deviceId)) {
-            $banType = SecurityBan::TYPE_DEVICE;
+        } elseif ($this->isCachedOrFreshBan($deviceCached, fn (): bool => $this->isDeviceBanned($deviceId))) {
             $this->banIp($ip, 'IP rotation from permanently banned device', null, self::ROTATED_IP_COOLDOWN_SECONDS);
+            $banType = SecurityBan::TYPE_DEVICE;
         }
 
         return $banType;
+    }
+
+    private function banCacheKey(string $type, ?string $identifier): ?string
+    {
+        if ($identifier === null || trim($identifier) === '') {
+            return null;
+        }
+
+        return self::CACHE_PREFIX.$type.':'.$this->tracker->hashIdentifier($type, $identifier);
+    }
+
+    /**
+     * @param  callable(): bool  $liveCheck
+     */
+    private function isCachedOrFreshBan(mixed $cached, callable $liveCheck): bool
+    {
+        return is_bool($cached) ? $cached : $liveCheck();
+    }
+
+    private function crossBanDeviceForBannedIp(?string $deviceId, mixed $deviceCached, string $ip): void
+    {
+        if ($deviceId !== null && ! $this->isCachedOrFreshBan($deviceCached, fn (): bool => $this->isDeviceBanned($deviceId))) {
+            $this->banDevice($deviceId, 'Device linked to permanently banned IP', $ip);
+        }
     }
 
     /**

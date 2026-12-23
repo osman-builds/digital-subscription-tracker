@@ -189,7 +189,20 @@ class FxRateService
             'AUD' => 'A$',
             'CAD' => 'C$',
             'JPY', 'CNY' => '¥',
+            'HKD' => 'HK$',
             'INR' => '₹',
+            'KRW' => '₩',
+            'TWD' => 'NT$',
+            'IDR' => 'Rp',
+            'PHP' => '₱',
+            'VND' => '₫',
+            'TRY' => '₺',
+            'BRL' => 'R$',
+            'MXN' => 'MX$',
+            'PLN' => 'zł',
+            'NGN' => '₦',
+            'PKR' => '₨',
+            'BDT' => '৳',
             'KES' => 'KSh',
             'CHF' => 'CHF',
             'NZD' => 'NZ$',
@@ -348,29 +361,51 @@ class FxRateService
     }
 
     /**
-     * Hardcoded approximate MYR rates (Oct 2026 estimates) used when API is unavailable.
+     * Hardcoded approximate MYR rates (Oct 2026 estimates) covering all 39 CurrencyCatalog codes
+     * when upstream FX API is unavailable or restricted in sandbox mode.
      */
     private function fallbackRates(): array
     {
         return [
+            'MYR' => 1.00,
             'USD' => 4.47,
             'EUR' => 4.85,
             'GBP' => 5.70,
             'SGD' => 3.32,
             'AUD' => 2.90,
+            'CAD' => 3.25,
+            'CHF' => 5.05,
+            'NZD' => 2.66,
             'JPY' => 0.030,
             'CNY' => 0.62,
             'HKD' => 0.57,
             'INR' => 0.054,
-            'CAD' => 3.25,
-            'CHF' => 5.05,
             'KRW' => 0.0033,
             'TWD' => 0.14,
             'THB' => 0.13,
             'IDR' => 0.00028,
             'PHP' => 0.077,
+            'SAR' => 1.19,
+            'AED' => 1.22,
+            'QAR' => 1.23,
+            'KWD' => 14.55,
+            'EGP' => 0.092,
+            'ZAR' => 0.25,
+            'NGN' => 0.0028,
             'KES' => 0.035,
-            'MYR' => 1.00,
+            'SEK' => 0.42,
+            'NOK' => 0.41,
+            'DKK' => 0.65,
+            'TRY' => 0.13,
+            'BRL' => 0.78,
+            'MXN' => 0.22,
+            'PKR' => 0.016,
+            'BDT' => 0.037,
+            'VND' => 0.00018,
+            'PLN' => 1.12,
+            'CLP' => 0.0047,
+            'COP' => 0.00105,
+            'ARS' => 0.0045,
         ];
     }
 }

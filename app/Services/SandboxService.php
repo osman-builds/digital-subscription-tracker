@@ -128,7 +128,8 @@ class SandboxService
 
         $sampleSubs = $this->sampleFactory->buildSubscriptions($userId);
         $samplePriceHistories = $this->sampleFactory->buildPriceHistories($sampleSubs);
-        $sampleBillingEvents = $this->sampleFactory->buildBillingEvents($sampleSubs, $userId);
+        $activeBaseCurrency = strtoupper((string) session(self::KEY_BASE_CURRENCY, self::DEFAULT_CURRENCY));
+        $sampleBillingEvents = $this->sampleFactory->buildBillingEvents($sampleSubs, $userId, $activeBaseCurrency);
 
         session([
             self::KEY_SUBSCRIPTIONS => $sampleSubs,
@@ -266,9 +267,10 @@ class SandboxService
     public function getBillingEvents(int $userId, ?int $subscriptionId = null, ?Collection $subscriptions = null): Collection
     {
         $this->ensureInitialized($userId);
+        $activeBaseCurrency = strtoupper((string) session(self::KEY_BASE_CURRENCY, self::DEFAULT_CURRENCY));
         $raw = (bool) session(self::KEY_MATERIALIZED, false)
             ? (array) session(self::KEY_BILLING_EVENTS, [])
-            : $this->sampleFactory->buildBillingEvents($this->rawSubscriptions($userId), $userId);
+            : $this->sampleFactory->buildBillingEvents($this->rawSubscriptions($userId), $userId, $activeBaseCurrency);
         $subsById = ($subscriptions ?? collect())->keyBy('id');
 
         $collection = collect($raw)->map(function (array $item) use ($subsById): BillingEvent {

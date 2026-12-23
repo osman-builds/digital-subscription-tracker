@@ -287,15 +287,26 @@
     </div>
 
     <div class="divide-y divide-slate-100 md:hidden dark:divide-slate-800/80">
+        @php
+            $fxHelper = app(\App\Services\FxRateService::class);
+            $activeBaseCode = strtoupper((string) ($baseCurrency ?? 'MYR'));
+        @endphp
         @forelse(($billingEvents ?? collect()) as $event)
+            @php
+                $eventCurrency = strtoupper((string) $event->currency);
+                $eventBase = strtoupper((string) $event->base_currency);
+                $displayBaseAmount = $eventBase === $activeBaseCode
+                    ? (float) $event->amount_base
+                    : $fxHelper->convert((float) $event->amount, $eventCurrency, $activeBaseCode);
+            @endphp
             <div class="flex items-center justify-between gap-3 px-4 py-3.5">
                 <div class="min-w-0 flex-1">
                     <div class="truncate text-sm font-semibold text-slate-900 dark:text-white">{{ $event->subscription?->name ?? 'Removed Subscription' }}</div>
                     <div class="text-xs text-slate-500 dark:text-slate-400">{{ $event->billed_at?->format('M d, Y') }} &bull; {{ str_replace('_', ' ', $event->source) }}</div>
                 </div>
                 <div class="shrink-0 text-right">
-                    <div class="text-sm font-semibold whitespace-nowrap text-emerald-600 dark:text-emerald-400">{{ $event->base_currency }} {{ number_format((float) $event->amount_base, 2) }}</div>
-                    <div class="text-[11px] whitespace-nowrap text-slate-500 dark:text-slate-400">{{ $event->currency }} {{ number_format((float) $event->amount, 2) }}</div>
+                    <div class="text-sm font-semibold whitespace-nowrap text-emerald-600 dark:text-emerald-400">{{ $currencySymbol ?? 'RM' }} {{ number_format($displayBaseAmount, 2) }}</div>
+                    <div class="text-[11px] whitespace-nowrap text-slate-500 dark:text-slate-400">{{ $eventCurrency }} {{ number_format((float) $event->amount, 2) }}</div>
                 </div>
             </div>
         @empty
@@ -317,12 +328,23 @@
             </thead>
             <tbody>
                 @forelse(($billingEvents ?? collect()) as $event)
+                    @php
+                        $eventCurrency = strtoupper((string) $event->currency);
+                        $eventBase = strtoupper((string) $event->base_currency);
+                        $sameAsPreferred = $eventBase === $activeBaseCode;
+                        $displayBaseAmount = $sameAsPreferred
+                            ? (float) $event->amount_base
+                            : $fxHelper->convert((float) $event->amount, $eventCurrency, $activeBaseCode);
+                        $displayRate = $sameAsPreferred
+                            ? (float) $event->fx_rate_snapshot
+                            : $fxHelper->rate($eventCurrency, $activeBaseCode);
+                    @endphp
                     <tr>
                         <td class="text-slate-500 dark:text-slate-400">{{ $event->billed_at?->format('M d, Y') }}</td>
                         <td class="font-semibold text-slate-900 dark:text-white">{{ $event->subscription?->name ?? 'Removed Subscription' }}</td>
-                        <td class="text-slate-600 dark:text-slate-300">{{ $event->currency }} {{ number_format((float) $event->amount, 2) }}</td>
-                        <td class="font-mono text-xs text-slate-500 dark:text-slate-400">{{ number_format((float) $event->fx_rate_snapshot, 4) }}</td>
-                        <td class="font-semibold text-emerald-600 dark:text-emerald-400">{{ $event->base_currency }} {{ number_format((float) $event->amount_base, 2) }}</td>
+                        <td class="text-slate-600 dark:text-slate-300">{{ $eventCurrency }} {{ number_format((float) $event->amount, 2) }}</td>
+                        <td class="font-mono text-xs text-slate-500 dark:text-slate-400">{{ number_format($displayRate, 4) }}</td>
+                        <td class="font-semibold text-emerald-600 dark:text-emerald-400">{{ $activeBaseCode }} {{ number_format($displayBaseAmount, 2) }}</td>
                         <td><span class="ss-badge border border-slate-200 bg-slate-100 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">{{ str_replace('_', ' ', $event->source) }}</span></td>
                     </tr>
                 @empty

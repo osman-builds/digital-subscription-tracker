@@ -118,12 +118,12 @@ const SECRET_RULES = [
     {
         id: 'laravel-app-key',
         description: 'Hardcoded Laravel APP_KEY base64 secret',
-        regex: /\bAPP_KEY\s*[:=]\s*["']?base64:[A-Za-z0-9+/=]{32,}["']?/i,
+        regex: /\bAPP_KEY\s*[:=]\s*["']?base64:[a-z0-9+/=]{32,}["']?/i,
     },
     {
         id: 'resend-api-key',
         description: 'Resend API key',
-        regex: /\bre_[A-Za-z0-9_]{20,}\b/,
+        regex: /\bre_\w{20,}\b/,
     },
     {
         id: 'groq-api-key',
@@ -133,12 +133,12 @@ const SECRET_RULES = [
     {
         id: 'cloudflare-turnstile-secret',
         description: 'Cloudflare Turnstile live secret key',
-        regex: /\b0x4[A-Za-z0-9_-]{24,}\b/,
+        regex: /\b0x4[\w-]{24,}\b/,
     },
     {
         id: 'github-token',
         description: 'GitHub personal access or OAuth token',
-        regex: /\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{36}\b|\bgithub_pat_[A-Za-z0-9_]{40,}\b/,
+        regex: /\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{36}\b|\bgithub_pat_\w{40,}\b/,
     },
     {
         id: 'aws-access-key',
@@ -148,12 +148,12 @@ const SECRET_RULES = [
     {
         id: 'google-api-key',
         description: 'Google / Gemini / Firebase API key',
-        regex: /\bAIza[0-9A-Za-z_-]{35}\b/,
+        regex: /\bAIza[\w-]{35}\b/,
     },
     {
         id: 'openai-anthropic-key',
         description: 'OpenAI or Anthropic API key',
-        regex: /\bsk-(?:proj-|live-|ant-api03-)[A-Za-z0-9_-]{20,}\b/,
+        regex: /\bsk-(?:proj-|live-|ant-api03-)[\w-]{20,}\b/,
     },
     {
         id: 'stripe-live-key',
@@ -168,12 +168,12 @@ const SECRET_RULES = [
     {
         id: 'sendgrid-api-key',
         description: 'SendGrid API key',
-        regex: /\bSG\.[A-Za-z0-9_-]{22}\.[A-Za-z0-9_-]{43}\b/,
+        regex: /\bSG\.[\w-]{22}\.[\w-]{43}\b/,
     },
     {
         id: 'signed-jwt',
         description: 'Hardcoded JSON Web Token (JWT)',
-        regex: /\beyJ[A-Za-z0-9_-]{15,}\.eyJ[A-Za-z0-9_-]{15,}\.[A-Za-z0-9_-]{20,}\b/,
+        regex: /\beyJ[\w-]{15,}\.eyJ[\w-]{15,}\.[\w-]{20,}\b/,
     },
     {
         id: 'uri-embedded-password',
@@ -216,6 +216,44 @@ const NON_SECRET_ENV_KEYS = new Set([
     'AWS_DEFAULT_REGION', 'AWS_BUCKET', 'AWS_USE_PATH_STYLE_ENDPOINT',
 ]);
 
+function resolveGitBinary() {
+    const fixedCandidates = process.platform === 'win32'
+        ? [
+            process.env.GIT_BINARY,
+            'C:\\Program Files\\Git\\cmd\\git.exe',
+            'C:\\Program Files\\Git\\bin\\git.exe',
+            'C:\\laragon\\bin\\git\\cmd\\git.exe',
+            'C:\\laragon\\bin\\git\\bin\\git.exe',
+        ]
+        : [
+            process.env.GIT_BINARY,
+            '/usr/bin/git',
+            '/usr/local/bin/git',
+            '/opt/homebrew/bin/git',
+        ];
+
+    for (const candidate of fixedCandidates) {
+        if (candidate && path.isAbsolute(candidate) && fs.existsSync(candidate)) {
+            return candidate;
+        }
+    }
+
+    const exeName = process.platform === 'win32' ? 'git.exe' : 'git';
+    for (const dir of (process.env.PATH || '').split(path.delimiter)) {
+        if (!dir || !path.isAbsolute(dir)) {
+            continue;
+        }
+        const fullPath = path.join(dir, exeName);
+        if (fs.existsSync(fullPath)) {
+            return fullPath;
+        }
+    }
+
+    throw new Error('Unable to resolve absolute path for git executable.');
+}
+
+const GIT_BIN = resolveGitBinary();
+
 function isPlaceholder(value) {
     const lower = value.toLowerCase();
     return PLACEHOLDER_TOKENS.some((token) => lower.includes(token));
@@ -225,28 +263,24 @@ function isAllowlistedLine(line) {
     return line.includes('secret-scan:allow') || line.includes('gitleaks:allow');
 }
 
-function gitCommand(args) {
-    return execFileSync('git', args, {
-        encoding: 'utf8',
+function gitCommand(args, encoding = 'utf8') {
+    const options = {
         maxBuffer: 50 * 1024 * 1024,
-    });
+        ...(encoding ? { encoding } : {}),
+    };
+    return execFileSync(GIT_BIN, args, options);
 }
 
 function listFiles(mode) {
-    if (mode === 'staged') {
-        const out = gitCommand(['diff', '--cached', '--name-only', '--diff-filter=ACMR', '-z']);
-        return out.split('\0').filter(Boolean);
-    }
-
-    const out = gitCommand(['ls-files', '-z']);
-    return out.split('\0').filter(Boolean);
+    const args = mode === 'staged'
+        ? ['diff', '--cached', '--name-only', '--diff-filter=ACMR', '-z']
+        : ['ls-files', '-z'];
+    return gitCommand(args, 'utf8').split('\0').filter(Boolean);
 }
 
 function readTargetBuffer(relPath, mode) {
     if (mode === 'staged') {
-        return execFileSync('git', ['show', `:${relPath}`], {
-            maxBuffer: 20 * 1024 * 1024,
-        });
+        return gitCommand(['show', `:${relPath}`], null);
     }
 
     if (!fs.existsSync(relPath)) {
@@ -270,46 +304,74 @@ function isBinaryBuffer(buf, relPath) {
     return false;
 }
 
+function parseEnvSecretLine(rawLine) {
+    const line = rawLine.trim();
+    if (!line || line.startsWith('#')) {
+        return null;
+    }
+    const eqIdx = line.indexOf('=');
+    if (eqIdx <= 0) {
+        return null;
+    }
+
+    const key = line.slice(0, eqIdx).trim();
+    if (NON_SECRET_ENV_KEYS.has(key)) {
+        return null;
+    }
+
+    let value = line.slice(eqIdx + 1).trim();
+    if (
+        (value.startsWith('"') && value.endsWith('"'))
+        || (value.startsWith("'") && value.endsWith("'"))
+    ) {
+        value = value.slice(1, -1).trim();
+    }
+
+    if (value.length < 12 || value.toLowerCase() === 'null' || isPlaceholder(value)) {
+        return null;
+    }
+
+    return { key, value };
+}
+
 function loadLocalEnvSecrets() {
     if (!fs.existsSync('.env')) {
         return [];
     }
 
-    const secrets = [];
     const lines = fs.readFileSync('.env', 'utf8').split(/\r?\n/);
+    return lines.map(parseEnvSecretLine).filter(Boolean);
+}
 
-    for (const rawLine of lines) {
-        const line = rawLine.trim();
-        if (!line || line.startsWith('#')) {
+function findRuleMatchesOnLine(relPath, lineNumber, line) {
+    const hits = [];
+    for (const rule of SECRET_RULES) {
+        const match = rule.regex.exec(line);
+        if (!match) {
             continue;
         }
-        const eqIdx = line.indexOf('=');
-        if (eqIdx <= 0) {
-            continue;
+        const isValid = !rule.validateMatch || rule.validateMatch(match);
+        if (isValid && !isPlaceholder(match[0])) {
+            hits.push({
+                file: relPath,
+                line: lineNumber,
+                ruleId: rule.id,
+                message: rule.description,
+            });
         }
-
-        const key = line.slice(0, eqIdx).trim();
-        if (NON_SECRET_ENV_KEYS.has(key)) {
-            continue;
-        }
-
-        let value = line.slice(eqIdx + 1).trim();
-        if (
-            (value.startsWith('"') && value.endsWith('"'))
-            || (value.startsWith("'") && value.endsWith("'"))
-        ) {
-            value = value.slice(1, -1).trim();
-        }
-
-        // Only cross-check non-trivial values (avoids flagging short words like "true", "root", etc.)
-        if (value.length < 12 || value.toLowerCase() === 'null' || isPlaceholder(value)) {
-            continue;
-        }
-
-        secrets.push({ key, value });
     }
+    return hits;
+}
 
-    return secrets;
+function findLocalEnvLeaksOnLine(relPath, lineNumber, line, localEnvSecrets) {
+    return localEnvSecrets
+        .filter((entry) => line.includes(entry.value))
+        .map((entry) => ({
+            file: relPath,
+            line: lineNumber,
+            ruleId: 'local-env-value-leak',
+            message: `Live local .env value for ${entry.key} detected in tracked/staged file`,
+        }));
 }
 
 function scanText(relPath, text, localEnvSecrets) {
@@ -318,45 +380,50 @@ function scanText(relPath, text, localEnvSecrets) {
 
     for (let idx = 0; idx < lines.length; idx++) {
         const line = lines[idx];
-        const lineNumber = idx + 1;
-
         if (isAllowlistedLine(line)) {
             continue;
         }
-
-        for (const rule of SECRET_RULES) {
-            const match = rule.regex.exec(line);
-            if (!match) {
-                continue;
-            }
-            if (rule.validateMatch && !rule.validateMatch(match)) {
-                continue;
-            }
-            if (isPlaceholder(match[0])) {
-                continue;
-            }
-
-            findings.push({
-                file: relPath,
-                line: lineNumber,
-                ruleId: rule.id,
-                message: rule.description,
-            });
-        }
-
-        for (const entry of localEnvSecrets) {
-            if (line.includes(entry.value)) {
-                findings.push({
-                    file: relPath,
-                    line: lineNumber,
-                    ruleId: 'local-env-value-leak',
-                    message: `Live local .env value for ${entry.key} detected in tracked/staged file`,
-                });
-            }
-        }
+        const lineNumber = idx + 1;
+        findings.push(
+            ...findRuleMatchesOnLine(relPath, lineNumber, line),
+            ...findLocalEnvLeaksOnLine(relPath, lineNumber, line, localEnvSecrets),
+        );
     }
 
     return findings;
+}
+
+function scanSingleFile(rawPath, mode, localEnvSecrets) {
+    const relPath = rawPath.replaceAll('\\', '/');
+    const findings = FORBIDDEN_FILE_PATTERNS
+        .filter((pattern) => pattern.test(relPath))
+        .map((pattern) => ({
+            file: relPath,
+            line: 0,
+            ruleId: pattern.id,
+            message: pattern.description,
+        }));
+
+    if (SKIP_CONTENT_FILES.has(relPath)) {
+        return findings;
+    }
+
+    const buf = readTargetBuffer(relPath, mode);
+    if (!buf || isBinaryBuffer(buf, relPath)) {
+        return findings;
+    }
+
+    findings.push(...scanText(relPath, buf.toString('utf8'), localEnvSecrets));
+    return findings;
+}
+
+function reportBlockedFindings(findings) {
+    console.error(`\n[BLOCKED] Credential / secret leak check found ${findings.length} issue(s):\n`);
+    for (const f of findings) {
+        const loc = f.line > 0 ? `${f.file}:${f.line}` : f.file;
+        console.error(`  - [${f.ruleId}] ${loc} — ${f.message}`);
+    }
+    console.error('\nRemove the secret/file (never commit real credentials). Secret values are intentionally omitted from output.');
 }
 
 function runSelfTest() {
@@ -404,15 +471,11 @@ function runSelfTest() {
         },
     ];
 
-    let failed = 0;
-    for (const tc of cases) {
-        if (tc.hit !== tc.expected) {
-            console.error(`  [FAIL] ${tc.name} (got ${tc.hit}, expected ${tc.expected})`);
-            failed++;
-        }
+    const failed = cases.filter((tc) => tc.hit !== tc.expected);
+    for (const tc of failed) {
+        console.error(`  [FAIL] ${tc.name} (got ${tc.hit}, expected ${tc.expected})`);
     }
-
-    if (failed > 0) {
+    if (failed.length > 0) {
         process.exit(1);
     }
 
@@ -429,42 +492,10 @@ function main() {
     const mode = args.has('--staged') ? 'staged' : 'all';
     const files = listFiles(mode);
     const localEnvSecrets = args.has('--no-env-crosscheck') ? [] : loadLocalEnvSecrets();
-    const findings = [];
-
-    for (const rawPath of files) {
-        const relPath = rawPath.replaceAll('\\', '/');
-
-        for (const pattern of FORBIDDEN_FILE_PATTERNS) {
-            if (pattern.test(relPath)) {
-                findings.push({
-                    file: relPath,
-                    line: 0,
-                    ruleId: pattern.id,
-                    message: pattern.description,
-                });
-            }
-        }
-
-        if (SKIP_CONTENT_FILES.has(relPath)) {
-            continue;
-        }
-
-        const buf = readTargetBuffer(relPath, mode);
-        if (!buf || isBinaryBuffer(buf, relPath)) {
-            continue;
-        }
-
-        const fileFindings = scanText(relPath, buf.toString('utf8'), localEnvSecrets);
-        findings.push(...fileFindings);
-    }
+    const findings = files.flatMap((rawPath) => scanSingleFile(rawPath, mode, localEnvSecrets));
 
     if (findings.length > 0) {
-        console.error(`\n[BLOCKED] Credential / secret leak check found ${findings.length} issue(s):\n`);
-        for (const f of findings) {
-            const loc = f.line > 0 ? `${f.file}:${f.line}` : f.file;
-            console.error(`  - [${f.ruleId}] ${loc} — ${f.message}`);
-        }
-        console.error('\nRemove the secret/file (never commit real credentials). Secret values are intentionally omitted from output.');
+        reportBlockedFindings(findings);
         process.exit(1);
     }
 

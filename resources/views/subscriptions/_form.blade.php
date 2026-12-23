@@ -98,6 +98,7 @@
                    class="w-full min-w-0 border-0 bg-transparent px-3 py-2.5 text-base text-slate-900 placeholder:text-slate-400 focus:outline-none sm:text-sm dark:text-slate-100"
                    value="{{ old('amount', $subscription->amount ?? '') }}" placeholder="9.99" required>
         </div>
+        <p id="foreignConversionHint" class="mt-1 hidden text-xs font-medium text-emerald-600 dark:text-emerald-400"></p>
         @error('amount')<p class="mt-1 text-xs font-medium text-rose-500">{{ $message }}</p>@enderror
     </div>
 
@@ -208,7 +209,12 @@ document.addEventListener('DOMContentLoaded', function() {
     const previewImg = document.getElementById('liveLogoPreview');
     const categorySelect = document.getElementById('sub_category_id');
     const currencySelect = document.getElementById('sub_currency');
+    const amountInput = document.getElementById('sub_amount');
     const amountCurrencySymbol = document.getElementById('amountCurrencySymbol');
+    const foreignConversionHint = document.getElementById('foreignConversionHint');
+    const preferredBaseCurrency = @json(strtoupper((string) ($baseCurrency ?? (auth()->user()?->getSettings()->base_currency ?? 'MYR'))));
+    const preferredCurrencySymbol = @json($currencySymbol ?? app(\App\Services\FxRateService::class)->symbol($baseCurrency ?? (auth()->user()?->getSettings()->base_currency ?? 'MYR')));
+    const fxRatesToBase = @json($fxRatesToBase ?? []);
     const cycleSelect = document.getElementById('sub_billing_cycle');
     const startDateInput = document.getElementById('sub_start_date');
     const nextDateInput = document.getElementById('sub_next_billing_date');
@@ -222,18 +228,37 @@ document.addEventListener('DOMContentLoaded', function() {
         CAD: 'C$', JPY: '¥', CNY: '¥', HKD: 'HK$', INR: '₹', KRW: '₩',
         THB: '฿', PHP: '₱', IDR: 'Rp', VND: '₫', TWD: 'NT$', NZD: 'NZ$',
         CHF: 'CHF', SAR: 'SAR', AED: 'AED', TRY: '₺', BRL: 'R$', MXN: 'MX$',
-        PLN: 'zł', CLP: '$', COP: '$', ARS: '$', ZAR: 'R', NGN: '₦', PKR: '₨', BDT: '৳'
+        PLN: 'zł', CLP: '$', COP: '$', ARS: '$', ZAR: 'R', NGN: '₦', PKR: '₨', BDT: '৳', KES: 'KSh'
     };
+
+    function syncForeignConversionHint() {
+        if (!foreignConversionHint || !currencySelect || !amountInput) return;
+        const code = (currencySelect.value || 'USD').toUpperCase();
+        const rawAmount = Number.parseFloat(amountInput.value);
+        const rate = Number(fxRatesToBase[code] || 0);
+        if (code !== preferredBaseCurrency && Number.isFinite(rawAmount) && rawAmount > 0 && rate > 0) {
+            const converted = (rawAmount * rate).toFixed(2);
+            foreignConversionHint.textContent = `Billed in ${code} ${rawAmount.toFixed(2)} · ≈ ${preferredCurrencySymbol} ${converted} (${preferredBaseCurrency})`;
+            foreignConversionHint.classList.remove('hidden');
+        } else {
+            foreignConversionHint.textContent = '';
+            foreignConversionHint.classList.add('hidden');
+        }
+    }
 
     function syncCurrencySymbol() {
         if (!currencySelect || !amountCurrencySymbol) return;
         const code = (currencySelect.value || 'USD').toUpperCase();
         amountCurrencySymbol.textContent = currencySymbols[code] || code;
+        syncForeignConversionHint();
     }
 
     if (currencySelect) {
         currencySelect.addEventListener('change', syncCurrencySymbol);
         syncCurrencySymbol();
+    }
+    if (amountInput) {
+        amountInput.addEventListener('input', syncForeignConversionHint);
     }
 
     const typoAlert = document.getElementById('smartTypoAlert');

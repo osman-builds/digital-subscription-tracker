@@ -506,7 +506,9 @@ document.addEventListener('change', (event) => {
 
     function wireChips() {
         document.querySelectorAll('.ss-ai-chip-btn').forEach((btn) => {
-            btn.addEventListener('click', () => sendQuery(btn.dataset.query || ''));
+            btn.addEventListener('click', () => {
+                void sendQuery(btn.dataset.query || '');
+            });
         });
     }
 
@@ -523,12 +525,12 @@ document.addEventListener('change', (event) => {
     input.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' && !e.shiftKey) {
             e.preventDefault();
-            sendQuery(input.value);
+            void sendQuery(input.value);
         }
     });
     form.addEventListener('submit', (e) => {
         e.preventDefault();
-        sendQuery(input.value);
+        void sendQuery(input.value);
     });
 
     wireChips();

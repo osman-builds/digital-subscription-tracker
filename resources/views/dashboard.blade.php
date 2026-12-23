@@ -140,9 +140,9 @@
                     <div class="text-sm font-bold whitespace-nowrap text-emerald-600 dark:text-emerald-400">
                         {{ $currencySymbol ?? 'RM' }} {{ number_format($sub->effectiveAmountIn($baseCurrency ?? 'MYR'), 2) }}
                     </div>
-                    @if($sub->currency !== ($baseCurrency ?? 'MYR'))
+                    @if(strtoupper((string) $sub->currency) !== strtoupper((string) ($baseCurrency ?? 'MYR')))
                         <div class="text-[11px] whitespace-nowrap text-slate-500 dark:text-slate-400">
-                            {{ $sub->currency }} {{ number_format($sub->amount, 2) }}
+                            Billed: {{ strtoupper((string) $sub->currency) }} {{ number_format($sub->amount, 2) }}
                         </div>
                     @endif
                 </div>

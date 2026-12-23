@@ -312,13 +312,18 @@ test.describe('SubShield Cross-Browser & Mobile PWA E2E Flows', () => {
       await expect(page.locator('#sub_website_url')).toHaveValue('https://netflix.com');
       await expect(page.locator('#smartDetectedAlert')).toBeVisible();
 
-      // 3. Switching currency updates the inline billing amount currency symbol
+      // 3. Switching currency updates the inline billing amount symbol and live foreign conversion preview
+      await page.locator('#sub_amount').scrollIntoViewIfNeeded();
+      await page.locator('#sub_amount').fill('15.49');
       await page.locator('#sub_currency').scrollIntoViewIfNeeded();
       await page.locator('#sub_currency').selectOption('MYR');
       await expect(page.locator('#amountCurrencySymbol')).toHaveText('RM');
+      await expect(page.locator('#foreignConversionHint')).toBeVisible();
+      await expect(page.locator('#foreignConversionHint')).toContainText('Billed in MYR 15.49');
 
       await page.locator('#sub_currency').selectOption('GBP');
       await expect(page.locator('#amountCurrencySymbol')).toHaveText('£');
+      await expect(page.locator('#foreignConversionHint')).toContainText('Billed in GBP 15.49');
 
       // 4. Free Trial switch toggles trial end date field visibility
       await expect(page.locator('#trialEndDateWrapper')).toBeHidden();

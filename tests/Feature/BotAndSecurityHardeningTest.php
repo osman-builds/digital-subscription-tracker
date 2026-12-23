@@ -28,6 +28,8 @@ class BotAndSecurityHardeningTest extends TestCase
 
     private const BOT_TEST_EMAIL = 'bot@example.com';
 
+    private const USER_TEST_EMAIL = 'user@example.com';
+
     public function test_dashboard_and_expenditure_charts_hex_escape_category_names(): void
     {
         $user = User::factory()->create();
@@ -234,7 +236,7 @@ class BotAndSecurityHardeningTest extends TestCase
 
         $blocked = $this->post('/reset-password', [
             'token' => 'sample-token',
-            'email' => 'user@example.com',
+            'email' => self::USER_TEST_EMAIL,
             'password' => 'NewPassword123',
             'password_confirmation' => 'NewPassword123',
             self::TURNSTILE_FIELD => 'bad-token',
@@ -276,7 +278,7 @@ class BotAndSecurityHardeningTest extends TestCase
     public function test_tampered_client_device_token_is_rejected(): void
     {
         $failed = $this->post(self::LOGIN_PATH, [
-            'email' => 'user@example.com',
+            'email' => self::USER_TEST_EMAIL,
             'password' => self::VALID_TEST_PASSWORD,
             'client_device_token' => 'invalid-non-base64-payload!!',
         ]);
@@ -293,7 +295,7 @@ class BotAndSecurityHardeningTest extends TestCase
             'tz' => -480,
         ]));
         $unsignedAttempt = $this->post(self::LOGIN_PATH, [
-            'email' => 'user@example.com',
+            'email' => self::USER_TEST_EMAIL,
             'password' => self::VALID_TEST_PASSWORD,
             'client_device_token' => $unsignedToken,
         ]);

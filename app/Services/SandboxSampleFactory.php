@@ -116,24 +116,25 @@ class SandboxSampleFactory
      * @param  array<int, array<string, mixed>>  $sampleSubs
      * @return array<int, array<string, mixed>>
      */
-    public function buildBillingEvents(array $sampleSubs, int $userId): array
+    public function buildBillingEvents(array $sampleSubs, int $userId, string $baseCurrency = self::DEFAULT_CURRENCY): array
     {
         $events = [];
         $subsByName = collect($sampleSubs)->keyBy('name');
         $idCounter = self::VIRTUAL_ID_START - 100;
         $today = now();
+        $targetBase = strtoupper(trim($baseCurrency)) ?: self::DEFAULT_CURRENCY;
 
         $specs = [
-            ['name' => self::NETFLIX_NAME, 'amount' => 15.49, 'currency' => self::CURRENCY_USD, 'cycle' => self::CYCLE_MONTHLY, 'days_ago' => 28, 'source' => SandboxService::SOURCE_AI_SCAN, 'fx' => 4.4500],
-            ['name' => self::SPOTIFY_NAME, 'amount' => 10.99, 'currency' => self::CURRENCY_EUR, 'cycle' => self::CYCLE_MONTHLY, 'days_ago' => 25, 'source' => SandboxService::SOURCE_RECURRING, 'fx' => 4.7000],
-            ['name' => self::GITHUB_COPILOT_NAME, 'amount' => 10.00, 'currency' => self::CURRENCY_USD, 'cycle' => self::CYCLE_MONTHLY, 'days_ago' => 29, 'source' => SandboxService::SOURCE_RECURRING, 'fx' => 4.4500],
-            ['name' => 'iCloud+', 'amount' => 44.90, 'currency' => self::DEFAULT_CURRENCY, 'cycle' => self::CYCLE_MONTHLY, 'days_ago' => 9, 'source' => SandboxService::SOURCE_RECURRING, 'fx' => 1.0000],
-            ['name' => 'Google One', 'amount' => 42.99, 'currency' => self::DEFAULT_CURRENCY, 'cycle' => self::CYCLE_MONTHLY, 'days_ago' => 18, 'source' => SandboxService::SOURCE_RECURRING, 'fx' => 1.0000],
-            ['name' => 'Disney+', 'amount' => 39.90, 'currency' => self::DEFAULT_CURRENCY, 'cycle' => self::CYCLE_MONTHLY, 'days_ago' => 14, 'source' => SandboxService::SOURCE_RECURRING, 'fx' => 1.0000],
-            ['name' => 'Strava Summit', 'amount' => 24.90, 'currency' => self::DEFAULT_CURRENCY, 'cycle' => self::CYCLE_MONTHLY, 'days_ago' => 12, 'source' => SandboxService::SOURCE_RECURRING, 'fx' => 1.0000],
-            ['name' => self::NETFLIX_NAME, 'amount' => 13.99, 'currency' => self::CURRENCY_USD, 'cycle' => self::CYCLE_MONTHLY, 'days_ago' => 58, 'source' => SandboxService::SOURCE_RECURRING, 'fx' => 4.4200],
-            ['name' => self::SPOTIFY_NAME, 'amount' => 9.99, 'currency' => self::CURRENCY_EUR, 'cycle' => self::CYCLE_MONTHLY, 'days_ago' => 55, 'source' => SandboxService::SOURCE_RECURRING, 'fx' => 4.6800],
-            ['name' => self::GITHUB_COPILOT_NAME, 'amount' => 10.00, 'currency' => self::CURRENCY_USD, 'cycle' => self::CYCLE_MONTHLY, 'days_ago' => 59, 'source' => SandboxService::SOURCE_RECURRING, 'fx' => 4.4200],
+            ['name' => self::NETFLIX_NAME, 'amount' => 15.49, 'currency' => self::CURRENCY_USD, 'cycle' => self::CYCLE_MONTHLY, 'days_ago' => 28, 'source' => SandboxService::SOURCE_AI_SCAN],
+            ['name' => self::SPOTIFY_NAME, 'amount' => 10.99, 'currency' => self::CURRENCY_EUR, 'cycle' => self::CYCLE_MONTHLY, 'days_ago' => 25, 'source' => SandboxService::SOURCE_RECURRING],
+            ['name' => self::GITHUB_COPILOT_NAME, 'amount' => 10.00, 'currency' => self::CURRENCY_USD, 'cycle' => self::CYCLE_MONTHLY, 'days_ago' => 29, 'source' => SandboxService::SOURCE_RECURRING],
+            ['name' => 'iCloud+', 'amount' => 44.90, 'currency' => self::DEFAULT_CURRENCY, 'cycle' => self::CYCLE_MONTHLY, 'days_ago' => 9, 'source' => SandboxService::SOURCE_RECURRING],
+            ['name' => 'Google One', 'amount' => 42.99, 'currency' => self::DEFAULT_CURRENCY, 'cycle' => self::CYCLE_MONTHLY, 'days_ago' => 18, 'source' => SandboxService::SOURCE_RECURRING],
+            ['name' => 'Disney+', 'amount' => 39.90, 'currency' => self::DEFAULT_CURRENCY, 'cycle' => self::CYCLE_MONTHLY, 'days_ago' => 14, 'source' => SandboxService::SOURCE_RECURRING],
+            ['name' => 'Strava Summit', 'amount' => 24.90, 'currency' => self::DEFAULT_CURRENCY, 'cycle' => self::CYCLE_MONTHLY, 'days_ago' => 12, 'source' => SandboxService::SOURCE_RECURRING],
+            ['name' => self::NETFLIX_NAME, 'amount' => 13.99, 'currency' => self::CURRENCY_USD, 'cycle' => self::CYCLE_MONTHLY, 'days_ago' => 58, 'source' => SandboxService::SOURCE_RECURRING],
+            ['name' => self::SPOTIFY_NAME, 'amount' => 9.99, 'currency' => self::CURRENCY_EUR, 'cycle' => self::CYCLE_MONTHLY, 'days_ago' => 55, 'source' => SandboxService::SOURCE_RECURRING],
+            ['name' => self::GITHUB_COPILOT_NAME, 'amount' => 10.00, 'currency' => self::CURRENCY_USD, 'cycle' => self::CYCLE_MONTHLY, 'days_ago' => 59, 'source' => SandboxService::SOURCE_RECURRING],
         ];
 
         foreach ($specs as $spec) {
@@ -143,16 +144,17 @@ class SandboxSampleFactory
             }
 
             $idCounter++;
-            $amountBase = round($spec['amount'] * $spec['fx'], 2);
+            $amountBase = $this->fx->convertForSandbox((float) $spec['amount'], $spec['currency'], $targetBase);
+            $fxSnapshot = round($amountBase / (float) $spec['amount'], 4);
             $events[] = [
                 'id' => $idCounter,
                 'user_id' => $userId,
                 'subscription_id' => $sub['id'],
                 'amount' => $spec['amount'],
                 'currency' => $spec['currency'],
-                'fx_rate_snapshot' => $spec['fx'],
+                'fx_rate_snapshot' => $fxSnapshot,
                 'amount_base' => $amountBase,
-                'base_currency' => self::DEFAULT_CURRENCY,
+                'base_currency' => $targetBase,
                 'billing_cycle' => $spec['cycle'],
                 'billed_at' => $today->copy()->subDays($spec['days_ago'])->toDateString(),
                 'source' => $spec['source'],

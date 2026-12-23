@@ -98,8 +98,8 @@
                     @endif
                 </div>
                 <div class="ml-1 shrink-0 text-right">
-                    <div class="text-sm font-bold whitespace-nowrap text-slate-900 dark:text-white">{{ $sub->currency }} {{ number_format($sub->amount, 2) }}</div>
-                    @if($sub->currency !== ($baseCurrency ?? 'MYR'))
+                    <div class="text-sm font-bold whitespace-nowrap text-slate-900 dark:text-white">{{ strtoupper((string) $sub->currency) }} {{ number_format($sub->amount, 2) }}</div>
+                    @if(strtoupper((string) $sub->currency) !== strtoupper((string) ($baseCurrency ?? 'MYR')))
                         <div class="text-[11px] font-medium whitespace-nowrap text-emerald-600 dark:text-emerald-400">
                             ≈ {{ $currencySymbol ?? 'RM' }} {{ number_format($sub->effectiveAmountIn($baseCurrency ?? 'MYR'), 2) }}
                         </div>
@@ -216,8 +216,8 @@
                             @endif
                         </td>
                         <td>
-                            <div class="font-semibold text-slate-900 dark:text-white">{{ $sub->currency }} {{ number_format($sub->amount, 2) }}</div>
-                            @if($sub->currency !== ($baseCurrency ?? 'MYR'))
+                            <div class="font-semibold text-slate-900 dark:text-white">{{ strtoupper((string) $sub->currency) }} {{ number_format($sub->amount, 2) }}</div>
+                            @if(strtoupper((string) $sub->currency) !== strtoupper((string) ($baseCurrency ?? 'MYR')))
                                 <div class="text-xs text-emerald-600 dark:text-emerald-400">≈ {{ $currencySymbol ?? 'RM' }} {{ number_format($sub->effectiveAmountIn($baseCurrency ?? 'MYR'), 2) }}</div>
                             @endif
                         </td>

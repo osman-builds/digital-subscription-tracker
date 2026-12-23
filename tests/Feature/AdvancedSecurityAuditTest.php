@@ -59,6 +59,8 @@ class AdvancedSecurityAuditTest extends TestCase
 
     private const IPV6_ROTATE_1 = '2001:db8:cafe:1234::1';
 
+    private const DELETE_CLEANUP_EMAIL = 'delete.cleanup@gmail.com';
+
     public function test_signed_bot_challenge_enforces_presence_dwell_time_replay_and_turnstile_outage_grace(): void
     {
         config()->set(self::CFG_REQUIRE_CHALLENGE, true);
@@ -419,7 +421,7 @@ class AdvancedSecurityAuditTest extends TestCase
             config()->set('services.backup.public_key', base64_encode($publicKey));
 
             $backupDir = storage_path('app/backups');
-            $before = File::isDirectory($backupDir) ? (File::glob("{$backupDir}/subshield-backup-*.json*") ?: []) : [];
+            $before = $this->listBackupFiles($backupDir);
 
             try {
                 $this->artisan('app:backup', ['--encrypt' => true])->assertSuccessful();
@@ -434,7 +436,7 @@ class AdvancedSecurityAuditTest extends TestCase
                 $decoded = json_decode($decrypted, true);
                 $this->assertSame('sodium_sealed_box', $decoded['meta']['encryption_mode'] ?? null);
             } finally {
-                $afterCleanup = File::isDirectory($backupDir) ? (File::glob("{$backupDir}/subshield-backup-*.json*") ?: []) : [];
+                $afterCleanup = $this->listBackupFiles($backupDir);
                 foreach (array_diff($afterCleanup, $before) as $file) {
                     File::delete($file);
                 }
@@ -445,19 +447,33 @@ class AdvancedSecurityAuditTest extends TestCase
     public function test_account_deletion_purges_password_reset_tokens_and_sessions(): void
     {
         $user = User::factory()->create([
-            'email' => 'delete.cleanup@gmail.com',
+            'email' => self::DELETE_CLEANUP_EMAIL,
             self::COL_EMAIL_VERIFIED_AT => now(),
         ]);
 
         Password::createToken($user);
-        $this->assertDatabaseHas(self::TABLE_PASSWORD_RESET_TOKENS, ['email' => 'delete.cleanup@gmail.com']);
+        $this->assertDatabaseHas(self::TABLE_PASSWORD_RESET_TOKENS, ['email' => self::DELETE_CLEANUP_EMAIL]);
 
         $this->actingAs($user)
             ->delete(route('settings.delete_account'), ['password' => 'password'])
             ->assertRedirect(self::LOGIN_PATH);
 
-        $this->assertDatabaseMissing(self::TABLE_PASSWORD_RESET_TOKENS, ['email' => 'delete.cleanup@gmail.com']);
+        $this->assertDatabaseMissing(self::TABLE_PASSWORD_RESET_TOKENS, ['email' => self::DELETE_CLEANUP_EMAIL]);
         $this->assertDatabaseMissing('users', ['id' => $user->id]);
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function listBackupFiles(string $backupDir): array
+    {
+        if (! File::isDirectory($backupDir)) {
+            return [];
+        }
+
+        $files = File::glob("{$backupDir}/subshield-backup-*.json*");
+
+        return is_array($files) ? $files : [];
     }
 
     private function assertPdfRejectedWithCode(string $pdfBytes, string $expectedCode): void

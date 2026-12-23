@@ -36,12 +36,12 @@
                     <div>
                         <span class="ss-label">Interface Theme</span>
                         <div class="rounded-xl border border-slate-200/80 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-900/60">
-                            <label for="darkModeToggle" class="inline-flex items-center gap-2.5 text-sm font-semibold text-slate-800 dark:text-slate-100 cursor-pointer">
+                            <label for="darkModeToggle" class="flex items-center justify-between gap-3 text-sm font-semibold text-slate-800 dark:text-slate-100 cursor-pointer">
+                                <span id="darkModeLabel">{{ $settings->dark_mode ? 'Dark' : 'Light' }} mode</span>
                                 <input type="checkbox" role="switch" id="darkModeToggle"
                                        aria-checked="{{ $settings->dark_mode ? 'true' : 'false' }}"
                                        {{ $settings->dark_mode ? 'checked' : '' }}
-                                       class="h-4 w-4 rounded border-zinc-300 text-brand-600 focus:ring-brand-500">
-                                <span id="darkModeLabel">{{ $settings->dark_mode ? 'Dark' : 'Light' }} mode</span>
+                                       class="ss-switch shrink-0">
                             </label>
                             <p class="mt-1.5 text-xs text-slate-500 dark:text-slate-400">Theme preference saves automatically and syncs instantly across devices.</p>
                         </div>
@@ -82,28 +82,28 @@
                         </div>
                     @endif
                     <div class="space-y-2.5">
-                        <label for="alert7" class="flex items-start gap-3 rounded-xl border border-slate-200/80 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-900/50 cursor-pointer">
-                            <input type="checkbox" role="switch" name="alert_7_days" id="alert7" value="1"
-                                   aria-checked="{{ $settings->alert_7_days ? 'true' : 'false' }}"
-                                   {{ $settings->alert_7_days ? 'checked' : '' }}
-                                   {{ auth()->user()->isSandbox() ? 'disabled' : '' }}
-                                   class="mt-0.5 h-4 w-4 rounded border-zinc-300 text-brand-600 focus:ring-brand-500">
+                        <label for="alert7" class="flex items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-900/50 {{ auth()->user()->isSandbox() ? 'cursor-not-allowed opacity-70' : 'cursor-pointer' }}">
                             <span class="text-xs">
                                 <strong class="text-slate-900 dark:text-white">7-day email reminder</strong>
                                 <span class="block text-slate-500 sm:ml-1 sm:inline dark:text-slate-400">— Send a renewal reminder email 7 days before billing</span>
                             </span>
+                            <input type="checkbox" role="switch" name="alert_7_days" id="alert7" value="1"
+                                   aria-checked="{{ $settings->alert_7_days ? 'true' : 'false' }}"
+                                   {{ $settings->alert_7_days ? 'checked' : '' }}
+                                   {{ auth()->user()->isSandbox() ? 'disabled' : '' }}
+                                   class="ss-switch shrink-0">
                         </label>
 
-                        <label for="alert3" class="flex items-start gap-3 rounded-xl border border-slate-200/80 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-900/50 cursor-pointer">
-                            <input type="checkbox" role="switch" name="alert_3_days" id="alert3" value="1"
-                                   aria-checked="{{ $settings->alert_3_days ? 'true' : 'false' }}"
-                                   {{ $settings->alert_3_days ? 'checked' : '' }}
-                                   {{ auth()->user()->isSandbox() ? 'disabled' : '' }}
-                                   class="mt-0.5 h-4 w-4 rounded border-zinc-300 text-brand-600 focus:ring-brand-500">
+                        <label for="alert3" class="flex items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-900/50 {{ auth()->user()->isSandbox() ? 'cursor-not-allowed opacity-70' : 'cursor-pointer' }}">
                             <span class="text-xs">
                                 <strong class="text-slate-900 dark:text-white">3-day urgent email reminder</strong>
                                 <span class="block text-slate-500 sm:ml-1 sm:inline dark:text-slate-400">— Send an urgent renewal reminder email 3 days before billing</span>
                             </span>
+                            <input type="checkbox" role="switch" name="alert_3_days" id="alert3" value="1"
+                                   aria-checked="{{ $settings->alert_3_days ? 'true' : 'false' }}"
+                                   {{ $settings->alert_3_days ? 'checked' : '' }}
+                                   {{ auth()->user()->isSandbox() ? 'disabled' : '' }}
+                                   class="ss-switch shrink-0">
                         </label>
                     </div>
                 </div>

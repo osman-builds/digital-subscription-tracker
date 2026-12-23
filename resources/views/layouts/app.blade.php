@@ -290,7 +290,10 @@
         if (lbl) lbl.textContent = dark ? 'Light mode' : 'Dark mode';
 
         var settingsToggle = document.getElementById('darkModeToggle');
-        if (settingsToggle) settingsToggle.checked = dark;
+        if (settingsToggle) {
+            settingsToggle.checked = dark;
+            settingsToggle.setAttribute('aria-checked', dark ? 'true' : 'false');
+        }
         var settingsLabel = document.getElementById('darkModeLabel');
         if (settingsLabel) settingsLabel.textContent = (dark ? 'Dark' : 'Light') + ' mode';
     }

@@ -169,8 +169,11 @@ class SubscriptionController extends Controller
         $categories = $this->accessibleCategories();
         $currencies = $this->currencyList();
         $brandCatalog = $this->brandIcons->catalog();
+        ['baseCurrency' => $baseCurrency, 'currencySymbol' => $currencySymbol, 'fxRatesToBase' => $fxRatesToBase] = $this->formCurrencyContext();
 
-        return view('subscriptions.create', compact('categories', 'currencies', 'brandCatalog'));
+        return view('subscriptions.create', compact(
+            'categories', 'currencies', 'brandCatalog', 'baseCurrency', 'currencySymbol', 'fxRatesToBase'
+        ));
     }
 
     public function store(StoreSubscriptionRequest $request)
@@ -208,7 +211,11 @@ class SubscriptionController extends Controller
     public function show(Subscription $subscription)
     {
         Gate::authorize('view', $subscription);
-        if (auth()->user()->isSandbox()) {
+        $user = auth()->user();
+        $baseCurrency = strtoupper((string) ($user->getSettings()->base_currency ?? 'MYR'));
+        $currencySymbol = $this->fx->symbol($baseCurrency);
+
+        if ($user->isSandbox()) {
             $this->sandbox->hydrateRelations($subscription);
         } else {
             $subscription->load([
@@ -218,7 +225,7 @@ class SubscriptionController extends Controller
             ]);
         }
 
-        return view('subscriptions.show', compact('subscription'));
+        return view('subscriptions.show', compact('subscription', 'baseCurrency', 'currencySymbol'));
     }
 
     public function edit(Subscription $subscription)
@@ -227,8 +234,11 @@ class SubscriptionController extends Controller
         $categories = $this->accessibleCategories();
         $currencies = $this->currencyList();
         $brandCatalog = $this->brandIcons->catalog();
+        ['baseCurrency' => $baseCurrency, 'currencySymbol' => $currencySymbol, 'fxRatesToBase' => $fxRatesToBase] = $this->formCurrencyContext();
 
-        return view('subscriptions.edit', compact('subscription', 'categories', 'currencies', 'brandCatalog'));
+        return view('subscriptions.edit', compact(
+            'subscription', 'categories', 'currencies', 'brandCatalog', 'baseCurrency', 'currencySymbol', 'fxRatesToBase'
+        ));
     }
 
     public function update(UpdateSubscriptionRequest $request, Subscription $subscription)
@@ -386,5 +396,23 @@ class SubscriptionController extends Controller
     private function currencyList(): array
     {
         return CurrencyCatalog::all();
+    }
+
+    /**
+     * Build user preferred currency metadata and live conversion multipliers for the subscription form.
+     *
+     * @return array{baseCurrency: string, currencySymbol: string, fxRatesToBase: array<string, float>}
+     */
+    private function formCurrencyContext(): array
+    {
+        $baseCurrency = strtoupper((string) (auth()->user()?->getSettings()->base_currency ?? 'MYR'));
+        $currencySymbol = $this->fx->symbol($baseCurrency);
+        $fxRatesToBase = [];
+
+        foreach (array_keys(CurrencyCatalog::all()) as $code) {
+            $fxRatesToBase[$code] = $this->fx->rate($code, $baseCurrency);
+        }
+
+        return compact('baseCurrency', 'currencySymbol', 'fxRatesToBase');
     }
 }

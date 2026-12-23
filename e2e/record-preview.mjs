@@ -378,9 +378,9 @@ async function main() {
     // Read live KPI numbers on screen so the Copilot demo response matches the exact displayed portfolio
     const liveSummary = await page.evaluate(() => {
       const text = document.body.innerText || '';
-      const scoreMatch = text.match(/(\d{1,3})\s*\/\s*100/);
-      const monthlyMatch = text.match(/MONTHLY\s+([^\n]+)/i);
-      const yearlyMatch = text.match(/YEARLY\s+([^\n]+)/i);
+      const scoreMatch = /(\d{1,3})\s*\/\s*100/.exec(text);
+      const monthlyMatch = /MONTHLY\s+([^\n]+)/i.exec(text);
+      const yearlyMatch = /YEARLY\s+([^\n]+)/i.exec(text);
       return {
         score: scoreMatch ? scoreMatch[1] : '49',
         monthly: monthlyMatch ? monthlyMatch[1].trim() : '$ 123.65',
@@ -470,7 +470,7 @@ async function main() {
 
     // Smooth loop transition back to frame 0
     for (const alpha of fadeSteps) {
-      pushFrame(blendFrames(decoded[decoded.length - 1].rgba, decoded[0].rgba, alpha), fadeDelayMs);
+      pushFrame(blendFrames(decoded.at(-1).rgba, decoded[0].rgba, alpha), fadeDelayMs);
     }
 
     gif.finish();
@@ -487,7 +487,9 @@ async function main() {
   }
 }
 
-main().catch((err) => {
+try {
+  await main();
+} catch (err) {
   console.error(err);
   process.exit(1);
-});
+}
