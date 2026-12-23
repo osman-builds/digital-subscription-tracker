@@ -27,8 +27,9 @@ class PwaTest extends TestCase
     {
         $this->get(route('splash'))
             ->assertOk()
-            ->assertSee('<link rel="manifest" href="/manifest.webmanifest?v=5">', false)
-            ->assertSee('<link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png?v=3">', false)
+            ->assertSee('<link rel="manifest" href="/manifest.webmanifest?v=6">', false)
+            ->assertSee('<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png?v=4">', false)
+            ->assertSee('<link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png?v=4">', false)
             ->assertSee("navigator.serviceWorker.register('/pwa-sw', { scope: '/' })", false);
     }
 
